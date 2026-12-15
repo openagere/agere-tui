@@ -1,0 +1,94 @@
+name: release
+
+# Builds the standalone agere-tui binary for each platform. A `v*` tag publishes a
+# GitHub Release with the archives and SHA256SUMS; a manual run only builds and
+# uploads the archives as workflow artifacts, so it never creates a release.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: ubuntu-latest
+            archive: tar.gz
+            platform: linux-x86_64
+          - os: macos-latest
+            archive: tar.gz
+            platform: macos-arm64
+          - os: windows-latest
+            archive: zip
+            platform: windows-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the pinned toolchain
+        id: rust
+        shell: bash
+        run: echo "channel=$(sed -n 's/^channel *= *"\([^"]*\)".*/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@v1
+        with:
+          toolchain: ${{ steps.rust.outputs.channel }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build agere-tui
+        run: cargo build --release --locked --bin agere-tui
+      - name: Smoke test the binary
+        shell: bash
+        run: |
+          bin="target/release/agere-tui"
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          "$bin" --version
+      - name: Package
+        id: package
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then version="dev-${GITHUB_SHA::7}"; fi
+          name="agere-tui-${version}-${{ matrix.platform }}"
+          mkdir -p dist/"$name"
+          if [ -f target/release/agere-tui.exe ]; then
+            cp target/release/agere-tui.exe dist/"$name"/
+            (cd dist && 7z a -tzip "$name.zip" "$name" >/dev/null)
+          else
+            cp target/release/agere-tui dist/"$name"/
+            (cd dist && tar -czf "$name.tar.gz" "$name")
+          fi
+          echo "archive=$name.${{ matrix.archive }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.archive }}
+          path: dist/${{ steps.package.outputs.archive }}
+          if-no-files-found: error
+
+  release:
+    # Only a version tag publishes; a manual run stops after the build.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum agere-tui-* > SHA256SUMS
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        working-directory: dist
+        run: gh release create "$TAG" --title "agere-tui $TAG" --generate-notes agere-tui-* SHA256SUMS

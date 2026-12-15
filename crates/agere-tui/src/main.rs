@@ -1,0 +1,647 @@
+//! agere-tui: the Agere TUI over the app-server JSON-RPC protocol.
+
+use anyhow::{Context, Result};
+use std::path::PathBuf;
+use std::sync::Arc;
+use tokio::sync::mpsc;
+
+use agere_tui::app::App;
+use agere_tui::cli::workdir_to_string;
+use agere_tui::headless;
+use agere_tui::headless_prompt;
+use agere_tui::observability::logging;
+use agere_tui::run_export::RunOutcome;
+use agere_tui::startup::{launch_from_env, StartupEvent, StartupRecorder};
+use agere_tui::worktree_gate;
+use agere_tui::{agents, event_loop, observability, session_exit, setup, terminal, ui, utils};
+
+fn main() -> std::process::ExitCode {
+    // Capture and scrub OSC7577_TOKEN before any thread or child process spawns.
+    let resume_token = agere_tui::program_resume::capture_and_scrub_token();
+    let invocation_cwd = std::env::current_dir().ok();
+    let invocation = agere_tui::invocation::Invocation::detect(invocation_cwd.as_deref());
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .expect("build tokio runtime");
+    runtime.block_on(async {
+        match run(invocation_cwd, invocation, resume_token).await {
+            Ok(code) => code,
+            Err(error) => {
+                session_exit::print_error(&error.to_string());
+                std::process::ExitCode::from(1)
+            }
+        }
+    })
+}
+
+async fn run(
+    invocation_cwd: Option<PathBuf>,
+    invocation: agere_tui::invocation::Invocation,
+    resume_token: Option<agere_tui::program_resume::ResumeToken>,
+) -> Result<std::process::ExitCode> {
+    agere_tui::clipboard::set_sink(Arc::new(agere_tui::clipboard::SystemClipboard));
+    let mut timings = StartupRecorder::new();
+    timings.record("process_entry");
+    // clap's parse_from treats the first element as the program name, so hand
+    // it the whole argv — the rewrite looks at the element after the program.
+    // A bad argument is a usage error, exit 1: 2 means an infrastructure
+    // failure in headless mode. Help and version keep clap's exit.
+    let args: Vec<std::ffi::OsString> = std::env::args_os().collect();
+    let shared_commands = agere_tui::cli::may_name_shared_command(&args)
+        && agere_tui::shared_server::command::commands_apply();
+    let mut cli = match agere_tui::cli::try_parse(args, shared_commands) {
+        Ok(cli) => cli,
+        Err(error) if error.use_stderr() => {
+            let _ = error.print();
+            std::process::exit(1);
+        }
+        Err(error) => error.exit(),
+    };
+    if let Some(
+        agere_tui::cli::CliCommand::Status { .. } | agere_tui::cli::CliCommand::Stop { .. },
+    ) = &cli.command
+    {
+        // They read the registry only, so they run before the workdir is looked at: a deleted
+        // current directory or a `AGERE_CWD` that is not a directory does not stop them.
+        logging::init_file_logging(logging::log_file().as_deref());
+        agere_tui::credentials::dotenv::load_dotenv_values();
+        return Ok(match &cli.command {
+            Some(agere_tui::cli::CliCommand::Stop { yes, force, .. }) => {
+                agere_tui::shared_server::command::run_stop(*yes, *force).await
+            }
+            _ => agere_tui::shared_server::command::run_status().await,
+        });
+    }
+    let _acp_setup = agere_tui::startup::init_entrypoint(cli.setup);
+    // Resolve the headless paths right after parse, before --workdir changes
+    // directory, so relative paths name what the caller meant.
+    if let Some(cwd) = invocation_cwd.as_deref() {
+        cli.resolve_headless_paths(cwd);
+    }
+    // Reject a --time-limit that is not positive and finite at parse time;
+    // it would otherwise panic in Duration::from_secs_f64.
+    if let Some(message) = agere_tui::headless_run::invalid_time_limit(cli.time_limit) {
+        eprintln!("Error: {message}");
+        std::process::exit(1);
+    }
+    // Built as soon as the arguments are parsed, so every later failure can
+    // leave an export and the time limit counts from process start.
+    let headless = agere_tui::headless_run::HeadlessRun::for_cli(&cli);
+    if let Some(message) = agere_tui::headless_run::invalid_price_limit(cli.max_price) {
+        if let Some(run) = &headless {
+            return Ok(run.fail(RunOutcome::UsageError, &message).into());
+        }
+        eprintln!("Error: {message}");
+        std::process::exit(1);
+    }
+    // `--agent-socket` usage errors, before `--workdir` is looked at.
+    if let Some(message) = agere_tui::agent_socket::usage_error(&cli, cfg!(windows)) {
+        if let Some(run) = &headless {
+            return Ok(run.fail(RunOutcome::UsageError, &message).into());
+        }
+        eprintln!("Error: {message}");
+        std::process::exit(1);
+    }
+    let startup_resume = cli.startup_resume();
+    let cwd = match cli.change_workdir() {
+        Ok(cwd) => cwd,
+        Err(error) => {
+            // A usage error leaves an export in headless mode and exits 1
+            // otherwise.
+            if let Some(run) = &headless {
+                return Ok(run.fail(RunOutcome::UsageError, &format!("{error}")).into());
+            }
+            eprintln!("{error:#}");
+            std::process::exit(1);
+        }
+    };
+    // Validate `--add-dir` paths before the run starts: a path that is not
+    // a directory is a usage error.
+    if let Some(run) = &headless {
+        if let Err(message) = cli.validate_add_dirs() {
+            return Ok(run.fail(RunOutcome::UsageError, &message).into());
+        }
+    }
+    let cwd_text = workdir_to_string(&cwd)?;
+    let mut launch = launch_from_env(invocation_cwd.as_deref().unwrap_or(&cwd));
+    if let Some(path) = &cli.agent_socket {
+        let path = agere_tui::agent_socket::server_path(
+            path,
+            invocation_cwd.as_deref(),
+            launch.cwd.as_deref(),
+        );
+        launch
+            .args
+            .extend(agere_tui::agent_socket::app_server_args(&path));
+    }
+    let target = agere_tui::agent_registry::resolve_target(
+        cli.mock_server,
+        cli.connect.as_deref(),
+        cli.server_cmd.as_deref(),
+        cli.agent.as_deref(),
+        launch,
+    )?;
+    let launch = match &target {
+        agere_tui::agent_registry::ResolvedTarget::Launch(resolved) => resolved.clone(),
+        _ => launch_from_env(invocation_cwd.as_deref().unwrap_or(&cwd)),
+    };
+    let cwd = Some(cwd);
+    timings.record("cli_parsed");
+    logging::init_file_logging(logging::log_file().as_deref());
+    ui::loading::easter_eggs::init();
+    agere_tui::user_hints::init();
+
+    // Load ~/.agere/.env into the client's own environment. The app-server
+    // child loads the file itself: the dotenv-set keys are stripped from its
+    // env in `Client::spawn`, so python-dotenv — not this parser — decides them.
+    agere_tui::credentials::dotenv::load_dotenv_values();
+
+    if let Some(agere_tui::cli::CliCommand::Mcp { command }) = &cli.command {
+        return Ok(agere_tui::mcp_command::run(command, launch).await);
+    }
+    if let Some(agere_tui::cli::CliCommand::Config { command }) = &cli.command {
+        return Ok(agere_tui::config_command::run(command, launch).await);
+    }
+    if matches!(cli.command, Some(agere_tui::cli::CliCommand::Logout)) {
+        return Ok(agere_tui::logout_command::run(launch).await);
+    }
+    if let Some(agere_tui::cli::CliCommand::RunServer {
+        max_runs,
+        runs_per_app_server,
+    }) = &cli.command
+    {
+        let options = agere_tui::run_server::ServerOptions {
+            max_runs: max_runs.map(|n| n as usize),
+            runs_per_app_server: *runs_per_app_server as usize,
+        };
+        let invocation = invocation_cwd.clone().or_else(|| cwd.clone());
+        let invocation = invocation.unwrap_or_default();
+        let code =
+            agere_tui::run_server::run(options, launch, Some(cwd_text.clone()), invocation).await;
+        // A pending stdin read holds a blocking thread the runtime's drop would wait for.
+        std::process::exit(code.into());
+    }
+
+    // Piped stdin is read once, before choosing interactive vs headless, so
+    // `echo hi | agere` feeds the TUI initial prompt while /dev/tty (which
+    // crossterm reads for events) keeps terminal input interactive.
+    // A given prompt skips the read: a caller may hold stdin open without EOF (Modal's exec does).
+    // Read before the piped prompt: once drained, stdin points back at the terminal.
+    let stdin_was_terminal = std::io::IsTerminal::is_terminal(&std::io::stdin());
+    let stdin_prompt = if cli.prompt_given() {
+        None
+    } else {
+        headless_prompt::read_stdin_prompt().await
+    };
+
+    // Headless (programmatic) mode: no TUI, no terminal init.
+    if cli.is_headless() {
+        let headless = headless.expect("a headless run is built for -p/--prompt-file");
+        // A missing prompt fails the run, export included.
+        let options = match cli.headless_options(stdin_prompt) {
+            Ok(opts) => opts,
+            Err(message) => {
+                return Ok(headless.fail(RunOutcome::UsageError, &message).into());
+            }
+        };
+        // `change_workdir` already resolved and chdir'd; re-resolving here would
+        // reinterpret relative `--workdir` values against the new directory.
+        // The worktree lines print in programmatic mode too; "Using worktree"
+        // follows inside `headless::run`, once the settle lands.
+        worktree_gate::print_preparing(options.worktree.as_ref());
+        let connect = match target {
+            agere_tui::agent_registry::ResolvedTarget::MockServer => {
+                agere_tui::server::Connect::Transport(Box::new(
+                    agere_tui::mock_server::spawn_inproc(),
+                ))
+            }
+            agere_tui::agent_registry::ResolvedTarget::Endpoint {
+                endpoint,
+                auth_token,
+            } => agere_tui::server::Connect::Endpoint {
+                endpoint,
+                auth_token,
+            },
+            agere_tui::agent_registry::ResolvedTarget::Launch(launch) => {
+                agere_tui::server::Connect::Spawn(launch)
+            }
+        };
+        let exit_code = headless::run_connect(options, Some(cwd_text), connect, headless).await;
+        return Ok(exit_code);
+    }
+
+    // Resolve the shared session flags before the TUI owns the terminal, so an
+    // invalid `--add-dir` fails with a readable error instead of a crash later.
+    // Bare `--worktree` names the worktree from the initial prompt (positional
+    // or piped stdin), which is already read at this point. `--setup` skips
+    // the worktree preparation: the wizard runs and the process
+    // exits, so there is no session to move into a worktree.
+    let worktree_request = if cli.setup {
+        None
+    } else {
+        cli.worktree_request(cli.interactive_initial_prompt(stdin_prompt.clone()))
+    };
+    let interactive_agent_config = cli.interactive_agent_config(
+        Some(cwd_text.clone()),
+        worktree_request,
+        agere_tui::terminal_key::current(),
+    )?;
+    let start_model = cli.start_model().unwrap_or_else(|message| {
+        eprintln!("Error: {message}");
+        std::process::exit(1);
+    });
+    // After argument errors; before anything spawns or draws.
+    terminal::require_interactive_terminal();
+
+    let cached_startup_config = utils::startup_cache::StartupConfig::load();
+    let show_unready_config = cached_startup_config.is_none();
+    let startup_config = cached_startup_config.unwrap_or_default();
+    let resolved_auto = agere_tui::theme_detection::resolve_auto_theme();
+    ui::theme::prepare_active(&startup_config.theme, resolved_auto);
+    // The worktree is prepared before the TUI exists: wait the server's
+    // preparation out right here, with its two stderr lines, and let the
+    // terminal start only once the
+    // session has moved. The preparation itself stays server-side (ADR 0016);
+    // this only sequences the startup around it.
+    let worktree_run = interactive_agent_config.worktree.is_some();
+    // A worktree run spawns the app-server before the wait below, so the
+    // handlers go in first: a Ctrl-C during `Preparing worktree...` tears
+    // the child down instead of dying on the default SIGINT path.
+    let mut shutdown = if worktree_run {
+        Some(agere_tui::server::signal::install().context("install signal handlers")?)
+    } else {
+        None
+    };
+    // The early handshake names the terminal before `terminal::init` reads tmux.
+    if worktree_run {
+        agere_tui::tmux::refresh();
+    }
+    let early = match shutdown.as_mut() {
+        Some(signals) => match worktree_gate::early_start(
+            launch.clone(),
+            cwd_text.clone(),
+            show_unready_config,
+            startup_resume.clone(),
+            interactive_agent_config.clone(),
+            start_model.clone(),
+            signals,
+        )
+        .await
+        {
+            Ok(start) => Some(start),
+            Err(error) => {
+                // An interrupt in this window becomes a dim `Bye!` and
+                // exit 0; the child is dropped (and its
+                // process group killed) inside `early_start`.
+                if error
+                    .downcast_ref::<worktree_gate::PrepInterrupt>()
+                    .is_some()
+                {
+                    agere_tui::worktree_exit::print_dim("\nBye!");
+                    return Ok(std::process::ExitCode::SUCCESS);
+                }
+                return Err(error);
+            }
+        },
+        None => None,
+    };
+    // Install before the TUI owns the terminal, so a failure exits cleanly.
+    let mut shutdown = match shutdown {
+        Some(signals) => signals,
+        None => agere_tui::server::signal::install().context("install signal handlers")?,
+    };
+    // The probe only queries the terminal, so capture can be turned on later with pixel reports.
+    agere_tui::terminal_probe::run();
+    // The cached setting decides capture from the first frame; each redraw then follows the live config.
+    let (mut terminal, mut terminal_guard) = terminal::init(startup_config.enable_mouse_capture)?;
+    timings.record("terminal_ready");
+
+    // `@` completions follow the move into the worktree: the gate's settle
+    // is that moment. A settle that never came (deadline, old server) keeps
+    // the startup cwd.
+    let index_root = early
+        .as_ref()
+        .and_then(|start| {
+            start.startup.iter().find_map(|event| match event {
+                StartupEvent::Ready(ready) => ready.settled.as_deref().map(PathBuf::from),
+                _ => None,
+            })
+        })
+        .or_else(|| cwd.clone());
+    let cached_tokens = (0, startup_config.context_window);
+    let mut app = App::default();
+    agere_tui::rail::load_use(&mut app);
+    // The index starts only from a warm cache that enables it; a cold start
+    // defers to the Ready event's authoritative config. The env check is a
+    // read-only shortcut so a single-run opt-out never pays for a build.
+    let start_index = !show_unready_config
+        && startup_config.enable_file_autocomplete
+        && !agere_tui::utils::file_index::env_opt_out();
+    app.completion.files = agere_tui::cwd::launch_index(index_root, &startup_config, start_index);
+    app.terminal_notifier
+        .enable_program_reports(agere_tui::program_status::reports_enabled());
+    app.program_resume
+        .configure(resume_token, agere_tui::program_resume::supported());
+    // Hold the positional prompt until startup converges. An empty positional
+    // (`agere ""`) yields to the piped prompt.
+    app.session.initial_prompt = cli.interactive_initial_prompt(stdin_prompt);
+    // One agent config for the process, resent on every resume.
+    app.session.agent_config = interactive_agent_config.clone();
+    app.session.invocation = invocation;
+    app.session.start_model = start_model.clone();
+    app.chat_input.history = utils::history_manager::HistoryManager::load();
+    let history_flush = app.chat_input.history.flush_handle();
+    // `--setup` runs workspace-less (the wizard exits before
+    // any server session exists), and no session is ever opened, so the
+    // trust gate never fires for it either.
+    app.session.cwd = Some(cwd_text.clone());
+    let launch_cwd = invocation_cwd.and_then(|cwd| cwd.to_str().map(str::to_owned));
+    let stdout_tty = std::io::IsTerminal::is_terminal(&std::io::stdout());
+    app.terminal_cwd.start(&cwd_text, launch_cwd, stdout_tty);
+    app.session.startup_resume = startup_resume;
+    app.completion.skills = startup_config.skills.clone();
+    agents::show_startup_agents(&mut app, &startup_config);
+    app.session.startup_config = startup_config;
+    app.session.tokens = cached_tokens;
+    app.subagents.main_tokens = cached_tokens;
+    // The API key requirement meets ADR 0016's draw-first
+    // rule: a keyed launch goes straight to the session handshake, and only
+    // a keyless one asks the pre-session `setup/status` — whose missing-key
+    // answer opens the wizard on the SAME child (one child per round,
+    // server-owned key persistence). A worktree run's verdict sits in the
+    // replay buffer; the wizard round it opens spawns its own child.
+    app.session.startup_input = cli.startup_input();
+    let (mut input, input_reader) = agere_tui::terminal_events::spawn(app.session.startup_input);
+    app.terminal_notifier.program_status_detection = input_reader.program_status.clone();
+    // `--setup` never renders the chat frame: the wizard owns the first
+    // paint and holds every choice behind the overlapped boot's welcome
+    // gate, then prints and exits without a session, so the run ends here.
+    if cli.setup {
+        let code = setup::rounds::setup_round(
+            terminal,
+            terminal_guard,
+            &mut app,
+            &mut input,
+            &mut shutdown,
+            &launch,
+            &mut timings,
+        )
+        .await?;
+        setup::exit::exit_flushes(&history_flush, &timings);
+        return Ok(code);
+    }
+    agere_tui::event_handler::announce_resume(&mut app);
+    if !show_unready_config {
+        agere_tui::event_handler::show_dangerous_directory_warning(&mut app);
+    }
+    // A worktree run spawned the client pre-TUI and drove the handshake
+    // while the gate waited; everything it absorbed is replayed after the
+    // channels exist, below. A normal launch spawns behind the drawn frame
+    // and hands the boot the ready channel's sender; a worktree run skips
+    // the probe (its early arm never reads `keyed`, so the keyring read is
+    // skipped).
+    let external_transport =
+        !matches!(target, agere_tui::agent_registry::ResolvedTarget::Launch(_));
+    let keyed =
+        external_transport || (!worktree_run && agere_tui::credentials::default_key_present());
+    // The draw-first overlap (ADR 0016), gated on the probe: a keyed normal
+    // launch paints the unready frame before the child exists, and the
+    // spawn, the boot, and the handshake converge behind it. A
+    // probe-negative launch never reaches the loop before its first paint:
+    // the wizard's pre-loop round owns the first frame and hands the booted
+    // child back (below). A worktree run keeps the gate's sequencing.
+    if !worktree_run && keyed {
+        terminal::draw(&mut terminal, &mut app)?;
+        timings.record("first_draw");
+        agere_tui::startup::mark_first_draw();
+    }
+
+    let mut retry_version: Option<Option<String>> = None;
+    let (client, server, notifications, crash_rx, ready_tx, ready_rx, trust_tx, mut replay) =
+        match early {
+            Some(early) => {
+                // The gate's handshake consumed its ready channel's sender;
+                // the event loop needs a live pair for the missing-key
+                // wizard's post-persist retry.
+                let (ready_tx, ready_rx) = mpsc::channel::<StartupEvent>(1);
+                drop(early.ready);
+                (
+                    early.client,
+                    agere_tui::server::ServerHandle::Process(early.child),
+                    early.notifications,
+                    early.crash_rx,
+                    ready_tx,
+                    ready_rx,
+                    Some(early.trust_tx),
+                    Some(early.startup),
+                )
+            }
+            None if !keyed => {
+                // A keyless run's wizard paints instantly (it needs no
+                // server); the
+                // boot overlaps behind the welcome screen, and the round
+                // hands the same booted child back for the handshake's
+                // retry on it (below).
+                match setup::preloop::round(
+                    terminal,
+                    terminal_guard,
+                    &mut app,
+                    &mut input,
+                    &mut shutdown,
+                    &launch,
+                    &mut timings,
+                )
+                .await?
+                {
+                    setup::preloop::PreloopEnd::Exit(code) => {
+                        setup::exit::exit_flushes(&history_flush, &timings);
+                        return Ok(code);
+                    }
+                    setup::preloop::PreloopEnd::Booted(booted) => {
+                        terminal = booted.terminal;
+                        terminal_guard = booted.terminal_guard;
+                        // The round's continue-anyway warnings are owed on
+                        // the real terminal before the loop repaints.
+                        if let Some(message) = booted.warning {
+                            setup::exit::print_pre_tui_warning(
+                                &message,
+                                &mut terminal,
+                                &mut terminal_guard,
+                            )?;
+                        }
+                        retry_version = Some(booted.server_version);
+                        let (ready_tx, ready_rx) = mpsc::channel::<StartupEvent>(1);
+                        (
+                            booted.client,
+                            agere_tui::server::ServerHandle::Process(booted.child),
+                            booted.notifications,
+                            booted.crash_rx,
+                            ready_tx,
+                            ready_rx,
+                            None,
+                            None,
+                        )
+                    }
+                }
+            }
+            None => {
+                let (client, server, notifications, crash_rx, pre_initialized, shared_launch) =
+                    match &target {
+                        agere_tui::agent_registry::ResolvedTarget::MockServer => {
+                            let (client, notifications, crash_rx) =
+                                agere_tui::server::Client::from_transport(Box::new(
+                                    agere_tui::mock_server::spawn_inproc(),
+                                ));
+                            (
+                                Arc::new(client),
+                                agere_tui::server::ServerHandle::Transport,
+                                notifications,
+                                crash_rx,
+                                None,
+                                None,
+                            )
+                        }
+                        agere_tui::agent_registry::ResolvedTarget::Endpoint {
+                            endpoint,
+                            auth_token,
+                        } => {
+                            let (client, notifications, crash_rx) =
+                                agere_tui::server::Client::connect_any_endpoint(
+                                    endpoint,
+                                    auth_token.as_deref(),
+                                )
+                                .await?;
+                            (
+                                Arc::new(client),
+                                agere_tui::server::ServerHandle::Transport,
+                                notifications,
+                                crash_rx,
+                                None,
+                                None,
+                            )
+                        }
+                        agere_tui::agent_registry::ResolvedTarget::Launch(_) => {
+                            // The shared app server when the flag and its gates hold (ADR 0023), else a private child.
+                            let started = agere_tui::shared_server::start_server(
+                                &launch,
+                                &cwd_text,
+                                stdin_was_terminal,
+                            )
+                            .await?;
+                            if let Some(line) = started
+                                .shared
+                                .as_ref()
+                                .and_then(|s| s.report.fallback_line())
+                            {
+                                agere_tui::notices::warn(&mut app, &line);
+                            }
+                            (
+                                started.client,
+                                started.server,
+                                started.notifications,
+                                started.crash_rx,
+                                started.pre_initialized,
+                                started.shared,
+                            )
+                        }
+                    };
+                app.session.shared_launch = shared_launch;
+                timings.record("child_spawned");
+                // One boot task owns the ready channel end to end: it
+                // initializes the connection and runs the session
+                // handshake on the same child (the probe already said the
+                // key is present, so no pre-session status is asked).
+                let (ready_tx, ready_rx) = mpsc::channel::<StartupEvent>(1);
+                let (trust_tx, trust_rx) = mpsc::channel::<String>(1);
+                agere_tui::work::spawn_daemon(setup::boot::background_boot(
+                    client.clone(),
+                    ready_tx.clone(),
+                    trust_rx,
+                    agere_tui::startup::HandshakeParams {
+                        cwd: app.session.cwd.clone(),
+                        show_unready_config,
+                        resume: app.session.startup_resume.clone(),
+                        agent_config: interactive_agent_config.clone(),
+                        start_model,
+                        notifications: None,
+                        pre_initialized,
+                        trust_already_resolved: false,
+                    },
+                ));
+                (
+                    client,
+                    server,
+                    notifications,
+                    crash_rx,
+                    ready_tx,
+                    ready_rx,
+                    Some(trust_tx),
+                    None,
+                )
+            }
+        };
+    app.trust.tx = trust_tx;
+    app.credential_client = Some(client.clone());
+    let channels = agere_tui::channels::connect(&mut app);
+    let config_tx = channels.config_tx.clone();
+
+    let sources = channels.sources(notifications, ready_rx);
+    let mut run = event_loop::EventLoop {
+        terminal,
+        terminal_guard,
+        app,
+        client,
+        server: Some(server),
+        launch,
+        config_tx,
+        ready_tx,
+        show_unready_config,
+        sources,
+        input,
+        input_reader,
+        crash_rx,
+        shutdown,
+    };
+    if let Some(version) = retry_version.take() {
+        // The pre-loop round's child is initialized and already plumbed:
+        // the handshake retries on it (the server's own env mutation is
+        // what made a persisted key visible) and the chat frame paints
+        // over the wizard's last frame.
+        // The pre-loop round's retry is this child's first handshake: the
+        // trust gate still has to run.
+        setup::retry_handshake(&mut run, None, version, false);
+        run = setup::rounds::paint_relaunch(run, &mut timings);
+    }
+
+    // The replay fold and the live ready stream raise the same missing-key
+    // verdict; the rounds driver runs the pre-session wizard and re-enters
+    // the loop on the round's child — never an in-loop overlay.
+    let (result, _summary) =
+        match setup::rounds::run_rounds(run, replay.take(), &history_flush, &mut timings).await? {
+            setup::rounds::RoundsOutcome::Finished { result, summary } => (result, summary),
+            setup::rounds::RoundsOutcome::ExitSuccess => {
+                return Ok(std::process::ExitCode::SUCCESS)
+            }
+            setup::rounds::RoundsOutcome::ExitFailure => {
+                return Ok(std::process::ExitCode::from(1))
+            }
+        };
+
+    // History persists off-thread; drain anything still pending before exit.
+    history_flush.flush();
+
+    timings.flush();
+    if let Err(error) = &result {
+        if observability::is_environmental(error) {
+            tracing::warn!(agere_boundary = "event_loop", "{error}");
+        } else {
+            tracing::error!(agere_boundary = "event_loop", fatal = true, "{error}");
+        }
+    }
+    // A fatal error takes the red `Error:` path in `main` with exit code 1;
+    // a clean quit already printed the resume block inside the event loop,
+    // before the worktree cleanup.
+    result?;
+    Ok(std::process::ExitCode::SUCCESS)
+}

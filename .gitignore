@@ -1,0 +1,7 @@
+/target
+target/
+*.log
+__pycache__/
+.pytest_cache/
+/e2e/goldens/_live/
+.DS_Store

@@ -1,0 +1,75 @@
+//! `--model` and `--thinking`: sent with `session/start` for this session only.
+use agere_tui::cli::Cli;
+use agere_tui::headless::{agent_config, start_params};
+use clap::Parser;
+use serde_json::{json, Value};
+
+fn start_payload(args: &[&str]) -> Value {
+    let options = Cli::parse_from(args).headless_options(None).unwrap();
+    let config = agent_config(&options, None, None).unwrap();
+    serde_json::to_value(start_params(&options, config, 200)).unwrap()
+}
+
+#[test]
+fn the_model_is_picked_for_this_session_only() {
+    let payload = start_payload(&["agere-tui", "-p", "hi", "--model", "devstral-small"]);
+
+    assert_eq!(payload["model"], json!("devstral-small"));
+    assert_eq!(payload["sessionOnly"], json!(true));
+}
+
+#[test]
+fn without_the_flag_no_model_is_sent() {
+    let payload = start_payload(&["agere-tui", "-p", "hi"]);
+
+    assert!(payload.get("model").is_none());
+    assert!(payload.get("sessionOnly").is_none());
+}
+
+#[test]
+fn a_model_or_thinking_level_on_a_saved_session_is_a_usage_error() {
+    for (flag, value) in [("--model", "devstral-small"), ("--thinking", "high")] {
+        for resume in [&["-c"][..], &["--resume", "abc"][..]] {
+            let mut args = vec!["agere-tui", "-p", "hi", flag, value];
+            args.extend_from_slice(resume);
+
+            let err = Cli::parse_from(args).headless_options(None).unwrap_err();
+
+            let want = format!("{flag} only applies to a new session");
+            assert_eq!(err, want, "{flag} {resume:?}");
+        }
+    }
+}
+
+#[test]
+fn the_thinking_level_is_picked_for_this_session_only() {
+    let payload = start_payload(&["agere-tui", "-p", "hi", "--thinking", "max"]);
+
+    assert_eq!(payload["reasoningEffort"], json!("max"));
+    assert_eq!(payload["sessionOnly"], json!(true));
+    assert!(payload.get("model").is_none());
+}
+
+#[test]
+fn the_thinking_level_applies_to_the_picked_model() {
+    let payload = start_payload(&[
+        "agere-tui",
+        "-p",
+        "hi",
+        "--model",
+        "devstral-small",
+        "--thinking",
+        "high",
+    ]);
+
+    assert_eq!(payload["model"], json!("devstral-small"));
+    assert_eq!(payload["reasoningEffort"], json!("high"));
+    assert_eq!(payload["sessionOnly"], json!(true));
+}
+
+#[test]
+fn without_the_thinking_flag_no_level_is_sent() {
+    let payload = start_payload(&["agere-tui", "-p", "hi", "--model", "devstral-small"]);
+
+    assert!(payload.get("reasoningEffort").is_none());
+}

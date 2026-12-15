@@ -1,0 +1,30 @@
+[
+ {
+  "method": "setup/status",
+  "params": {}
+ },
+ {
+  "method": "setup/store-credential",
+  "params": {
+   "apiKey": "test-key-123",
+   "customDomain": true,
+   "provider": "agere"
+  }
+ },
+ {
+  "method": "setup/submit-choices",
+  "params": {
+   "agereBaseUrl": "https://chat.agere.ai",
+   "consoleBaseUrl": "https://console.acme.internal",
+   "provider": {
+    "apiBase": "https://api.agere.ai/v1",
+    "apiKeyEnvVar": "AGERE_API_KEY",
+    "browserAuthAllowOriginRewrite": false,
+    "browserAuthApiBaseUrl": "https://console.acme.internal/api",
+    "browserAuthBaseUrl": "https://console.acme.internal",
+    "name": "agere"
+   },
+   "theme": "ansi-dark"
+  }
+ }
+]

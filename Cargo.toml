@@ -1,0 +1,49 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/agere-protocol",
+  "crates/agere-client",
+  "crates/agere-tui-core",
+  "crates/agere-tui-ui",
+  "crates/agere-tui",
+]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+agere-protocol = { path = "crates/agere-protocol" }
+agere-client = { path = "crates/agere-client", default-features = false }
+agere-tui-core = { path = "crates/agere-tui-core" }
+agere-tui-ui = { path = "crates/agere-tui-ui", default-features = false }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-native-roots"] }
+futures = "0.3"
+anyhow = "1"
+caseless = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "raw_value"] }
+tempfile = "3"
+tokio = { version = "1", features = ["rt", "macros", "process", "io-util", "io-std", "net", "sync", "time", "signal"] }
+tracing = "0.1"
+unicode-segmentation = "1"
+unicode-width = "0.2"
+url = "2"
+
+# crossterm 0.29.0 with the patches listed in vendor/crossterm/PATCHES.md.
+[patch.crates-io]
+crossterm = { path = "vendor/crossterm" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+debug = 1
+
+[profile.test]
+incremental = false
+
+# Crossterm parses an SGR-pixels edge report (pixel 0) as `0 - 1`: wrap like release instead of panicking.
+[profile.dev.package.crossterm]
+overflow-checks = false

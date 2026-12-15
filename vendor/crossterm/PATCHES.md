@@ -1,0 +1,15 @@
+# crossterm 0.29.0, patched for agere-tui
+
+The crates.io package `crossterm` 0.29.0, extracted unchanged (its sha256, `d8b9f2e4c67f833b660cdb0a3523065869fb35570177239812ed4c905aeff87b`, is the checksum the registry publishes), then patched below. The workspace root `Cargo.toml` uses it through `[patch.crates-io]`, so ratatui gets the same copy, and pins crossterm to `=0.29.0` so a later 0.29.x cannot bypass it.
+
+## Patches
+
+- `src/event/sys/unix/parse.rs`: decode xterm modifyOtherKeys keys, `CSI 27 ; modifiers ; codepoint ~`, as the matching `CSI codepoint ; modifiers u` key, with xterm's Meta bit mapped to crossterm's. tmux sends that form for Shift+Enter in its default `extended-keys-format xterm`; upstream 0.29.0 drops the whole sequence. Taken from openai-oss-forks/crossterm `b138e8ae0c` and `741b262aaa`, with their tests. Upstream: crossterm-rs/crossterm#1180, PRs #1178 and #1182.
+- `.gitignore`: drop `**/Cargo.lock`, so the release sync's `git add` keeps the package's `Cargo.lock` in the public tree.
+- `Cargo.toml`: `[lints.rust] warnings = "allow"`, the silence a registry dependency gets, so upstream's own warnings stay out of the build.
+
+## Changing it
+
+Keep every other file byte-identical to the package, line endings included (most sources are CRLF; The root `.gitattributes` turns off line-ending conversion under `vendor/`). List each patch above, with its reason and upstream reference: `vibe/tests/test_vendored_sources.py` fails when a file differs from `UPSTREAM.sha256` (the sha256 of every file in the package) without being listed, or a listed patch matches upstream again. Regenerate `UPSTREAM.sha256` only when moving to another upstream release, from the extracted `.crate`: `find . -type f | sed 's|^\./||' | LC_ALL=C sort | while read f; do shasum -a 256 "$f"; done`. Run crossterm's parser tests with `cargo test --manifest-path vendor/crossterm/Cargo.toml --target-dir /tmp/crossterm-target --lib event::sys::unix::parse`.
+
+Delete this directory, the `[patch.crates-io]` entry and the pin once a crossterm release carries every patch listed here.

@@ -1,0 +1,36 @@
+agere-tui
+Copyright (c) 2026 agere contributors
+Licensed under the MIT License, see LICENSE.
+
+Migrated code
+-------------
+
+The Rust sources under crates/, their tests and the e2e/ harness were migrated
+from the Rust terminal UI of Mistral Vibe
+(https://github.com/mistralai/mistral-vibe), directories vibe/cli-rust,
+vibe/whats_new and client-e2e at commit 35af0100 (v3.2.3). That code was
+published under the Apache License, Version 2.0. It is relicensed here under
+the MIT License with the copyright holder's written permission.
+
+Upstream copyright notice (LICENSE of mistral-vibe at commit 35af0100):
+Copyright 2025 Mistral AI.
+
+Apache-2.0 components
+---------------------
+
+The text of the Apache License, Version 2.0 is in LICENSE-APACHE.
+
+- crates/agere-tui/src/ui/markdown/math/: a modified port of the math renderer
+  in OpenAI Codex (https://github.com/openai/codex, commit d62166e0c,
+  codex-rs/tui/src/markdown_render/math), licensed under the Apache License,
+  Version 2.0. Upstream notice: "OpenAI Codex, Copyright 2025 OpenAI". The
+  file-level notice is in crates/agere-tui/src/ui/markdown/math/NOTICE.
+
+Vendored third-party sources
+----------------------------
+
+Each directory keeps its own license file.
+
+- vendor/crossterm: crossterm 0.29.0, MIT License, with the local patches
+  listed in vendor/crossterm/PATCHES.md.
+- vendor/miniaudio: miniaudio 0.11.26, public domain or MIT-0, unmodified.

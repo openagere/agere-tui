@@ -1,0 +1,72 @@
+{
+  "statusResponse": {
+    "activeModel": "agere-medium-3.5",
+    "consoleBaseUrl": "https://console.agere.ai",
+    "enableSystemTrustStore": false,
+    "hasApiKey": false,
+    "agereProvider": null,
+    "pinnedConsoleUrl": null,
+    "activeCredentialSource": null,
+    "agereActiveCredentialSource": null,
+    "provider": {
+      "apiBase": "https://api.agere.ai/v1",
+      "apiKeyEnvVar": "AGERE_API_KEY",
+      "browserAuthAllowOriginRewrite": false,
+      "browserAuthApiBaseUrl": "https://console.agere.ai/api",
+      "browserAuthBaseUrl": "https://console.agere.ai",
+      "name": "agere"
+    },
+    "supportsBrowserSignIn": true,
+    "theme": "auto",
+    "agereBaseUrl": "https://chat.agere.ai"
+  },
+  "storeCredentialParams": {
+    "apiKey": "sk-mock-key",
+    "customDomain": true,
+    "cwd": "/work/project",
+    "provider": "agere"
+  },
+  "submitChoicesParams": {
+    "consoleBaseUrl": "https://console.agere.ai",
+    "provider": {
+      "apiBase": "https://api.agere.ai/v1",
+      "apiKeyEnvVar": "AGERE_API_KEY",
+      "browserAuthAllowOriginRewrite": false,
+      "browserAuthApiBaseUrl": "https://console.agere.ai/api",
+      "browserAuthBaseUrl": "https://console.agere.ai",
+      "name": "agere"
+    },
+    "theme": "auto",
+    "agereBaseUrl": "https://chat.agere.ai"
+  },
+  "storeResponses": [
+    {
+      "outcome": "completed"
+    },
+    {
+      "outcome": "completed",
+      "sameAsProcessEnv": true
+    },
+    {
+      "outcome": "env_var_error",
+      "detail": ""
+    },
+    {
+      "outcome": "save_error",
+      "detail": "no space left"
+    }
+  ],
+  "submitResponses": [
+    {
+      "outcome": "completed",
+      "failures": []
+    },
+    {
+      "outcome": "provider_config_error",
+      "failures": [
+        "provider",
+        "console_base_url"
+      ]
+    }
+  ]
+}

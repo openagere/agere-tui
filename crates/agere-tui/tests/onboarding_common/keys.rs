@@ -1,0 +1,35 @@
+//! The wizard's plain key events and typing, shared by the key-driving
+//! onboarding binaries. Included per test binary via `#[path]`.
+
+use agere_tui::setup::wizard::{screens, OnboardingState};
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+
+/// Enter.
+pub(crate) fn enter() -> KeyEvent {
+    KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE)
+}
+
+/// Esc.
+pub(crate) fn esc() -> KeyEvent {
+    KeyEvent::new(KeyCode::Esc, KeyModifiers::NONE)
+}
+
+/// Tab.
+pub(crate) fn tab() -> KeyEvent {
+    KeyEvent::new(KeyCode::Tab, KeyModifiers::NONE)
+}
+
+/// Down arrow.
+pub(crate) fn down() -> KeyEvent {
+    KeyEvent::new(KeyCode::Down, KeyModifiers::NONE)
+}
+
+/// Type `text` into the wizard one character per key event.
+pub(crate) fn type_into(state: &mut OnboardingState, text: &str) {
+    for character in text.chars() {
+        screens::handle_key(
+            state,
+            KeyEvent::new(KeyCode::Char(character), KeyModifiers::NONE),
+        );
+    }
+}

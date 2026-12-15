@@ -1,0 +1,82 @@
+//! File-backed image links survive the server's inline history projection.
+
+use agere_tui::server::{HistoryEntry, ImageSource, MessageContent};
+use agere_tui::transcript::Transcript;
+
+use crate::support::session_state;
+
+fn local_message() -> serde_json::Value {
+    serde_json::json!({
+        "id": "message-1",
+        "type": "message",
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "inspect"},
+            {
+                "type": "image",
+                "attachment": {
+                    "source": {"kind": "file", "path": "/session/diagram.png"},
+                    "alias": "diagram.png",
+                    "mimeType": "image/png"
+                }
+            }
+        ],
+        "local": true
+    })
+}
+
+fn server_message() -> serde_json::Value {
+    serde_json::json!({
+        "id": "message-1",
+        "type": "message",
+        "role": "user",
+        "content": [
+            {"type": "text", "text": "inspect"},
+            {
+                "type": "image",
+                "attachment": {
+                    "source": {"kind": "inline", "data": "aW1hZ2U="},
+                    "alias": "image",
+                    "mimeType": "image/png"
+                }
+            }
+        ]
+    })
+}
+
+fn assert_file_image(transcript: &Transcript) {
+    let entry = transcript.entry(0).expect("server echo");
+    assert!(!entry.local);
+    let HistoryEntry::Message(message) = entry.entry else {
+        panic!("expected user message");
+    };
+    let MessageContent::Image { attachment } = &message.content[1] else {
+        panic!("expected image");
+    };
+    assert_eq!(attachment.alias, "diagram.png");
+    assert!(matches!(
+        attachment.source,
+        ImageSource::File { ref path } if path == "/session/diagram.png"
+    ));
+}
+
+#[test]
+fn server_echo_keeps_local_file_image_metadata() {
+    let mut transcript = Transcript::default();
+    transcript.add(&serde_json::json!({"entry": local_message()}));
+
+    transcript.add(&serde_json::json!({"entry": server_message()}));
+
+    assert_file_image(&transcript);
+}
+
+#[test]
+fn live_snapshot_keeps_local_file_image_metadata() {
+    let mut transcript = Transcript::default();
+    transcript.add(&serde_json::json!({"entry": local_message()}));
+    let state = session_state("session-1", vec![server_message()]);
+
+    transcript.load_live_snapshot(&state);
+
+    assert_file_image(&transcript);
+}

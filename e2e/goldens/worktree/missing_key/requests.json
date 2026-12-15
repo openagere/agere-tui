@@ -1,0 +1,64 @@
+[
+ {
+  "method": "session/start",
+  "params": {
+   "agentConfig": {
+    "cwd": "<cwd>",
+    "terminalKey": "e2e-terminal",
+    "trustWorkspace": true,
+    "worktree": {
+     "branch": "feature",
+     "kind": "create",
+     "name": "feature"
+    }
+   },
+   "historyLimit": 200
+  }
+ },
+ {
+  "method": "setup/status",
+  "params": {
+   "provider": "agere"
+  }
+ },
+ {
+  "method": "setup/store-credential",
+  "params": {
+   "apiKey": "test-key-123",
+   "customDomain": false,
+   "provider": "agere"
+  }
+ },
+ {
+  "method": "setup/submit-choices",
+  "params": {
+   "agereBaseUrl": "https://chat.agere.ai",
+   "consoleBaseUrl": "https://console.agere.ai",
+   "provider": {
+    "apiBase": "https://api.agere.ai/v1",
+    "apiKeyEnvVar": "AGERE_API_KEY",
+    "browserAuthAllowOriginRewrite": false,
+    "browserAuthApiBaseUrl": "https://console.agere.ai/api",
+    "browserAuthBaseUrl": "https://console.agere.ai",
+    "name": "agere"
+   },
+   "theme": "ansi-dark"
+  }
+ },
+ {
+  "method": "session/start",
+  "params": {
+   "agentConfig": {
+    "cwd": "<cwd>",
+    "terminalKey": "e2e-terminal",
+    "trustWorkspace": true,
+    "worktree": {
+     "branch": "feature",
+     "kind": "create",
+     "name": "feature"
+    }
+   },
+   "historyLimit": 200
+  }
+ }
+]
