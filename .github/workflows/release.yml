@@ -79,6 +79,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      # gh needs the git repository: --generate-notes reads the history back to the previous tag.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -90,5 +94,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        working-directory: dist
-        run: gh release create "$TAG" --title "agere-tui $TAG" --generate-notes agere-tui-* SHA256SUMS
+        run: gh release create "$TAG" --title "agere-tui $TAG" --generate-notes dist/agere-tui-* dist/SHA256SUMS
