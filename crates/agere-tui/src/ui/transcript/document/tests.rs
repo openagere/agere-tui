@@ -2,7 +2,7 @@
 
 use ratatui::text::Line;
 
-use super::{push_rows, Painted};
+use super::{Painted, push_rows};
 use crate::selection::Fold;
 
 const FOLD: Fold = Fold {

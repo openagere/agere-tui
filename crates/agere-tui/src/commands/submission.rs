@@ -4,15 +4,15 @@ use std::sync::Arc;
 
 use crate::server::Client;
 use crate::server::{
-    method, ContentBlock, PreparedPrompt, TurnEnqueueParams, TurnInputEntry, TurnInterruptParams,
-    TurnStartParams,
+    ContentBlock, PreparedPrompt, TurnEnqueueParams, TurnInputEntry, TurnInterruptParams,
+    TurnStartParams, method,
 };
 use serde_json::json;
 use tokio::sync::mpsc;
 
 use super::{dispatch, drops_queue, is_side_channel, parse, runs, waits_for_jobs};
 use crate::app::{App, QueuedPrompt, Severity, Status};
-use crate::input_modes::{classify_submitted, submitted_value, ClassifiedInput};
+use crate::input_modes::{ClassifiedInput, classify_submitted, submitted_value};
 use crate::message_queue::Prompt;
 use crate::telemetry::TelemetrySender;
 use crate::transcript::local;

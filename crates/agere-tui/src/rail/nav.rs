@@ -5,16 +5,16 @@ use std::sync::Arc;
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::Rect;
 
-use super::{direction, leave, painted, selected, Item};
+use super::{Item, direction, leave, painted, selected};
 use crate::app::{App, Severity};
 use crate::focus::Focus;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::server::Client;
 
 mod letters;
 
 pub(super) use letters::jump;
-pub use letters::{here, letters, restore, returning, Back};
+pub use letters::{Back, here, letters, restore, returning};
 
 /// A navigable target outside the rail's chips.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

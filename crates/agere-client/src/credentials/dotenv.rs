@@ -30,7 +30,8 @@ pub fn load_dotenv_values() {
         // an empty one lets the file through.
         let already_set = std::env::var_os(&key).is_some_and(|v| !v.is_empty());
         if !already_set {
-            std::env::set_var(&key, &value);
+            // SAFETY: `main` loads the dotenv file at single-threaded startup, before any thread spawns.
+            unsafe { std::env::set_var(&key, &value) };
             set_keys.push(key);
         }
     }

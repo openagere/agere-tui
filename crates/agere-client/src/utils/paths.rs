@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 
 pub fn agere_home() -> Option<PathBuf> {
     agere_home_from(
@@ -94,10 +94,10 @@ fn agere_home_from(
 
 /// Expand `~` in a path, since canonicalize does not.
 pub fn expand_tilde(p: &Path) -> PathBuf {
-    if let Ok(rest) = p.strip_prefix("~") {
-        if let Some(home) = user_home() {
-            return home.join(rest);
-        }
+    if let Ok(rest) = p.strip_prefix("~")
+        && let Some(home) = user_home()
+    {
+        return home.join(rest);
     }
     p.into()
 }

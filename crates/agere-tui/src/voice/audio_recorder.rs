@@ -1,12 +1,12 @@
 //! Microphone capture via miniaudio, streamed.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::Duration;
 
 use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
-use super::signal::{mic_access_hint, RecordingSignal};
+use super::signal::{RecordingSignal, mic_access_hint};
 use crate::audio_device::{self, Device};
 
 /// Open the default input device and stream mono `pcm_s16le` chunks until `stop`.

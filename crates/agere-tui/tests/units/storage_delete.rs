@@ -4,12 +4,12 @@ use std::collections::HashSet;
 
 use agere_tui::app::App;
 use agere_tui::server::{
-    method, StorageSessionsDeleteParams, StorageSessionsDeleteResponse, StorageSnapshot,
-    StorageUsage,
+    StorageSessionsDeleteParams, StorageSessionsDeleteResponse, StorageSnapshot, StorageUsage,
+    method,
 };
 use agere_tui::storage_panel::delete::{begin, deleted, estimate, freed, row_estimate};
 use agere_tui::storage_panel::model::Estimate;
-use agere_tui::storage_panel::{actions, Action, Confirm, ReviewKind};
+use agere_tui::storage_panel::{Action, Confirm, ReviewKind, actions};
 use serde_json::json;
 
 /// Three archived sessions suggested for delete; `a` and `b` share a worktree, `c` has its own.

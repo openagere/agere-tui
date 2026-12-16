@@ -3,7 +3,7 @@
 #[cfg(unix)]
 use std::path::PathBuf;
 
-use agere_tui::agent_registry::{parse_server_cmd, AgentRegistry, AgentTarget};
+use agere_tui::agent_registry::{AgentRegistry, AgentTarget, parse_server_cmd};
 #[cfg(unix)]
 use agere_tui::server::Endpoint;
 

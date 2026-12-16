@@ -2,14 +2,14 @@
 
 use std::io;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64};
 use std::sync::{Arc, Mutex, OnceLock};
-use std::task::{ready, Context, Poll, Waker};
+use std::task::{Context, Poll, Waker, ready};
 
 use tokio::io::{AsyncRead, AsyncWrite, AsyncWriteExt, ReadBuf};
 use tokio::sync::{mpsc, watch};
 
-use super::{ActiveSession, Client, Notification, Pending, MAX_PENDING_NOTIFICATIONS};
+use super::{ActiveSession, Client, MAX_PENDING_NOTIFICATIONS, Notification, Pending};
 
 /// The client's outgoing frames; `None` closes the transport.
 pub type Writer = mpsc::UnboundedSender<Option<String>>;

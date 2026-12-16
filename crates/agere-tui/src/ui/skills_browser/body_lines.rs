@@ -6,7 +6,7 @@ use crate::skills_browser::labels;
 use crate::skills_browser::model::Body;
 use crate::ui::list_cursor;
 use crate::ui::markdown;
-use crate::ui::visual_lines::{wrap_indented, VisualLine};
+use crate::ui::visual_lines::{VisualLine, wrap_indented};
 use crate::utils::text::expand_tabs;
 
 /// The columns every pane line starts with.

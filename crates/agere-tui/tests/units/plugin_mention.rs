@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use agere_tui::app::{App, Status};
 use agere_tui::collapsed_pastes::CollapsedPastes;
-use agere_tui::completion_manager::plugin_entries::{self, Loaded, Plugin, ReadState};
 use agere_tui::completion_manager::Origin;
+use agere_tui::completion_manager::plugin_entries::{self, Loaded, Plugin, ReadState};
 use agere_tui::input_modes::InputMode;
 use agere_tui::message_queue::{self as mq, Prompt, QueueItem};
 use agere_tui::{display_content, plugin_mention};
@@ -181,9 +181,11 @@ fn the_transcript_marks_each_marked_plugin() {
             (" now @docs", false)
         ]
     );
-    assert!(display_content::render("ask @devtools", None, 0)
-        .marks
-        .is_empty());
+    assert!(
+        display_content::render("ask @devtools", None, 0)
+            .marks
+            .is_empty()
+    );
 }
 
 #[test]

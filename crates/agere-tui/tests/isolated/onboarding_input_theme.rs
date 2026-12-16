@@ -7,13 +7,13 @@ use std::sync::Arc;
 
 use agere_tui::app::App;
 use agere_tui::mouse::MouseTarget;
-use agere_tui::setup::wizard::{mouse::handle_mouse, paint, OnboardingState, Screen};
+use agere_tui::setup::wizard::{OnboardingState, Screen, mouse::handle_mouse, paint};
 use agere_tui::ui::theme;
 use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 use ratatui::style::Color;
-use ratatui::Terminal;
 
 fn assert_no_terminal_default_background(screen: Screen) {
     let mut app = App::default();

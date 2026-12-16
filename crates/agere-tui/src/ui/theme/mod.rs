@@ -19,8 +19,8 @@ pub use markdown::{
     md_widget_quote_bar,
 };
 pub use registry::{
-    active, active_index, ansi_background, chip_background, resolve, selection_fg, selection_fg_of,
-    set_active_index, ALL, AUTO_NAME,
+    ALL, AUTO_NAME, active, active_index, ansi_background, chip_background, resolve, selection_fg,
+    selection_fg_of, set_active_index,
 };
 
 /// Seed the detected `auto` palette, then activate the configured name.
@@ -269,11 +269,7 @@ pub fn auto_contrast() -> Color {
 
 /// `$text-muted` as markup resolves it: the bare contrast text (terminal default on ANSI).
 pub fn text_muted() -> Color {
-    if is_ansi() {
-        muted()
-    } else {
-        auto_contrast()
-    }
+    if is_ansi() { muted() } else { auto_contrast() }
 }
 
 /// `$text-success` / `$text-error`, stored because the reference values sit a

@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::server::{method, AudioView, Client, ConfigView, RuntimeReadParams, RuntimeSnapshot};
+use crate::server::{AudioView, Client, ConfigView, RuntimeReadParams, RuntimeSnapshot, method};
 use crate::voice::TranscriptionConfig;
 
 /// What the UI needs from the one startup `config/read`.

@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use super::event::{dispatch, CommandEvent};
+use super::event::{CommandEvent, dispatch};
 use crate::app::App;
-use crate::server::{method, Client, RpcError, SessionForkParams, SessionForkResponse};
+use crate::server::{Client, RpcError, SessionForkParams, SessionForkResponse, method};
 
 pub(super) fn branch_session(app: &mut App, client: &Arc<Client>) {
     let Some((session_id, tx)) = dispatch(app) else {

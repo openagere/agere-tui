@@ -6,7 +6,7 @@ use unicode_width::UnicodeWidthStr;
 
 use super::super::{hint_line, list_cursor, theme};
 use super::legend::State;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 
 const KEYS: &[Hint] = &[
     hints::NAVIGATE,

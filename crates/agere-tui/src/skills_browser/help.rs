@@ -1,7 +1,7 @@
 //! The `/skills` footer: moves, Enter, the shown skill's keys, the screen's own keys, then Esc.
 
-use super::{files, list, page, picker, Screen, State};
-use crate::hints::{self, action, key, Hint};
+use super::{Screen, State, files, list, page, picker};
+use crate::hints::{self, Hint, action, key};
 
 /// The deletion confirmation's footer.
 const CONFIRM: &[Hint] = &[

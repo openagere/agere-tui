@@ -80,9 +80,11 @@ async fn single_custom_domain_flow_completes_against_one_origin() {
         .await
         .expect("create process");
     assert!(process.sign_in_url.starts_with(&mock.console.url()));
-    assert!(process
-        .poll_url
-        .starts_with(&format!("{}/api", mock.console.url())));
+    assert!(
+        process
+            .poll_url
+            .starts_with(&format!("{}/api", mock.console.url()))
+    );
     mock.approve();
     let completed = gateway.poll(&process.poll_url).await.expect("poll");
     assert_eq!(completed.status, "completed");

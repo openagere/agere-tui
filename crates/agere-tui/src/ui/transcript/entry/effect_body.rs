@@ -7,8 +7,8 @@ use unicode_width::UnicodeWidthStr;
 use super::super::super::markdown::{LinkKind, LinkedLines, Sc};
 use super::super::super::{highlight, theme};
 use super::super::diff;
-use super::bordered::{body_width, prefix, BORDER_WIDTH};
-use crate::selection::{fold, Fold};
+use super::bordered::{BORDER_WIDTH, body_width, prefix};
+use crate::selection::{Fold, fold};
 use crate::server::effect_output::{BodyLine, TodoRow};
 use crate::utils::text;
 

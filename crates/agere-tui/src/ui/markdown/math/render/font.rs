@@ -1,6 +1,6 @@
 //! Text, font styles, colors and accents.
 
-use super::{display_width, Layout, MathParser};
+use super::{Layout, MathParser, display_width};
 use unicode_segmentation::UnicodeSegmentation;
 
 const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";

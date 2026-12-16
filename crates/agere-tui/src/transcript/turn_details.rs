@@ -4,8 +4,8 @@ mod elapsed;
 
 use std::ops::RangeInclusive;
 
-use super::{goal_notice, StoredEntry, Transcript};
-use crate::server::{is_discarded_draft, is_steer, HistoryEntry};
+use super::{StoredEntry, Transcript, goal_notice};
+use crate::server::{HistoryEntry, is_discarded_draft, is_steer};
 
 /// Key prefix of a `Worked for` group in the expanded set, followed by the id of the row it follows.
 pub const KEY_PREFIX: &str = "turn-details:";

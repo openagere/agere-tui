@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use anyhow::Result;
 
-use crate::server::{child::ChildHandle, Client};
+use crate::server::{Client, child::ChildHandle};
 use crate::startup::StartupRecorder;
 use crate::terminal::{TerminalGuard, Tui};
 use crate::ui::theme::fixed::sgr;
@@ -207,13 +207,13 @@ pub fn restore_and_print(terminal: Tui, guard: TerminalGuard, message: Option<&s
 pub fn setup_exit_message(outcome: &SetupCompletion) -> String {
     let mut message = warnings_message(&outcome.warnings)
         .unwrap_or_else(|| setup_complete_message(outcome.saved.as_ref()));
-    if outcome.saved.is_some() {
-        if let Some(env_var) = &outcome.shell_key_override {
-            message.push_str(&shell_override_exit_warning(
-                env_var,
-                outcome.saved.as_ref(),
-            ));
-        }
+    if outcome.saved.is_some()
+        && let Some(env_var) = &outcome.shell_key_override
+    {
+        message.push_str(&shell_override_exit_warning(
+            env_var,
+            outcome.saved.as_ref(),
+        ));
     }
     message
 }

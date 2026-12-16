@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use std::time::Duration;
 
-use super::{classify_osc11_response, is_complete_osc11_response, OSC11_QUERY};
+use super::{OSC11_QUERY, classify_osc11_response, is_complete_osc11_response};
 use crate::tty_query;
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]

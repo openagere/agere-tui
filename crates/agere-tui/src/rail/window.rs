@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent};
 
-use super::{enter, is_toggle_key, open_item, open_recorded, painted, window, Item};
+use super::{Item, enter, is_toggle_key, open_item, open_recorded, painted, window};
 use crate::app::App;
 use crate::focus::Focus;
 use crate::server::Client;
@@ -190,12 +190,12 @@ pub fn leave_box(app: &mut App, client: &Arc<Client>) -> bool {
         // Set the answer aside, then leave what it covered: a rail window closes so the box shows under the rail, a picker closes as its Esc would.
         Focus::Approval | Focus::Question if !app.rail.above_answer => {
             app.rail.above_answer = true;
-            if app.focus().is_rail_surface() || super::loop_list(app) {
-                if let Some(item) = open_item(app) {
-                    // A child view, which `close` keeps, goes back to the main chat as its Esc does.
-                    if !close(app, item) {
-                        crate::subagents::show_main_chat(app, true);
-                    }
+            if (app.focus().is_rail_surface() || super::loop_list(app))
+                && let Some(item) = open_item(app)
+            {
+                // A child view, which `close` keeps, goes back to the main chat as its Esc does.
+                if !close(app, item) {
+                    crate::subagents::show_main_chat(app, true);
                 }
             }
             if !leave_box(app, client) {

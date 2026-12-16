@@ -4,15 +4,15 @@ use ratatui::style::{Modifier, Style};
 
 use super::body_lines::blank;
 use crate::server::{InstalledSkill, SkillScope};
+use crate::skills_browser::State;
 use crate::skills_browser::labels::{
     self, ADD, DISABLED, ENABLED, FILE, LATEST_LABEL, SCOPE, SOURCE, STATUS,
 };
 use crate::skills_browser::model::{self, Choice, LATEST};
-use crate::skills_browser::page::{selectable, Page, Property};
+use crate::skills_browser::page::{Page, Property, selectable};
 use crate::skills_browser::picker::{Picker, PickerRow};
 use crate::skills_browser::pins::{page_pin, scope_choice};
-use crate::skills_browser::State;
-use crate::ui::visual_lines::{option_lines, text, wrap_folded, wrap_indented, Sc, VisualLine};
+use crate::ui::visual_lines::{Sc, VisualLine, option_lines, text, wrap_folded, wrap_indented};
 use crate::ui::{list_cursor, theme};
 use crate::utils::paths::collapse_home;
 
@@ -141,19 +141,11 @@ fn status(pin: &InstalledSkill) -> Vec<Sc> {
 }
 
 fn glyph(on: bool) -> &'static str {
-    if on {
-        "●"
-    } else {
-        "○"
-    }
+    if on { "●" } else { "○" }
 }
 
 fn state_word(on: bool) -> &'static str {
-    if on {
-        ENABLED
-    } else {
-        DISABLED
-    }
+    if on { ENABLED } else { DISABLED }
 }
 
 /// The description in the foreground, so it reads before the body under it.

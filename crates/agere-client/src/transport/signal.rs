@@ -31,7 +31,7 @@ pub struct ShutdownSignal {
 /// Install before the TUI owns the terminal, so failure is a plain startup error.
 #[cfg(unix)]
 pub fn install() -> Result<ShutdownSignal> {
-    use signal::unix::{signal, SignalKind as UnixSignalKind};
+    use signal::unix::{SignalKind as UnixSignalKind, signal};
     Ok(ShutdownSignal {
         term: signal(UnixSignalKind::terminate()).context("install SIGTERM handler")?,
         int: signal(UnixSignalKind::interrupt()).context("install SIGINT handler")?,

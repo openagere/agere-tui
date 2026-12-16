@@ -5,7 +5,7 @@ use tokio::sync::mpsc;
 
 use agere_tui::app::{App, Status};
 use agere_tui::pointer::{self, Shape};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::ui::bottom_bar::{self, BarLinkAction};
 
 use crate::support::{bottom_bar, bottom_bar_row, click, column, mouse, send_mouse};

@@ -3,18 +3,18 @@
 use std::time::Duration;
 
 use serde::de::DeserializeOwned;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::bodies::BodyKey;
 use super::labels::{self, BODY_MISSING};
 use super::list::Row;
 use super::tracking::Tracked;
 use crate::config_write;
-use crate::server::deadline::{within, REQUEST_TIMEOUT};
+use crate::server::deadline::{REQUEST_TIMEOUT, within};
 use crate::server::request_error::{code, describe};
 use crate::server::{
-    method, Client, InstalledSkills, SkillCatalog, SkillChange, SkillDetail, SkillUpdate,
-    SkillUpdates, SkillVersion, SkillVersions,
+    Client, InstalledSkills, SkillCatalog, SkillChange, SkillDetail, SkillUpdate, SkillUpdates,
+    SkillVersion, SkillVersions, method,
 };
 
 /// How long a change may take: longer than a read, since an import fetches the skill from the registry first.

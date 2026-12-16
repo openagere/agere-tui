@@ -6,7 +6,7 @@ use serde_json::json;
 use agere_tui::artifacts_modal;
 use agere_tui::commands::{builtin, entries};
 use agere_tui::input::handle_paste;
-use agere_tui::input_modes::{classify, ClassifiedInput, InputMode};
+use agere_tui::input_modes::{ClassifiedInput, InputMode, classify};
 use agere_tui::rail::{self, Item};
 use agere_tui::skill::Skill;
 
@@ -51,9 +51,11 @@ fn pr_is_offered_only_with_pr_monitoring() {
 fn the_pr_built_in_wins_over_a_pr_skill() {
     let skills = [Skill::new("pr", "my skill")];
     for on in [false, true] {
-        assert!(!entries(&skills, |_| on)
-            .iter()
-            .any(|entry| entry.origin.is_some()));
+        assert!(
+            !entries(&skills, |_| on)
+                .iter()
+                .any(|entry| entry.origin.is_some())
+        );
     }
     assert_eq!(
         classify("/pr", &skills),

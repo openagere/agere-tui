@@ -3,9 +3,9 @@
 use ratatui::style::{Color, Modifier, Style};
 use unicode_width::UnicodeWidthChar;
 
-use crate::mcp::rows::{Row, SourceRow, ToolRow, MANAGE_CONNECTORS_LABEL};
+use crate::mcp::rows::{MANAGE_CONNECTORS_LABEL, Row, SourceRow, ToolRow};
 use crate::mcp::scope::SHARED_ONLY_WARNING;
-use crate::ui::visual_lines::{columns, option_lines, text, wrap, Sc, VisualLine};
+use crate::ui::visual_lines::{Sc, VisualLine, columns, option_lines, text, wrap};
 use crate::ui::{list_cursor, theme};
 
 /// Wrap every row to `width`, in order, tagging the highlighted row's lines.

@@ -1,7 +1,7 @@
 //! Narration audio: WAV decoding and the source fed to the device.
 
 use agere_tui::audio_player::source::Source;
-use agere_tui::audio_player::wav::{decode_wav, Pcm};
+use agere_tui::audio_player::wav::{Pcm, decode_wav};
 
 fn wav(format: u16, channels: u16, rate: u32, bits: u16, samples: &[i16]) -> Vec<u8> {
     let data: Vec<u8> = samples.iter().flat_map(|s| s.to_le_bytes()).collect();

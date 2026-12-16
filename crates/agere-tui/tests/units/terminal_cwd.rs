@@ -1,7 +1,7 @@
 //! OSC 7 cwd reports: the encoded URI, the tmux wrap and when a report goes out.
 
 use agere_tui::app::App;
-use agere_tui::terminal_cwd::{sequence, TerminalCwd};
+use agere_tui::terminal_cwd::{TerminalCwd, sequence};
 
 #[test]
 fn encodes_spaces_and_non_ascii_in_the_path() {

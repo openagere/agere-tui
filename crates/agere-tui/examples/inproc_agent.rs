@@ -4,10 +4,10 @@ use agere_protocol::{
     Branding, Capabilities, CatalogDescriptor, CatalogItem, SharingMode, SharingRole,
 };
 use agere_tui::server::{Client, InProcTransport, Transport};
-use agere_tui_core::{reduce, Action, Store};
+use agere_tui_core::{Action, Store, reduce};
 use agere_tui_ui::Renderer;
-use ratatui::backend::TestBackend;
 use ratatui::Terminal;
+use ratatui::backend::TestBackend;
 use serde_json::json;
 
 #[tokio::main(flavor = "current_thread")]

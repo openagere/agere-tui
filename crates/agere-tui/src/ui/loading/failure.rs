@@ -1,10 +1,10 @@
 //! The failed-startup message, wrapped so its closing hint stays visible.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Paragraph, Wrap};
-use ratatui::Frame;
 
 use super::theme;
 use crate::app::{App, Status};

@@ -5,8 +5,8 @@ use std::time::Duration;
 use agere_tui::clock::UiInstant;
 
 use agere_tui::app::{App, ChatInput};
-use agere_tui::chat_input::{apply, Action};
-use agere_tui::edit_history::{Snapshot, MAX_CHECKPOINTS, MAX_HISTORY_BYTES};
+use agere_tui::chat_input::{Action, apply};
+use agere_tui::edit_history::{MAX_CHECKPOINTS, MAX_HISTORY_BYTES, Snapshot};
 use agere_tui::{input, keymap};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 

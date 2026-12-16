@@ -1,9 +1,9 @@
 //! The box `/plugins` and `/skills` share: frame, option list, lines.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::text::Span;
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::bottom_app::content;

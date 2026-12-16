@@ -6,12 +6,12 @@ use std::time::Duration;
 use serde::Deserialize;
 use serde_json::json;
 use tokio::sync::{mpsc, oneshot};
-use tokio::time::{timeout_at, Instant};
+use tokio::time::{Instant, timeout_at};
 
 use super::browser_sign_in::SignInHandle;
 pub use super::oidc_sink::OidcCancel;
 use super::oidc_sink::{Attempt, EventSink, PollCompletion};
-use super::rpc::{call, SetupError};
+use super::rpc::{SetupError, call};
 use super::sign_in_flow::{SignInEvent, SignInStatus, StoredApiKeyRemoval};
 use crate::server::{CliAuthMechanism, Client};
 use crate::work::Work;
@@ -236,7 +236,7 @@ async fn authenticate(
             OidcStatus::Waiting => {}
             OidcStatus::Exchanging => status(tx, SignInStatus::Exchanging).await?,
             OidcStatus::Failed => {
-                return Err(result.detail.unwrap_or_else(|| "Sign-in failed.".into()))
+                return Err(result.detail.unwrap_or_else(|| "Sign-in failed.".into()));
             }
             OidcStatus::Completed => {
                 attempt.id = None;

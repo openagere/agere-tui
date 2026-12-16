@@ -1,6 +1,6 @@
 //! Tabs on a browser's title row: their labels, and the tab a press lands on.
 
-use agere_tui::tab_bar::{pressed, Label};
+use agere_tui::tab_bar::{Label, pressed};
 use crossterm::event::{MouseButton, MouseEventKind};
 use ratatui::layout::Rect;
 

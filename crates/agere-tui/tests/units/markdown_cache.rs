@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use agere_tui::transcript::Transcript;
 use agere_tui::ui::markdown::{
-    LinkedLines, MarkdownCache, PreparedMarkdown, MAX_MARKDOWN_CACHE_BYTES,
-    MAX_MARKDOWN_CACHE_ENTRIES,
+    LinkedLines, MAX_MARKDOWN_CACHE_BYTES, MAX_MARKDOWN_CACHE_ENTRIES, MarkdownCache,
+    PreparedMarkdown,
 };
 use agere_tui::utils::transcript_cache::{EntryGeometry, TranscriptCache};
 use serde_json::json;

@@ -3,14 +3,14 @@
 use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::app::App;
 use crate::chat_input::Action;
 use crate::config_write::Scope;
 use crate::proxy_setup::Field;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 use crate::setup::auth::rpc::{self, SetupError, StoreOutcome};
 use crate::telemetry::{self, event};
 use crate::utils::text::first_line;

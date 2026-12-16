@@ -4,10 +4,10 @@
 use crossterm::event::{KeyCode, KeyEvent};
 
 use super::context::{
-    browser_auth_account_base, browser_auth_requires_origin_rewrite, configured_custom_api_base,
-    configured_custom_domain, default_provider, is_likely_agere_private_cloud_domain,
-    is_valid_custom_domain, pinned_console_api_base, resolve_browser_auth_urls, OnboardingContext,
-    DEFAULT_AGERE_BASE_URL, DEFAULT_CONSOLE_BASE_URL,
+    DEFAULT_AGERE_BASE_URL, DEFAULT_CONSOLE_BASE_URL, OnboardingContext, browser_auth_account_base,
+    browser_auth_requires_origin_rewrite, configured_custom_api_base, configured_custom_domain,
+    default_provider, is_likely_agere_private_cloud_domain, is_valid_custom_domain,
+    pinned_console_api_base, resolve_browser_auth_urls,
 };
 use super::screens::edit_key;
 use super::{Action, OnboardingState, Screen, ValidationState};

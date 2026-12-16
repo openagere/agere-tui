@@ -1,10 +1,10 @@
 //! Paints the status rail at the right of the loading row: chips shrink from the left, then drop, subagents and PRs last, when narrow.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
-use ratatui::Frame;
 
 use super::{hint_line, list_hover, theme};
 use crate::app::App;

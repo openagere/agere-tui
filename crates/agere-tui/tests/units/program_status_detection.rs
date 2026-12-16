@@ -89,10 +89,12 @@ fn confirmed_support_keeps_session_title_and_suppresses_status_and_bells() {
         notifier.take_title(ProgramState::Working).as_deref(),
         Some("Session title")
     );
-    assert!(notifier
-        .take_program_report(ProgramState::Working, "")
-        .unwrap()
-        .contains("state=working"));
+    assert!(
+        notifier
+            .take_program_report(ProgramState::Working, "")
+            .unwrap()
+            .contains("state=working")
+    );
     notifier.set_focus(false);
     for context in [
         NotificationContext::ActionRequired,
@@ -144,10 +146,12 @@ fn disabling_reports_restores_legacy_notifications() {
     let mut notifier = confirmed_notifier();
     notifier.take_program_report(ProgramState::Working, "");
     notifier.configure(true, false);
-    assert!(notifier
-        .take_program_report(ProgramState::Working, "")
-        .unwrap()
-        .contains("state=idle"));
+    assert!(
+        notifier
+            .take_program_report(ProgramState::Working, "")
+            .unwrap()
+            .contains("state=idle")
+    );
     notifier.set_focus(false);
     notifier.notify(NotificationContext::Complete, agere_tui::clock::now());
     assert_eq!(

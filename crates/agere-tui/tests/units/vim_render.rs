@@ -1,9 +1,9 @@
 //! Vim mode on the composer: Insert mode is labelled with a terminal bar caret, Normal mode is not.
 
 use agere_tui::vim::Mode;
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Position;
-use ratatui::Terminal;
 
 use crate::support::rows;
 use crate::vim::app;

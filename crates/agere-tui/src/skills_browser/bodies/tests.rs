@@ -4,7 +4,7 @@ use std::sync::Arc;
 use super::sync;
 use crate::app::App;
 use crate::server::{Client, InstalledSkill};
-use crate::skills_browser::{list, State};
+use crate::skills_browser::{State, list};
 
 fn deploy() -> InstalledSkill {
     InstalledSkill {

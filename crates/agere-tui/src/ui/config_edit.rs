@@ -3,19 +3,19 @@
 mod layout;
 mod persistence;
 
+use ratatui::Frame;
 use ratatui::layout::{Margin, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear, Paragraph};
-use ratatui::Frame;
 
 use super::{composer_layout::ComposerLayout, scrollbar, tab_cells::cells, theme};
 use crate::app::App;
 use crate::config_edit::{self, ConfigEdit};
 use crate::config_fields::ConfigField;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 pub(super) use layout::draw_too_small;
-use layout::{height, paragraph, Layout};
+use layout::{Layout, height, paragraph};
 
 pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
     let Some(edit) = app.config_screen.edit.as_mut() else {

@@ -1,10 +1,10 @@
 //! The working tip: one blank row under the transcript's document, shown only in rows the document leaves free.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
-use ratatui::Frame;
 
-use super::{jump_to_bottom, transcript, user_hint, MIN_TRANSCRIPT_ROWS};
+use super::{MIN_TRANSCRIPT_ROWS, jump_to_bottom, transcript, user_hint};
 use crate::app::App;
 use crate::user_hints::Kind;
 

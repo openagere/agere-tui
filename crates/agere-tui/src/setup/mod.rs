@@ -16,7 +16,7 @@ pub mod wizard;
 
 use std::sync::Arc;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use tokio::sync::mpsc;
 
 use crate::app::App;

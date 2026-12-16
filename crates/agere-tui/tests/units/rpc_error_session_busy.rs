@@ -2,7 +2,7 @@
 //! the resume notice maps it to the desktop app's busy-session wording; the
 //! shared app server's refusal names the CLI holding the session.
 
-use agere_tui::server::{request_error, Incoming, RequestFailure, RpcError};
+use agere_tui::server::{Incoming, RequestFailure, RpcError, request_error};
 
 const BUSY: &str = r#"{"jsonrpc":"2.0","id":1,"error":{"code":"conflict","message":"Session is already open: abc","data":{"harnessCode":"session_busy","details":{"session_id":"abc"}}}}"#;
 const OTHER_CONFLICT: &str = r#"{"jsonrpc":"2.0","id":2,"error":{"code":"conflict","message":"Some other conflict","data":{"harnessCode":"something_else"}}}"#;

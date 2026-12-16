@@ -1,8 +1,8 @@
 //! Built-in in-process mock ATP server for `--mock-server` and integration tests.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::server::{method, notification, InProcTransport, Transport};
+use crate::server::{InProcTransport, Transport, method, notification};
 
 const SESSION_ID: &str = "mock-session-1";
 

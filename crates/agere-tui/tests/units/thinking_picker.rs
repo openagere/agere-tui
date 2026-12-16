@@ -3,9 +3,9 @@
 
 use agere_tui::app::App;
 use agere_tui::thinking_picker;
-use ratatui::backend::TestBackend;
 use ratatui::Terminal;
-use serde_json::{json, Value};
+use ratatui::backend::TestBackend;
+use serde_json::{Value, json};
 
 fn runtime(levels: &[&str]) -> Value {
     json!({"runtime": {"config": {"activeModel": {

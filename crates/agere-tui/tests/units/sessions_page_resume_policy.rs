@@ -3,7 +3,7 @@
 
 use agere_tui::server::ApprovalPolicySummary;
 use agere_tui::sessions_page::row::Session;
-use agere_tui::sessions_page::{self, keys, Trigger};
+use agere_tui::sessions_page::{self, Trigger, keys};
 use crossterm::event::{KeyCode, KeyEvent};
 use serde_json::Value;
 
@@ -52,8 +52,8 @@ async fn opened_config(harness: &mut Wired) -> Value {
 }
 
 #[tokio::test]
-async fn a_page_open_after_startup_leaves_the_launch_approval_flags_and_any_policy_named_agent_behind(
-) {
+async fn a_page_open_after_startup_leaves_the_launch_approval_flags_and_any_policy_named_agent_behind()
+ {
     for trigger in [
         Trigger::Left,
         Trigger::ResumeCommand,

@@ -1,7 +1,7 @@
 //! Process-private environment variables are scrubbed from the process and
 //! never reach the spawned app-server child.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 
 #[test]
@@ -23,15 +23,15 @@ fn child_env_echo_server() {
 
 #[tokio::test]
 async fn private_env_vars_do_not_reach_app_server_child() {
-    std::env::set_var("AGERE_TEST_PRIVATE_SECRET", "top-secret");
-    std::env::set_var("AGERE_TEST_PUBLIC_VAR", "visible");
+    crate::env::set_var("AGERE_TEST_PRIVATE_SECRET", "top-secret");
+    crate::env::set_var("AGERE_TEST_PUBLIC_VAR", "visible");
 
     let taken = agere_tui::child_env::take_private_var("AGERE_TEST_PRIVATE_SECRET");
     assert_eq!(taken.as_deref(), Some("top-secret"));
     assert!(std::env::var_os("AGERE_TEST_PRIVATE_SECRET").is_none());
 
     // Even if re-inserted later, explicit stripping on child commands blocks inheritance.
-    std::env::set_var("AGERE_TEST_PRIVATE_SECRET", "reinserted");
+    crate::env::set_var("AGERE_TEST_PRIVATE_SECRET", "reinserted");
 
     let launch = agere_tui::server::Launch {
         program: std::env::current_exe()
@@ -65,6 +65,6 @@ async fn private_env_vars_do_not_reach_app_server_child() {
     );
 
     drop(child);
-    std::env::remove_var("AGERE_TEST_PRIVATE_SECRET");
-    std::env::remove_var("AGERE_TEST_PUBLIC_VAR");
+    crate::env::remove_var("AGERE_TEST_PRIVATE_SECRET");
+    crate::env::remove_var("AGERE_TEST_PUBLIC_VAR");
 }

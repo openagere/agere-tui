@@ -2,13 +2,13 @@
 //! ratatui panics on any draw past the buffer bottom (PR review: most
 //! screens hit this between 5 and 20 rows, realistic in a split pane).
 
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 
 use agere_tui::app::App;
-use agere_tui::setup::wizard::paint;
 use agere_tui::setup::wizard::Screen;
+use agere_tui::setup::wizard::paint;
 
 /// Widths including the ultra-narrow underflow cases; every height from
 /// 1 to 30 crosses each screen's measured panic threshold.

@@ -1,16 +1,16 @@
 //! Rewind bottom-app: a bordered box with the message preview, the numbered
 //! options of the current step, and a hint.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::theme::{self, on_bg};
 use super::{list_cursor, popup_box};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::rewind::summary;
-use crate::rewind::{options, Step};
+use crate::rewind::{Step, options};
 
 /// Preview characters kept in the title.
 const PREVIEW_LIMIT: usize = 80;

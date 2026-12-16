@@ -1,6 +1,6 @@
 //! The speech request matches what the Agere SDK sends for the narrator.
 
-use agere_tui::tts::{audio_request_metadata, decode_audio, status_error_type, SpeechConfig};
+use agere_tui::tts::{SpeechConfig, audio_request_metadata, decode_audio, status_error_type};
 use serde_json::json;
 
 fn runtime() -> serde_json::Value {

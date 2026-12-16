@@ -7,7 +7,7 @@ use std::time::Duration;
 use crate::common::self_exec::{reply, self_launch};
 use agere_tui::headless_history::read_history;
 use agere_tui::server::Client;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 const PAGE: usize = 500;
 const TOTAL: usize = 1200;

@@ -1,6 +1,6 @@
 //! Markdown as the plain text it shows, built from the parsed blocks rather than rendered rows: emphasis and link targets drop, code, rules and tables keep their source shape.
 
-use super::{parse, Block, Item, Sc, IMAGE_PREFIX};
+use super::{Block, IMAGE_PREFIX, Item, Sc, parse};
 
 /// The text `source` shows, blocks apart by a blank line. Code shows as rendered: tabs expanded.
 pub fn plain(source: &str) -> String {

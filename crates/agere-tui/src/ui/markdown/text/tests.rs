@@ -1,6 +1,6 @@
 use ratatui::style::Style;
 
-use super::{graphemes, word_width, wrap_chars, Words};
+use super::{Words, graphemes, word_width, wrap_chars};
 use crate::ui::markdown::Sc;
 
 fn chars(text: &str) -> Vec<Sc> {

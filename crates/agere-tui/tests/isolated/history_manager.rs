@@ -2,7 +2,7 @@
 
 use std::fs;
 
-use agere_tui::utils::history_persist::{merge_entries, read_entries, Persister, MAX_ENTRIES};
+use agere_tui::utils::history_persist::{MAX_ENTRIES, Persister, merge_entries, read_entries};
 
 #[test]
 fn merge_appends_pending_after_disk() {

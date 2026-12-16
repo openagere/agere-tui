@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent};
 
-use super::{current, focus, Kind};
+use super::{Kind, current, focus};
 use crate::app::App;
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::server::Client;
 
 /// Keys the cursor owns on the conversation; Down past the newest item hands it to the chips and the input box.

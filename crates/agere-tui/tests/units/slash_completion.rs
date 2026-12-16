@@ -2,7 +2,7 @@
 
 use agere_tui::app::App;
 use agere_tui::completion_manager as completion;
-use agere_tui::input_modes::{classify, ClassifiedInput, InputMode};
+use agere_tui::input_modes::{ClassifiedInput, InputMode, classify};
 use agere_tui::skill::{Skill, SkillOrigin};
 
 fn type_slash(app: &mut App, query: &str) -> Vec<String> {

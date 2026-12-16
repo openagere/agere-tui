@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use agere_tui::server::{PublicChildSession, SessionStatus};
-use agere_tui::subagents::{active_batch, display_name, status_label, status_tone, StatusTone};
+use agere_tui::subagents::{StatusTone, active_batch, display_name, status_label, status_tone};
 
 fn child(id: &str, status: SessionStatus, created_at: i64) -> PublicChildSession {
     PublicChildSession {

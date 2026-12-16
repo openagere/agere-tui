@@ -3,12 +3,12 @@
 use std::collections::{HashMap, HashSet};
 use std::fs::OpenOptions;
 use std::io::{BufRead, Read, Write};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::mpsc::{channel, Sender};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{Sender, channel};
 use std::thread;
 
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 mod jitter;
 
@@ -111,10 +111,8 @@ fn clear_missing_key_errors(handshake: &mut Map<String, Value>) {
             .and_then(|entry| entry.get("error"))
             .filter(|error| error.get("code").and_then(Value::as_str) == Some("unauthorized"))
             .is_some();
-        if unauthorized {
-            if let Some(Value::Object(entry)) = handshake.get_mut(method) {
-                entry.remove("error");
-            }
+        if unauthorized && let Some(Value::Object(entry)) = handshake.get_mut(method) {
+            entry.remove("error");
         }
     }
 }
@@ -292,10 +290,10 @@ fn fill_runtime(handshake: &Map<String, Value>, result: &mut Value) {
     let Some(current) = current_runtime(handshake).cloned() else {
         return;
     };
-    if result.get("mcp").is_some() {
-        if let Some(mcp) = current.get("mcp").cloned() {
-            result["mcp"] = mcp;
-        }
+    if result.get("mcp").is_some()
+        && let Some(mcp) = current.get("mcp").cloned()
+    {
+        result["mcp"] = mcp;
     }
     if result.get("runtime").is_some() {
         result["runtime"] = current;
@@ -674,18 +672,17 @@ fn main() {
                 send_event(&writer_tx, &event_id, event);
             }
         }
-        if let Some(queue_item_id) = queued {
-            if next_batch < batches.len() {
-                let client_message_id = msg
-                    .pointer("/params/entries/0/entryId")
-                    .or_else(|| msg.pointer("/params/clientUserMessageId"))
-                    .and_then(Value::as_str)
-                    .map(str::to_owned);
-                let batch = batches[next_batch].clone();
-                let _ =
-                    emitter_tx.send(Emit::Batch((client_message_id, Some(queue_item_id), batch)));
-                next_batch += 1;
-            }
+        if let Some(queue_item_id) = queued
+            && next_batch < batches.len()
+        {
+            let client_message_id = msg
+                .pointer("/params/entries/0/entryId")
+                .or_else(|| msg.pointer("/params/clientUserMessageId"))
+                .and_then(Value::as_str)
+                .map(str::to_owned);
+            let batch = batches[next_batch].clone();
+            let _ = emitter_tx.send(Emit::Batch((client_message_id, Some(queue_item_id), batch)));
+            next_batch += 1;
         }
         drained(id);
     }

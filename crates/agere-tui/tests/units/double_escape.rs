@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use agere_tui::rewind::{is_double_escape, DOUBLE_ESC_DELAY};
+use agere_tui::rewind::{DOUBLE_ESC_DELAY, is_double_escape};
 
 #[test]
 fn an_unhurried_second_escape_still_counts() {

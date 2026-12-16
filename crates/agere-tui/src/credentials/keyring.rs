@@ -112,14 +112,13 @@ mod win_vault {
                         .is_some_and(|user| user.as_str() == account)
                 })
                 .unwrap_or(false);
-            if matched {
-                if let Some(key) = service_entry
+            if matched
+                && let Some(key) = service_entry
                     .get_password()
                     .ok()
                     .filter(|key| !key.is_empty())
-                {
-                    return Some(key);
-                }
+            {
+                return Some(key);
             }
         }
         let compound = format!("{account}@{service}");

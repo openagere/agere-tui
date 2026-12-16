@@ -19,17 +19,17 @@ mod unanswered;
 
 use std::collections::{HashMap, HashSet};
 
-use crate::server::{is_discarded_draft, HistoryEntry, NoticeDetail};
+use crate::server::{HistoryEntry, NoticeDetail, is_discarded_draft};
 use serde_json::Value;
 
 use grouping::is_hidden_hook_notice;
-pub use grouping::{effect_kind, groups_with_tools, Group};
+pub use grouping::{Group, effect_kind, groups_with_tools};
 pub use older::HistoryCursor;
 pub use paste_folds::{is_paste_key, paste_key};
 use patch::appended_text;
 pub use patch::apply_json_patch;
-pub use scheduled_loop::{split_prompt as split_loop_prompt, FiredLoop};
-pub use turn_details::{TurnDetails, KEY_PREFIX as TURN_DETAILS_PREFIX};
+pub use scheduled_loop::{FiredLoop, split_prompt as split_loop_prompt};
+pub use turn_details::{KEY_PREFIX as TURN_DETAILS_PREFIX, TurnDetails};
 
 #[derive(Default)]
 pub struct Transcript {
@@ -350,11 +350,11 @@ impl Transcript {
                 raw["followedByUser"] == true,
             )
         });
-        if let HistoryEntry::Message(message) = &typed {
-            if message.role == "user" {
-                let shown = crate::image_placeholders::highest_number(&message.text("\n"));
-                self.highest_image_label = self.highest_image_label.max(shown);
-            }
+        if let HistoryEntry::Message(message) = &typed
+            && message.role == "user"
+        {
+            let shown = crate::image_placeholders::highest_number(&message.text("\n"));
+            self.highest_image_label = self.highest_image_label.max(shown);
         }
         let mut groups = groups_with_tools(&typed);
         let (attached_output, fired_loop) = self
@@ -428,12 +428,12 @@ impl Transcript {
                 groups = true;
             }
         }
-        if let Some(fired) = scheduled_loop::fired(&stored.typed) {
-            if let Some(user) = scheduled_loop::prompt_index(&self.entries[..at], &stored.raw) {
-                self.next_rev += 1;
-                self.entries[user].rev = self.next_rev;
-                self.entries[user].fired_loop = Some(fired);
-            }
+        if let Some(fired) = scheduled_loop::fired(&stored.typed)
+            && let Some(user) = scheduled_loop::prompt_index(&self.entries[..at], &stored.raw)
+        {
+            self.next_rev += 1;
+            self.entries[user].rev = self.next_rev;
+            self.entries[user].fired_loop = Some(fired);
         }
         self.entries.insert(at, stored);
         self.indices.insert(id, at);
@@ -943,10 +943,7 @@ impl Transcript {
     /// The server entries of `turn_id`, newest first. The walk stops at the
     /// first entry of another turn, so its cost follows the turn, not the
     /// session: the loader asks on every frame.
-    fn turn_entries<'a, 'b>(
-        &'a self,
-        turn_id: &'b str,
-    ) -> impl Iterator<Item = &'a StoredEntry> + use<'a, 'b> {
+    fn turn_entries<'a>(&'a self, turn_id: &str) -> impl Iterator<Item = &'a StoredEntry> {
         self.entries
             .iter()
             .rev()

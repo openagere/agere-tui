@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use serde_json::json;
 
-use super::{replace, request, selected, Event};
+use super::{Event, replace, request, selected};
 use crate::app::App;
-use crate::server::{method, Client, ScheduledLoop};
+use crate::server::{Client, ScheduledLoop, method};
 
 /// Ask the server to make the highlighted loop due now.
 pub fn run(app: &mut App, client: &Arc<Client>) {

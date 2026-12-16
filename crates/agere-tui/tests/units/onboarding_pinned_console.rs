@@ -6,7 +6,7 @@ use super::onboarding_screens::keys::{down, enter, esc, tab, type_into};
 use super::onboarding_seed::status;
 use agere_tui::setup::auth::rpc::SetupStatus;
 use agere_tui::setup::wizard::submit;
-use agere_tui::setup::wizard::{screens, seed, Action, OnboardingState, Screen, ValidationState};
+use agere_tui::setup::wizard::{Action, OnboardingState, Screen, ValidationState, screens, seed};
 
 const PIN: &str = "https://console.acme.internal";
 

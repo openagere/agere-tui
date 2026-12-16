@@ -3,7 +3,7 @@
 use agere_tui::app::{App, Status};
 use agere_tui::commands::{clear, compact};
 use agere_tui::message_queue::QueueItem;
-use agere_tui::server::{notification, Notification, PublicSessionState};
+use agere_tui::server::{Notification, PublicSessionState, notification};
 use agere_tui::sessions_page::actions;
 use agere_tui::{event_handler, rewind};
 use serde_json::json;

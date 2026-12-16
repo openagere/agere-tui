@@ -4,12 +4,12 @@ mod rows;
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::App;
 use crate::clipboard;
 use crate::external_url;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 pub use rows::{detail, help_text, rows};
 

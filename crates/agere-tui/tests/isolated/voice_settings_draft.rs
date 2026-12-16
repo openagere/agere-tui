@@ -10,7 +10,7 @@ use agere_tui::commands::CommandEvent;
 use agere_tui::server::{ChildHandle, Client};
 use agere_tui::voice_app;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 fn serve(reject: bool) {

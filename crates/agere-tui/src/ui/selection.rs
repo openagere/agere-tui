@@ -1,9 +1,9 @@
 //! Paint the region selection highlight and copy on a pending release.
 
+use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::{notice, theme};
 use crate::app::App;

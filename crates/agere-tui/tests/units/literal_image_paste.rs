@@ -47,11 +47,12 @@ fn the_kept_path_is_plain_text_that_edits_never_turn_into_an_image() {
     type_text(&mut app, "see ");
     handle_paste(&mut app, PATH.into());
     handle_paste(&mut app, PATH.into());
-    assert!(app
-        .chat_input
-        .mentions
-        .spans(&app.chat_input.input)
-        .is_empty());
+    assert!(
+        app.chat_input
+            .mentions
+            .spans(&app.chat_input.input)
+            .is_empty()
+    );
 
     app.chat_input.cursor = "see ".len();
     press(&mut app, KeyCode::Backspace);

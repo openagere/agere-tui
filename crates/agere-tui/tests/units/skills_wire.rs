@@ -1,8 +1,8 @@
 //! The `/skills` wire types: skew tolerance and the params each change sends.
 
 use agere_tui::server::{
-    method, InstalledSkills, SkillCatalog, SkillChange, SkillDetail, SkillScope, SkillUpdates,
-    SkillVersions,
+    InstalledSkills, SkillCatalog, SkillChange, SkillDetail, SkillScope, SkillUpdates,
+    SkillVersions, method,
 };
 use serde_json::json;
 

@@ -15,7 +15,7 @@ mod table;
 pub use bottom_bar::BottomBarSelection;
 pub use composer::{blur_composer, in_input, offset_at};
 pub use fold::{Fold, Folds};
-pub use gesture::{chained, ClickChain, Granularity};
+pub use gesture::{ClickChain, Granularity, chained};
 pub use preview::copy as copy_preview;
 pub use region::{Region, RegionId, RowSpan, ScrollTarget};
 pub use row_ranges::RowChrome;
@@ -65,13 +65,11 @@ fn press_with_padding(
     app.selection.press = Some(at);
     app.selection.dragged = false;
     app.selection.granularity = app.selection.chain.press(at, crate::clock::now());
-    if include_composer {
-        if let Some(offset) = offset_at(app, at) {
-            app.selection.drag = Some(Surface::Composer);
-            app.selection.region = None;
-            composer::press(app, offset);
-            return;
-        }
+    if include_composer && let Some(offset) = offset_at(app, at) {
+        app.selection.drag = Some(Surface::Composer);
+        app.selection.region = None;
+        composer::press(app, offset);
+        return;
     }
     let selectable = region::selectable(app, at, owner)
         || (include_padding && region::get(app, owner).contains(at));

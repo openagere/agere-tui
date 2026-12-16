@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::App;
 use crate::commands::CommandEvent;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// The `identity`, `account`, and (when needed) `providerAuth/read` objects
 /// behind the banner and `/whoami`.

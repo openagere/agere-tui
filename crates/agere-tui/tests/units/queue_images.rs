@@ -2,9 +2,20 @@
 
 use agere_tui::app::{App, Severity};
 use agere_tui::message_queue::{self, QueueEvent, QueueItem, ReplacementOutcome};
+use agere_tui::paste_path::image_path_mention;
 use agere_tui::server::{ImageAttachment, ImageSource, PreparedPrompt};
 
 use crate::support::{queued, stub};
+
+fn diagram_path() -> std::path::PathBuf {
+    std::env::temp_dir().join("diagram.png")
+}
+
+fn diagram_uri() -> String {
+    url::Url::from_file_path(diagram_path())
+        .expect("file URL")
+        .to_string()
+}
 
 fn queued_turn() -> serde_json::Value {
     serde_json::json!({
@@ -16,7 +27,7 @@ fn queued_turn() -> serde_json::Value {
                     {"type": "text", "text": "inspect"},
                     {
                         "type": "image",
-                        "uri": "file:///tmp/diagram.png",
+                        "uri": diagram_uri(),
                         "mediaType": "image/png",
                         "altText": "diagram.png"
                     }
@@ -187,7 +198,8 @@ fn a_failed_replacement_allows_the_prompt_to_be_edited_again() {
     message_queue::edit_selected(&mut app, &stub());
 
     assert!(app.queue.editing);
-    assert_eq!(app.chat_input.input, "@/tmp/diagram.png inspect");
+    let mention = image_path_mention(&diagram_path().display().to_string());
+    assert_eq!(app.chat_input.input, format!("{mention} inspect"));
 }
 
 #[test]

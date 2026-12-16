@@ -6,12 +6,12 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 use serde_json::json;
 
 use super::rows::{self, Row};
-use super::{add, request, selectable, Event, Target};
+use super::{Event, Target, add, request, selectable};
 use crate::app::App;
 use crate::option_list::Click;
 use crate::search_field::{self, Press};
 use crate::selection::RegionId;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// The open browser owns keys; the add view, while open, takes them first.
 pub fn handle_key(app: &mut App, client: &Arc<Client>, key: KeyEvent) {

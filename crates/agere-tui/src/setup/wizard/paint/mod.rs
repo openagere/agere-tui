@@ -15,10 +15,10 @@ mod welcome;
 
 use std::borrow::Cow;
 
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::Style;
 use ratatui::widgets::{Paragraph, Wrap};
-use ratatui::Frame;
 
 use crate::app::App;
 

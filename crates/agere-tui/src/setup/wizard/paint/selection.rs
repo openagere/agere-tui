@@ -1,13 +1,13 @@
 //! Onboarding text-selection chrome detection and notice overlay.
 
+use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::Frame;
 
 use crate::app::App;
+use crate::selection::RegionId;
 use crate::selection::cells::is_blank;
 use crate::selection::region::RowSpan;
-use crate::selection::RegionId;
 
 /// Structural cells painted as chrome in onboarding: box borders, rules, bars, scrollbar eighths, and braille art.
 pub(crate) fn is_structural_cell(symbol: &str) -> bool {

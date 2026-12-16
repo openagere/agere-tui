@@ -1,15 +1,15 @@
 //! Bounded layer inspector and persistence controls.
 
+use ratatui::Frame;
 use ratatui::layout::{Margin, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::super::{list_cursor, theme};
 use super::layout::{height, paragraph};
-use crate::config::{origin_label, ConfigField};
+use crate::config::{ConfigField, origin_label};
 use crate::utils::text::ellipsize;
 
 /// Why a field the admin config sets cannot be changed here.

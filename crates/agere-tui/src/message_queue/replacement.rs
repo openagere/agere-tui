@@ -4,11 +4,11 @@ use std::sync::Arc;
 
 use super::edit_hold::{self, EditHold};
 use super::prompt::{entry, prepare};
-use super::{merge_edit_images, steering, QueueEvent, ReplacementOutcome};
+use super::{QueueEvent, ReplacementOutcome, merge_edit_images, steering};
 use crate::app::App;
 use crate::commands::submission::new_message_id;
 use crate::server::{
-    method, Client, PreparedPrompt, RequestFailure, TurnQueueEditSaveParams, TurnQueueReplaceParams,
+    Client, PreparedPrompt, RequestFailure, TurnQueueEditSaveParams, TurnQueueReplaceParams, method,
 };
 
 /// Fold all individually rendered busy-time prompts into one server queue item.

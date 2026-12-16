@@ -4,15 +4,15 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use super::labels::{self, NEW_SKILL};
-use super::list::{highlighted, highlighted_pin, switch, Row};
+use super::list::{Row, highlighted, highlighted_pin, switch};
 use super::model::{Choice, LATEST};
 use super::pins::{importable, page_pin, start_scope};
 use super::request;
 use super::tracking::{self, Tracked};
-use super::{changes, close, Event, State};
+use super::{Event, State, changes, close};
 use crate::app::{App, Severity};
 use crate::commands::spawn_session;
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::server::{Client, InstalledSkill, SkillChange};
 
 /// A local skill's deletion, waiting for the user to confirm it; Delete is focused only once the user moves to it.
@@ -156,10 +156,11 @@ pub(super) fn create(app: &mut App) {
 /// The keys the shown skill takes, in the order the footer lists them: switch, add, edit, remove, delete.
 pub fn pin_hints(state: &State) -> Vec<Hint> {
     let mut hints = Vec::new();
-    if let Some(pin) = shown_pin(state) {
-        if pin.active && !pin.locked {
-            hints.push((key::SPACE, switch(pin.enabled)));
-        }
+    if let Some(pin) = shown_pin(state)
+        && pin.active
+        && !pin.locked
+    {
+        hints.push((key::SPACE, switch(pin.enabled)));
     }
     if addable(state).is_some() {
         hints.push(("a", action::ADD));

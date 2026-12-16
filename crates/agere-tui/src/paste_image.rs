@@ -22,8 +22,8 @@ mod store;
 #[cfg(not(target_os = "macos"))]
 mod windows;
 
-pub use clipboard::{is_wsl, linux_contents, linux_tool, read_clipboard, LinuxContent, LinuxTool};
-pub use parse::{file_url_path, powershell_clip, uri_list, wsl_path, Clip};
+pub use clipboard::{LinuxContent, LinuxTool, is_wsl, linux_contents, linux_tool, read_clipboard};
+pub use parse::{Clip, file_url_path, powershell_clip, uri_list, wsl_path};
 pub use powershell::encoded_script;
 pub use store::{clipboard_image_path, write_clipboard_image};
 

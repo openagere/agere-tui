@@ -1,16 +1,16 @@
 //! Subagent status list inside the rail window, open while focused from the rail or viewing a child.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::{list_cursor, scrollbar, theme};
 use crate::app::App;
 use crate::mouse;
 use crate::server::PublicChildSession;
 use crate::subagents::{
-    display_name, status_label, status_tone, StatusTone, MAIN_SESSION_ID, MAX_ROWS,
+    MAIN_SESSION_ID, MAX_ROWS, StatusTone, display_name, status_label, status_tone,
 };
 
 /// List height: the Main row and the children, up to one page; the rail window frames it.

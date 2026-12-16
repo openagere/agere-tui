@@ -3,7 +3,7 @@
 use agere_tui::app::{App, ChatInput};
 use agere_tui::input;
 use agere_tui::input_modes::{
-    classify, classify_submitted, submitted_value, ClassifiedInput, InputMode,
+    ClassifiedInput, InputMode, classify, classify_submitted, submitted_value,
 };
 use agere_tui::skill::Skill;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};

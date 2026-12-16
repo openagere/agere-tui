@@ -5,7 +5,7 @@ use agere_tui::app::{App, Status};
 use agere_tui::server::PublicSessionState;
 use agere_tui::sessions_page::actions::{self, Event};
 use agere_tui::sessions_page::row::Session;
-use agere_tui::sessions_page::{self, keys, preview, Trigger};
+use agere_tui::sessions_page::{self, Trigger, keys, preview};
 use agere_tui::ui_event::UiEvent;
 use crossterm::event::{KeyCode, KeyEvent};
 use serde_json::json;
@@ -361,12 +361,13 @@ async fn a_click_on_an_open_groups_outline_folds_the_group() {
     assert!(!sessions_page::preview_view::toggle_at(&mut app, at));
     app.selection.had_selection_at_press = false;
     assert!(sessions_page::preview_view::toggle_at(&mut app, at));
-    assert!(!app
-        .sessions_page
-        .preview
-        .view
-        .expanded
-        .contains(&outline.key));
+    assert!(
+        !app.sessions_page
+            .preview
+            .view
+            .expanded
+            .contains(&outline.key)
+    );
 }
 
 /// The preview's selection is anchored to the screen: the wheel scrolling the

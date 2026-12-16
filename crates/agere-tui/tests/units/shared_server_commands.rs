@@ -4,10 +4,10 @@ use std::time::Duration;
 
 use agere_tui::shared_server::hello::SharedSession;
 use agere_tui::shared_server::status::status;
-use agere_tui::shared_server::stop::{stop, StopOptions, StopTimings};
-use serde_json::{json, Value};
+use agere_tui::shared_server::stop::{StopOptions, StopTimings, stop};
+use serde_json::{Value, json};
 
-use crate::shared_server_support::{answer_each, session, Fixture};
+use crate::shared_server_support::{Fixture, answer_each, session};
 
 const TIMINGS: StopTimings = StopTimings {
     exit: Duration::from_millis(500),
@@ -47,9 +47,11 @@ async fn status_and_stop_report_a_registry_that_cannot_be_read() {
 
     let mut out = Vec::new();
     let error = status(&fixture.scope, &mut out).await.unwrap_err();
-    assert!(error
-        .to_string()
-        .starts_with("cannot read the shared app servers' registry "));
+    assert!(
+        error
+            .to_string()
+            .starts_with("cannot read the shared app servers' registry ")
+    );
     let mut confirm = |_: &[SharedSession]| true;
     let stopped = stop(
         &fixture.scope,
@@ -414,7 +416,7 @@ async fn the_turns_are_flushed_before_the_stop_question() {
 
 #[test]
 fn status_and_stop_are_commands_while_the_shared_app_server_applies() {
-    use agere_tui::cli::{try_parse, CliCommand};
+    use agere_tui::cli::{CliCommand, try_parse};
 
     let parse = |args: &[&str]| try_parse(args.iter().map(|arg| arg.into()).collect(), true);
     let status = parse(&["agere", "status"]).unwrap();
@@ -450,10 +452,12 @@ fn status_and_stop_stay_prompts_while_it_does_not() {
     let stop = parse(&["agere", "--yolo", "stop"]).unwrap();
     assert!(stop.command.is_none());
     assert_eq!(stop.initial_prompt.as_deref(), Some("stop"));
-    assert!(parse(&["agere", "mcp", "remove", "x"])
-        .unwrap()
-        .command
-        .is_some());
+    assert!(
+        parse(&["agere", "mcp", "remove", "x"])
+            .unwrap()
+            .command
+            .is_some()
+    );
 
     let named = |args: &[&str]| {
         may_name_shared_command(&args.iter().map(|arg| arg.into()).collect::<Vec<_>>())
@@ -514,9 +518,11 @@ fn session_options_with_status_or_stop_are_refused_with_the_prompt_hint() {
         "{message}"
     );
     assert!(message.ends_with("`agere [options] -- stop`."), "{message}");
-    assert!(refusal(&["agere", "--model", "m", "status"])
-        .unwrap()
-        .contains("(--model)"));
+    assert!(
+        refusal(&["agere", "--model", "m", "status"])
+            .unwrap()
+            .contains("(--model)")
+    );
 }
 
 #[test]
@@ -533,15 +539,21 @@ fn a_session_option_after_status_or_stop_gets_the_prompt_hint_too() {
         "{message}"
     );
     // As typed after the command.
-    assert!(refusal(&["agere", "stop", "--yes", "-c"])
-        .unwrap()
-        .contains("`agere stop` takes no session option (-c)."));
-    assert!(refusal(&["agere", "stop", "-c", "--yes"])
-        .unwrap()
-        .contains("(-c)."));
-    assert!(refusal(&["agere", "stop", "--model=m"])
-        .unwrap()
-        .contains("(--model=m)"));
+    assert!(
+        refusal(&["agere", "stop", "--yes", "-c"])
+            .unwrap()
+            .contains("`agere stop` takes no session option (-c).")
+    );
+    assert!(
+        refusal(&["agere", "stop", "-c", "--yes"])
+            .unwrap()
+            .contains("(-c).")
+    );
+    assert!(
+        refusal(&["agere", "stop", "--model=m"])
+            .unwrap()
+            .contains("(--model=m)")
+    );
     // Named once, before and after the command.
     assert!(
         refusal(&["agere", "--model", "m", "status", "--model", "n"])
@@ -549,12 +561,16 @@ fn a_session_option_after_status_or_stop_gets_the_prompt_hint_too() {
             .contains("`agere status` takes no session option (--model).")
     );
     // Anything after the command is refused, with the same way to send the prompt.
-    assert!(refusal(&["agere", "status", "--nope"])
-        .unwrap()
-        .contains("(--nope)"));
-    assert!(refusal(&["agere", "status", "extra"])
-        .unwrap()
-        .contains("(extra)"));
+    assert!(
+        refusal(&["agere", "status", "--nope"])
+            .unwrap()
+            .contains("(--nope)")
+    );
+    assert!(
+        refusal(&["agere", "status", "extra"])
+            .unwrap()
+            .contains("(extra)")
+    );
 }
 
 #[test]

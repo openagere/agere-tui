@@ -42,8 +42,10 @@ fn a_locked_registry_pin_offers_remove_but_no_switch() {
     let mut app = opened(vec![locked], Some(shared()));
     open_page(&mut app, installed_row("deploy"));
     let footer = agere_tui::skills_browser::help(&app.skills_browser);
-    assert!(!footer
-        .iter()
-        .any(|(key, _)| *key == agere_tui::hints::key::SPACE));
+    assert!(
+        !footer
+            .iter()
+            .any(|(key, _)| *key == agere_tui::hints::key::SPACE)
+    );
     assert!(footer.contains(&("r", agere_tui::hints::action::REMOVE)));
 }

@@ -1,6 +1,6 @@
 use serde_json::json;
 
-use super::{push_effect, EffectView};
+use super::{EffectView, push_effect};
 use crate::server::EffectEntry;
 use crate::ui::markdown::LinkedLines;
 

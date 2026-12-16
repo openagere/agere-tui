@@ -1,7 +1,7 @@
 //! `/trusted-folders` option rows: a trusted and an untrusted section, filtered by the search.
 
 use super::{State, Target};
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::search_field;
 use crate::utils::paths::collapse_home;
 
@@ -77,8 +77,12 @@ fn matches(path: &str, query: &str) -> bool {
 pub fn changed(path: &str, target: Target) -> String {
     let path = label(path);
     match target {
-        Target::Trusted => format!("Trusted {path}. Its project config loads the next time Agere starts."),
-        Target::Untrusted => format!("Untrusted {path}. Its project config is ignored the next time Agere starts."),
+        Target::Trusted => {
+            format!("Trusted {path}. Its project config loads the next time Agere starts.")
+        }
+        Target::Untrusted => {
+            format!("Untrusted {path}. Its project config is ignored the next time Agere starts.")
+        }
         Target::Undecided => format!("Forgot the decision for {path}."),
         Target::Added => format!(
             "Trusted {path} and the folders inside it. Their project config loads the next time Agere starts."

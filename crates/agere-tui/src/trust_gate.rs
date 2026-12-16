@@ -7,7 +7,7 @@ use crossterm::event::{KeyCode, KeyEvent};
 use serde_json::json;
 
 use crate::app::App;
-use crate::server::{method, Client, WorkspaceTrustDetails, WorkspaceTrustStatusResponse};
+use crate::server::{Client, WorkspaceTrustDetails, WorkspaceTrustStatusResponse, method};
 use crate::trust_folders::{self, DECLINE};
 
 /// What runs once the folder is trusted. Add a variant and its arm in `settle`.

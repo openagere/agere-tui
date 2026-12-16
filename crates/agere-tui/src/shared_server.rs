@@ -26,9 +26,9 @@ pub mod terminate;
 pub mod win;
 
 pub use attempt::refusal;
-pub use connect::{connect, rendezvous_for, resolved_agere_home, Attempted, SharedConnection};
+pub use connect::{Attempted, SharedConnection, connect, rendezvous_for, resolved_agere_home};
 pub use elect::{descends_from, parent_pid};
 pub use endpoint::SharedEndpoint;
-pub use environment::{connection_environment, ConnectionEnvironment};
+pub use environment::{ConnectionEnvironment, connection_environment};
 pub use outcome::{ConnectReport, FallbackReason, Outcome};
-pub use start::{start_server, SharedLaunch, Started};
+pub use start::{SharedLaunch, Started, start_server};

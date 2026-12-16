@@ -1,9 +1,9 @@
 //! `/plugins` detail view: what a plugin does, its facts under labels, its components by kind, long values wrapped.
 
 use agere_tui::app::App;
-use agere_tui::plugins::{self, text, Event};
+use agere_tui::plugins::{self, Event, text};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::drawn::drawn_value;
 use crate::plugins::{catalog, entry};

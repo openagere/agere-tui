@@ -8,16 +8,16 @@ pub mod transcripts;
 mod view;
 
 pub use child::{
-    failed_message, Event, Severity, MAX_CACHED_SUBAGENT_TRANSCRIPTS, READY_MESSAGE,
-    READ_ONLY_MESSAGE, REFRESH_DEBOUNCE,
+    Event, MAX_CACHED_SUBAGENT_TRANSCRIPTS, READ_ONLY_MESSAGE, READY_MESSAGE, REFRESH_DEBOUNCE,
+    Severity, failed_message,
 };
 pub use display::StatusTone;
 pub use display::{display_name, is_active, status_label, status_tone, subagent_loading_status};
 pub use list::{
-    active_batch, focus_first, focus_input, handle_list_key, leave_list, refresh, select,
-    show_main_chat, show_subagent_chat, ListState, MAIN_SESSION_ID, MAX_ROWS,
+    ListState, MAIN_SESSION_ID, MAX_ROWS, active_batch, focus_first, focus_input, handle_list_key,
+    leave_list, refresh, select, show_main_chat, show_subagent_chat,
 };
-pub use transcripts::{merge_history_tail, SubagentTranscripts};
+pub use transcripts::{SubagentTranscripts, merge_history_tail};
 
 pub use view::{
     active_transcript, anchor, append_read_only_message, apply_event, refresh_context_progress,

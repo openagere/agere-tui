@@ -6,7 +6,7 @@ use agere_tui::app::App;
 use agere_tui::server::{Client, StorageUsage};
 use agere_tui::storage_panel::actions::{Acted, Outcome};
 use agere_tui::storage_panel::{
-    apply_event, close, handle_key, open, Action, Event, ReviewKind, View,
+    Action, Event, ReviewKind, View, apply_event, close, handle_key, open,
 };
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use serde_json::json;

@@ -6,12 +6,12 @@ use std::ffi::OsString;
 use std::time::{Duration, SystemTime};
 
 use agere_tui::server::Launch;
-use agere_tui::shared_server::gates::{shared_build, GateInputs};
-use agere_tui::shared_server::hello::{parse_answer, SharedSession};
+use agere_tui::shared_server::gates::{GateInputs, shared_build};
+use agere_tui::shared_server::hello::{SharedSession, parse_answer};
 use agere_tui::shared_server::spawn;
 use agere_tui::shared_server::telemetry::count_working;
 use agere_tui::shared_server::{
-    connection_environment, refusal, ConnectReport, FallbackReason, Outcome,
+    ConnectReport, FallbackReason, Outcome, connection_environment, refusal,
 };
 use agere_tui::terminal_detect::EnvSource;
 use serde_json::json;

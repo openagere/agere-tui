@@ -3,7 +3,7 @@
 use agere_tui::app::App;
 use agere_tui::input::handle_paste;
 use agere_tui::input_modes::InputMode;
-use agere_tui::long_paste::{is_long, placeholder, HINT, MAX_INLINE_CHARS, MAX_INLINE_LINES};
+use agere_tui::long_paste::{HINT, MAX_INLINE_CHARS, MAX_INLINE_LINES, is_long, placeholder};
 use crossterm::event::KeyCode;
 
 use crate::support::{ctrl, press, send_key};

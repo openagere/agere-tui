@@ -2,8 +2,8 @@
 #![cfg(unix)]
 
 use std::os::unix::fs::PermissionsExt;
-use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use agere_tui::tmux::focus;
@@ -19,10 +19,10 @@ fn the_channel_closes_once_the_terminal_reader_drops_its_sender() {
         .expect("make fake tmux executable");
     // macOS scans a new executable on its first run, which can exceed the probe timeout under load.
     let _ = std::process::Command::new(&script).output();
-    std::env::set_var("PATH", dir.path());
-    std::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
-    std::env::set_var("TMUX_PANE", "%3");
-    std::env::set_var("TERM_PROGRAM", "tmux");
+    crate::env::set_var("PATH", dir.path());
+    crate::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
+    crate::env::set_var("TMUX_PANE", "%3");
+    crate::env::set_var("TERM_PROGRAM", "tmux");
 
     let (tx, mut rx) = mpsc::channel(8);
     focus::spawn(tx.downgrade(), Arc::new(AtomicBool::new(false)));

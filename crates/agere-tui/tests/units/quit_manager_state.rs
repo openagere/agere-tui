@@ -2,7 +2,7 @@
 
 use agere_tui::app::App;
 use agere_tui::input::handle_priority_key;
-use agere_tui::quit_manager::{quit_warning_extra, QuitConfirmKey, QuitManager};
+use agere_tui::quit_manager::{QuitConfirmKey, QuitManager, quit_warning_extra};
 
 use crate::support::{ctrl, stub};
 

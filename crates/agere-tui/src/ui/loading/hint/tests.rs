@@ -1,7 +1,7 @@
 use serde_json::json;
 
 use super::{
-    push, queue, running, CANCEL_LAST_QUEUED, CANCEL_WAITING_COMMAND, RUN_WAITING_COMMAND,
+    CANCEL_LAST_QUEUED, CANCEL_WAITING_COMMAND, RUN_WAITING_COMMAND, push, queue, running,
 };
 use crate::app::{App, Status};
 use crate::message_queue::{Prompt, QueueItem};

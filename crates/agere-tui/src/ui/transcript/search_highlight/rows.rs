@@ -7,7 +7,7 @@ use ratatui::widgets::{Paragraph, Widget, Wrap};
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use crate::selection::{fold, Fold};
+use crate::selection::{Fold, fold};
 use crate::transcript_search::normalize::find_matches;
 
 /// Visual cell spans `(visual_row, col, width)` for each match in an entry's rendered lines.

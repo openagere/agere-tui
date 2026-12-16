@@ -6,14 +6,14 @@ use agere_tui::setup::auth::rpc::{OidcFlow, SetupStatus};
 use agere_tui::setup::auth::sign_in_flow::{SignInEvent, SignInStatus};
 use agere_tui::setup::wizard::context::OnboardingContext;
 use agere_tui::setup::wizard::paint;
-use agere_tui::setup::wizard::sign_in::{apply_sign_in_event, SUCCESS_DWELL};
+use agere_tui::setup::wizard::sign_in::{SUCCESS_DWELL, apply_sign_in_event};
 use agere_tui::setup::wizard::{
-    screens, submit, Action, BrowserSignInState, OnboardingState, Screen, SignInVariant,
+    Action, BrowserSignInState, OnboardingState, Screen, SignInVariant, screens, submit,
 };
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 use serde_json::json;
 
 #[test]
@@ -198,9 +198,11 @@ fn oidc_flag_defaults_false_and_is_omitted_for_legacy_status() {
     assert!(serialized.get("oidcEnabled").is_none());
     assert!(serialized.get("oidcFlow").is_none());
     assert!(serialized.get("allowAgereApiKeySetup").is_none());
-    assert!(serialized["provider"]
-        .get("allowAgereApiKeySetup")
-        .is_none());
+    assert!(
+        serialized["provider"]
+            .get("allowAgereApiKeySetup")
+            .is_none()
+    );
 }
 
 #[test]
@@ -530,12 +532,14 @@ fn oidc_device_flow_wire_and_state_folding() {
         state.sign_in_url.as_deref(),
         Some("https://auth.agere.ai/device")
     );
-    assert!(state
-        .device_code
-        .as_ref()
-        .unwrap()
-        .verification_uri_complete
-        .is_none());
+    assert!(
+        state
+            .device_code
+            .as_ref()
+            .unwrap()
+            .verification_uri_complete
+            .is_none()
+    );
 
     // Error keeps device_code visible so user can retry or switch to API key.
     apply_sign_in_event(

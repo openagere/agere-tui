@@ -3,14 +3,14 @@
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use super::Attach;
 use crate::cli::{StartModel, StartupResume};
 use crate::server::{
-    method, request_error::resume_failure_message, AgentConfig, Client, Notification,
-    RequestFailure, RpcError, SessionStartParams, HISTORY_LIMIT,
+    AgentConfig, Client, HISTORY_LIMIT, Notification, RequestFailure, RpcError, SessionStartParams,
+    method, request_error::resume_failure_message,
 };
 use crate::worktree::WorktreeInfo;
 

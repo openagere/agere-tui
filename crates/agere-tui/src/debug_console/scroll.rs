@@ -1,11 +1,11 @@
 //! The debug console's scroll intents (keys and wheel) and click-copy.
 
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use crossterm::event::{KeyCode, KeyEvent};
 
-use super::{at_top, load_page, view, DebugConsole};
+use super::{DebugConsole, at_top, load_page, view};
 use crate::app::App;
 use crate::server::Client;
 

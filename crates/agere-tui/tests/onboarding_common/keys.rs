@@ -1,7 +1,7 @@
 //! The wizard's plain key events and typing, shared by the key-driving
 //! onboarding binaries. Included per test binary via `#[path]`.
 
-use agere_tui::setup::wizard::{screens, OnboardingState};
+use agere_tui::setup::wizard::{OnboardingState, screens};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 /// Enter.

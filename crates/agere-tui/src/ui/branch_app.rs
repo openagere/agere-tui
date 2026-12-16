@@ -1,10 +1,10 @@
 //! The `/branch` result in the bottom-app slot: the command that resumes the copy.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::{Block, Borders, Padding, Paragraph, Wrap};
-use ratatui::Frame;
 
 use super::theme;
 use crate::app::App;

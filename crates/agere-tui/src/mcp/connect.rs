@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{back, rows, Event};
+use super::{Event, back, rows};
 use crate::app::{App, Severity};
-use crate::server::{method, Client, MCPSourceKind};
+use crate::server::{Client, MCPSourceKind, method};
 
 /// Connect `name`; its detail view reads `Connecting...` until the answer lands.
 pub(super) fn start(app: &mut App, client: &Arc<Client>, name: String) {

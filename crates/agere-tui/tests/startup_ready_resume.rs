@@ -15,8 +15,11 @@ use agere_tui::server::{Client, HistoryEntry, MessageContent};
 use agere_tui::sessions_page;
 use agere_tui::startup::{Attach, ConfigRead, Ready, StartupEvent};
 use agere_tui::utils::startup_cache::StartupConfig;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
+
+#[path = "common/env.rs"]
+mod env;
 
 const SAVED: &str = "saved-session";
 
@@ -30,7 +33,7 @@ fn isolated_dir(name: &str) -> PathBuf {
     ));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    std::env::set_var("AGERE_HOME", &dir);
+    crate::env::set_var("AGERE_HOME", &dir);
     dir
 }
 
@@ -142,7 +145,7 @@ async fn resuming_in_the_home_folder_keeps_both_the_warning_and_the_history() {
     let home = home.canonicalize().unwrap();
     let previous_cwd = std::env::current_dir().unwrap();
     let previous_home = std::env::var_os("HOME");
-    std::env::set_var("HOME", &home);
+    crate::env::set_var("HOME", &home);
     std::env::set_current_dir(&home).unwrap();
 
     let client = Arc::new(Client::stub());
@@ -158,8 +161,8 @@ async fn resuming_in_the_home_folder_keeps_both_the_warning_and_the_history() {
 
     std::env::set_current_dir(previous_cwd).unwrap();
     match previous_home {
-        Some(value) => std::env::set_var("HOME", value),
-        None => std::env::remove_var("HOME"),
+        Some(value) => crate::env::set_var("HOME", value),
+        None => crate::env::remove_var("HOME"),
     }
     let rows = rows(&app);
     let position = |role: &str, needle: &str| {

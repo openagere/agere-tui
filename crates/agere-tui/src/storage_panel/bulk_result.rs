@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use super::actions::{plural, status, Outcome};
+use super::actions::{Outcome, plural, status};
 use super::bulk::Bulk;
 use super::model::{self, Estimate};
 use super::report;
@@ -68,14 +68,20 @@ fn archived(
         return;
     }
     let count = plural(bulk.done.len(), "session", "sessions");
-    status(app, &match freed_estimate(measured_freed.filter(|_| complete), freed) {
-        Estimate { bytes: 0, at_least: false } => format!("Archived {count}. Their history is kept."),
-        Estimate { bytes, at_least } => format!(
-            "Archived {count}. {} {} is freed as their worktrees are removed; uncommitted work is saved to a git ref.",
-            if at_least { "At least" } else { "About" },
-            bytes::decimal(bytes)
-        ),
-    });
+    status(
+        app,
+        &match freed_estimate(measured_freed.filter(|_| complete), freed) {
+            Estimate {
+                bytes: 0,
+                at_least: false,
+            } => format!("Archived {count}. Their history is kept."),
+            Estimate { bytes, at_least } => format!(
+                "Archived {count}. {} {} is freed as their worktrees are removed; uncommitted work is saved to a git ref.",
+                if at_least { "At least" } else { "About" },
+                bytes::decimal(bytes)
+            ),
+        },
+    );
 }
 
 /// The refused, failed and unselected sessions.

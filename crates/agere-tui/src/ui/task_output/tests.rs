@@ -2,9 +2,9 @@
 
 use ratatui::style::{Modifier, Style};
 
-use super::{lit, Found, Styles};
-use crate::tasks_panel::find::Hit;
+use super::{Found, Styles, lit};
 use crate::tasks_panel::Row;
+use crate::tasks_panel::find::Hit;
 
 const HIT: Style = Style::new().add_modifier(Modifier::BOLD);
 const CURRENT: Style = Style::new().add_modifier(Modifier::REVERSED);

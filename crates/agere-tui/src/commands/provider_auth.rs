@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::event::{dispatch, CommandEvent};
+use super::event::{CommandEvent, dispatch};
 use super::simple::status_text;
 use super::submission::new_message_id;
 use crate::app::App;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 use crate::transcript::local;
 
 /// Markdown punctuation that changes inline parsing when left bare.

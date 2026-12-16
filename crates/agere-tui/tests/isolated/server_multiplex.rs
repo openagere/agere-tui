@@ -6,8 +6,8 @@ use std::time::{Duration, Instant};
 
 use crate::common::self_exec::{self_launch, send};
 use agere_tui::server::multiplex::CLOSE_ACK_TIMEOUT;
-use agere_tui::server::{notification, Connected, MuxClient};
-use serde_json::{json, Value};
+use agere_tui::server::{Connected, MuxClient, notification};
+use serde_json::{Value, json};
 
 /// Answers `test/*` methods per channel; never acknowledges closing a channel opened as `silent`.
 #[test]
@@ -153,7 +153,7 @@ async fn the_last_channel_closing_retires_the_server() {
 #[tokio::test]
 async fn an_unacknowledged_close_retires_the_server() {
     let wait = Duration::from_millis(500);
-    std::env::set_var(
+    crate::env::set_var(
         "AGERE_TEST_CLOSE_ACK_TIMEOUT_MS",
         wait.as_millis().to_string(),
     );

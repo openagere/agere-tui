@@ -86,10 +86,10 @@ pub fn apply(app: &mut App, client: &Arc<Client>, event: UiEvent) {
         UiEvent::Mode(event) => crate::mode_picker::apply_event(app, event),
         UiEvent::Agents(event) => agents::apply_event(app, client, event),
         UiEvent::Rewind(event) => {
-            if let rewind::Event::Done { old_session_id, .. } = &event {
-                if app.is_session(old_session_id) {
-                    message_queue::abandon_edit_hold(app, client);
-                }
+            if let rewind::Event::Done { old_session_id, .. } = &event
+                && app.is_session(old_session_id)
+            {
+                message_queue::abandon_edit_hold(app, client);
             }
             rewind::apply_event(app, event);
         }

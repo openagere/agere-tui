@@ -4,7 +4,7 @@ use super::edit::past_mention;
 use super::motion::{
     first_non_blank, last_char, next_word_start, prev_word_start, right, word_end, word_end_here,
 };
-use super::{insert, Plan, Vim};
+use super::{Plan, Vim, insert};
 use crate::app::ChatInput;
 use crate::utils::input_edit::line_bounds;
 

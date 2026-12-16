@@ -6,9 +6,9 @@ use agere_tui::app::App;
 use agere_tui::server::SkillScope;
 use agere_tui::skills_browser::page::Property;
 use agere_tui::skills_browser::pins::{page_pin, scope_choice};
-use agere_tui::skills_browser::{self, labels, Event, Outcome};
+use agere_tui::skills_browser::{self, Event, Outcome, labels};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::skills_browser_support::{
     catalog, catalog_row, cell_of, highlight, highlight_row, installed_row, open_page, opened,

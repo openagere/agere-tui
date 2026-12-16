@@ -1,6 +1,6 @@
 //! The puppy sprite's data: its pose fits the grid, and one round returns to it.
 
-use super::{frames, Puppy, HEIGHT, WIDTH};
+use super::{HEIGHT, Puppy, WIDTH, frames};
 
 #[test]
 fn the_pose_has_one_row_per_dot_row_inside_the_grid() {

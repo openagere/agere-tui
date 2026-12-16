@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{format, request, Panel};
+use super::{Panel, format, request};
 use crate::app::App;
 use crate::chat_input::Action;
 use crate::server::{Client, GoalStatus};

@@ -1,7 +1,7 @@
 //! Slash-command resolution: aliases, bare exit synonyms, arguments and side-channel routing.
 
 use agere_tui::commands::{argument_hint, is_side_channel, parse, waits_for_jobs};
-use agere_tui::input_modes::{classify, ClassifiedInput};
+use agere_tui::input_modes::{ClassifiedInput, classify};
 
 #[test]
 fn aliases_resolve_to_their_canonical_command() {

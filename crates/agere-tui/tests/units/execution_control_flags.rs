@@ -1,9 +1,9 @@
 //! `--agent` / `--approval-policy` / `--auto-approve` (`--yolo`) / `--smart-approve` parsing, resolution, and wire serialization.
 
 use agere_tui::cli::{Cli, ExecutionControl};
-use agere_tui::server::{AgentConfig, SessionStartParams, HISTORY_LIMIT};
+use agere_tui::server::{AgentConfig, HISTORY_LIMIT, SessionStartParams};
 use clap::{CommandFactory, Parser};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn control(args: &[&str]) -> ExecutionControl {
     Cli::try_parse_from(std::iter::once("agere").chain(args.iter().copied()))

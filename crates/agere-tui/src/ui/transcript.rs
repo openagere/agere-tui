@@ -17,18 +17,18 @@ mod table_cells;
 mod viewport;
 mod waiting;
 
-pub use diff::{gutter_width, language, occurrences, render_edit_diff, DiffOccurrence, DiffRow};
-pub use difflib::{unified_diff, Hunk};
+pub use diff::{DiffOccurrence, DiffRow, gutter_width, language, occurrences, render_edit_diff};
+pub use difflib::{Hunk, unified_diff};
 
 pub(crate) use document::selection_slice;
-pub use outline::{fold_target_at, FoldTarget, Outline};
-pub use preview::{draw_tail, Shown, Tail};
+pub use outline::{FoldTarget, Outline, fold_target_at};
+pub use preview::{Shown, Tail, draw_tail};
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use self::banner::banner;
-use self::viewport::{document_height, measure, Hitmaps, Viewport};
+use self::viewport::{Hitmaps, Viewport, document_height, measure};
 use super::{markdown, scrollbar, theme};
 use crate::app::{App, Surface};
 use crate::selection::{RegionId, ScrollTarget};
@@ -254,8 +254,8 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect, tail: u16) -> Option<i32> 
         view.scroll = scroll;
         view.scroll_target = scroll;
     }
-    if let Some(request) = pending_search_scroll.as_ref() {
-        if let Some(scroll) = search_highlight::resolve_scroll(
+    if let Some(request) = pending_search_scroll.as_ref()
+        && let Some(scroll) = search_highlight::resolve_scroll(
             request,
             content_layout,
             &view.transcript,
@@ -263,10 +263,10 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect, tail: u16) -> Option<i32> 
             &mut view.markdown_cache,
             &pin,
             (total, area.height, content_w, raw, pulse_frame),
-        ) {
-            view.scroll = scroll;
-            view.scroll_target = scroll;
-        }
+        )
+    {
+        view.scroll = scroll;
+        view.scroll_target = scroll;
     }
     let shown = (&view.transcript, &view.expanded);
     let scroll = (&mut view.scroll, &mut view.scroll_target);

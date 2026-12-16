@@ -3,12 +3,12 @@
 use agere_tui::app::App;
 use agere_tui::server::{HistoryEntry, MessageContent};
 use crossterm::event::{KeyCode, KeyEvent};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Points AGERE_HOME at a fresh temp dir.
 fn isolated_home() -> tempfile::TempDir {
     let home = tempfile::tempdir().unwrap();
-    std::env::set_var("AGERE_HOME", home.path());
+    crate::env::set_var("AGERE_HOME", home.path());
     home
 }
 
@@ -57,8 +57,11 @@ fn unavailable_audio_warns_without_undoing_the_accepted_setting() {
     if cfg!(feature = "voice") {
         assert!(warning.is_none());
     } else {
-        assert!(warning
-            .is_some_and(|text| text.starts_with("Audio setting saved, but audio is unavailable")));
+        assert!(
+            warning.is_some_and(
+                |text| text.starts_with("Audio setting saved, but audio is unavailable")
+            )
+        );
     }
 }
 

@@ -3,13 +3,13 @@
 use std::collections::HashSet;
 
 use agere_tui::server::{
-    method, notification, SessionArchiveParams, StorageRefreshParams, StorageSnapshot,
-    StorageUsage, StorageUsageUpdated,
+    SessionArchiveParams, StorageRefreshParams, StorageSnapshot, StorageUsage, StorageUsageUpdated,
+    method, notification,
 };
-use agere_tui::storage_panel::bulk::{freed_estimate, matches, Match};
-use agere_tui::storage_panel::model::{age, estimate, measured_freed, rows, updated, Estimate};
+use agere_tui::storage_panel::bulk::{Match, freed_estimate, matches};
+use agere_tui::storage_panel::model::{Estimate, age, estimate, measured_freed, rows, updated};
 use agere_tui::storage_panel::review::review_order;
-use agere_tui::storage_panel::{still_running, ReviewKind};
+use agere_tui::storage_panel::{ReviewKind, still_running};
 use agere_tui::ui::storage_rows;
 use agere_tui::utils::bytes::{bucket, count_bucket, decimal};
 use serde_json::json;

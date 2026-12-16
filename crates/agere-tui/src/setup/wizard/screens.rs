@@ -82,10 +82,10 @@ pub(crate) fn select_theme(state: &mut OnboardingState, index: usize) {
 
 /// Repaint the wizard in the highlighted theme.
 fn preview_selected_theme(state: &OnboardingState) {
-    if let Some(name) = crate::theme_picker::options().get(state.theme_index) {
-        if let Some(index) = theme::resolve(name) {
-            theme::set_active_index(index);
-        }
+    if let Some(name) = crate::theme_picker::options().get(state.theme_index)
+        && let Some(index) = theme::resolve(name)
+    {
+        theme::set_active_index(index);
     }
 }
 

@@ -1,9 +1,9 @@
 //! User tip rendering: muted `Tip:` lines with highlighted inline code spans.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::{feedback_bar, loading, narrator, notice, theme};

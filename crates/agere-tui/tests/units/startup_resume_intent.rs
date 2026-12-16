@@ -1,7 +1,7 @@
 //! `--continue`/`--resume` CLI intent resolution.
 
 use agere_tui::cli::{Cli, StartupResume};
-use agere_tui::server::{AgentConfig, RequestFailure, RpcError, WorktreeInput, HISTORY_LIMIT};
+use agere_tui::server::{AgentConfig, HISTORY_LIMIT, RequestFailure, RpcError, WorktreeInput};
 use agere_tui::startup::{continue_params, nothing_to_continue, resume_params, start_kind};
 use clap::Parser;
 use serde_json::json;

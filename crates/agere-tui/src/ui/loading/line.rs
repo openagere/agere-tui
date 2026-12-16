@@ -5,7 +5,7 @@ use std::time::Duration;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::Span;
 
-use super::{failure, format_elapsed, hint, WAITING_GLYPH};
+use super::{WAITING_GLYPH, failure, format_elapsed, hint};
 use crate::app::{App, Status};
 use crate::hints::Hint;
 use crate::ui::theme;

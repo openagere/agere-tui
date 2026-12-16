@@ -6,9 +6,9 @@ use crossterm::event::{
 use ratatui::layout::Rect;
 use tokio::sync::mpsc;
 
-use super::{burst_next, handle_input_batch, handle_input_event, next_input, LoopState};
+use super::{LoopState, burst_next, handle_input_batch, handle_input_event, next_input};
 use crate::app::{App, Severity};
-use crate::mouse::{pixels, MouseTarget};
+use crate::mouse::{MouseTarget, pixels};
 use crate::server::Client;
 use crate::ui::notice::Notice;
 

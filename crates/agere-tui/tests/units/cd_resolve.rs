@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use agere_tui::cwd::{resolve, ResolveError};
+use agere_tui::cwd::{ResolveError, resolve};
 
 fn at(input: &str, previous: Option<&str>) -> Result<PathBuf, ResolveError> {
     resolve(

@@ -3,12 +3,12 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{text, Event};
+use super::{Event, text};
 use crate::app::App;
 use crate::server::request_error::describe;
-use crate::server::{method, Client, LocalPluginSummary, PluginCatalogState, RequestFailure};
+use crate::server::{Client, LocalPluginSummary, PluginCatalogState, RequestFailure, method};
 
 /// A reload's changes and the catalogue after it; `None` from a backend without plugins.
 pub type Diff = Option<(Vec<text::Change>, PluginCatalogState)>;

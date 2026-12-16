@@ -7,10 +7,10 @@ use serde_json::json;
 use super::event::CommandEvent;
 use crate::app::App;
 use crate::logout_command::{
-    cli_message, error_message, tui_message, LogoutResponse, LOGOUT_TIMEOUT,
+    LOGOUT_TIMEOUT, LogoutResponse, cli_message, error_message, tui_message,
 };
 use crate::server::deadline::within;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 pub(super) fn run(app: &mut App, client: &Arc<Client>) {
     let Some(tx) = app.command_tx.clone() else {

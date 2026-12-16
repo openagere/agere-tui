@@ -1,10 +1,10 @@
 //! Pure `Renderer` consuming `&Store` and producing a [`HitMap`] for `agere-tui-core`.
 
 use agere_protocol::PanelSlot;
-use agere_tui_core::geom::HitMap;
 use agere_tui_core::Store;
-use ratatui::layout::{Constraint, Layout, Rect};
+use agere_tui_core::geom::HitMap;
 use ratatui::Frame;
+use ratatui::layout::{Constraint, Layout, Rect};
 
 use crate::primitives::{
     draw_catalog, draw_form, draw_notice, draw_observer_banner, draw_slot_panels,

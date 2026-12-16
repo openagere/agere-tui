@@ -1,10 +1,10 @@
 //! Following a task's output: failed reads, and a selection riding its text as pages trim the top.
 
-use super::{apply, next_read, Page, Read};
+use super::{Page, Read, apply, next_read};
 use crate::app::App;
 use crate::server::BackgroundProcessOutput;
 use crate::tasks_panel::output::KEEP_BYTES;
-use crate::tasks_panel::{find::Find, Output, OutputView, TasksView};
+use crate::tasks_panel::{Output, OutputView, TasksView, find::Find};
 
 fn showing(first_read_done: bool) -> (App, std::sync::Arc<crate::server::Client>) {
     let mut app = App::default();
@@ -35,7 +35,7 @@ fn failed() -> Page {
 }
 
 fn read(bytes: &[u8], next_cursor: u64, bytes_available: u64) -> BackgroundProcessOutput {
-    use base64::{engine::general_purpose::STANDARD, Engine};
+    use base64::{Engine, engine::general_purpose::STANDARD};
     BackgroundProcessOutput {
         availability: "available".to_owned(),
         output_base64: STANDARD.encode(bytes),

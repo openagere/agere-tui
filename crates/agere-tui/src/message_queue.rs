@@ -15,7 +15,7 @@ mod steering;
 
 pub use edit::{replace_selected, save_edit};
 pub use edit_hold::abandon as abandon_edit_hold;
-pub use events::{apply_event, QueueEvent, ReplacementOutcome};
+pub use events::{QueueEvent, ReplacementOutcome, apply_event};
 pub use images::merge_edit_images;
 pub use interrupt::{interrupt_on_start, interrupt_pending, take_interrupt_on_start};
 pub use prompt::Prompt;

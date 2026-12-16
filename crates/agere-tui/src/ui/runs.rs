@@ -1,8 +1,8 @@
 //! Pre-styled `(text, style)` runs drawn left to right along one row.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
-use ratatui::Frame;
 
 use super::list_cursor;
 

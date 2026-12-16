@@ -2,13 +2,13 @@
 
 mod state;
 
-pub use state::{page_step, Side, State};
+pub use state::{Side, State, page_step};
 
 use std::sync::OnceLock;
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
-use ratatui::Frame;
 
 use super::theme;
 use crate::app::App;
@@ -203,10 +203,11 @@ fn paint(
     if start_index < i64::from(area.height) && start_bar > 0 {
         paint(buf, start_index as u16, LOWER[start_bar - 1], false);
     }
-    if let Look::Glyphs(upper) = look {
-        if end_index < i64::from(area.height) && end_bar > 0 {
-            paint(buf, end_index as u16, upper[end_bar - 1], false);
-        }
+    if let Look::Glyphs(upper) = look
+        && end_index < i64::from(area.height)
+        && end_bar > 0
+    {
+        paint(buf, end_index as u16, upper[end_bar - 1], false);
     }
 }
 

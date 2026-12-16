@@ -1,7 +1,7 @@
 //! Bare `/loop` opens the local loop manager; every form with arguments stays a model-facing prompt.
 
 use agere_tui::commands::{argument_hint, entries, is_side_channel, parse};
-use agere_tui::input_modes::{classify, ClassifiedInput};
+use agere_tui::input_modes::{ClassifiedInput, classify};
 use agere_tui::skill::Skill;
 
 #[test]

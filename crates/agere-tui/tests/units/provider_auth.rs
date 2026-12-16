@@ -123,7 +123,20 @@ fn home_env_file_path() -> String {
     let home = std::env::var("HOME")
         .or_else(|_| std::env::var("USERPROFILE"))
         .expect("HOME or USERPROFILE is set");
-    format!("{home}/.agere/.env")
+    std::path::Path::new(&home)
+        .join(".agere")
+        .join(".env")
+        .display()
+        .to_string()
+}
+
+/// The env file path as the section shows it on this platform: `~` for home, escaped for markdown.
+fn shown_env_file() -> &'static str {
+    if cfg!(windows) {
+        "~\\\\\\.agere\\\\\\.env"
+    } else {
+        "~/\\.agere/\\.env"
+    }
 }
 
 fn auth_view(auth_kind: &str, sources: serde_json::Value) -> serde_json::Value {
@@ -190,8 +203,9 @@ fn api_key_sources_render_as_a_credential_line_or_precedence_list() {
             "- **Credential (ANTHROPIC\\_API\\_KEY)**: no source available",
         ),
     ] {
+        let want = want.replace("~/\\.agere/\\.env", shown_env_file());
         let text = render_provider_auth_section(&auth_view("api_key", sources));
-        assert!(text.contains(want), "{case}: {text}");
+        assert!(text.contains(&want), "{case}: {text}");
     }
 }
 

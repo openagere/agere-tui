@@ -1,7 +1,7 @@
 //! `/cd` answers: every move the server made is followed, a superseded failure is dropped.
 
 use agere_tui::app::App;
-use agere_tui::commands::cd::{apply_event, Event};
+use agere_tui::commands::cd::{Event, apply_event};
 use agere_tui::server::RpcError;
 use serde_json::json;
 

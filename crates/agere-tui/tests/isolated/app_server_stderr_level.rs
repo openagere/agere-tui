@@ -14,8 +14,8 @@ fn log_path() -> PathBuf {
 
 #[tokio::test]
 async fn logs_child_stderr_under_a_higher_threshold() {
-    std::env::remove_var("DEBUG_MODE");
-    std::env::set_var("LOG_LEVEL", "ERROR");
+    crate::env::remove_var("DEBUG_MODE");
+    crate::env::set_var("LOG_LEVEL", "ERROR");
 
     let path = log_path();
     let _ = std::fs::remove_file(&path);
@@ -34,6 +34,6 @@ async fn logs_child_stderr_under_a_higher_threshold() {
         lines[0]
     );
 
-    std::env::remove_var("LOG_LEVEL");
+    crate::env::remove_var("LOG_LEVEL");
     let _ = std::fs::remove_file(&path);
 }

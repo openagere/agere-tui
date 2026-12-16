@@ -7,7 +7,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent,
 use super::list::Row;
 use super::page;
 use super::picker::PickerRow;
-use super::{close, files, list, picker, settle, Screen, State};
+use super::{Screen, State, close, files, list, picker, settle};
 use crate::app::App;
 use crate::mouse::option_gesture;
 use crate::option_list::{Click, ClickRule, OptionList, SingleAction};

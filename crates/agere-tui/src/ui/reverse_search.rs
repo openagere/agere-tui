@@ -1,13 +1,13 @@
 //! The bottom-bar line of the Ctrl+R history search: prompt, query, caret and status.
 
+use ratatui::Frame;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::{hint_line, theme};
 use crate::app::App;
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::mentions::Mention;
 use crate::reverse_search::Status;
 

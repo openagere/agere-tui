@@ -1,7 +1,7 @@
 //! The rate-limit failure renders a friendly message, not the raw error text.
 
 use agere_tui::event_handler::rate_limit_message;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[test]
 fn without_a_rate_limit_action_the_base_message_shows() {

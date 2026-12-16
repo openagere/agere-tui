@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 #[cfg(unix)]
 use agere_tui::cli::workdir_to_string;
-use agere_tui::cli::{resolve_user_path, Cli};
+use agere_tui::cli::{Cli, resolve_user_path};
 use agere_tui::startup::resolve_launch_cwd;
 use clap::Parser;
 
@@ -22,8 +22,8 @@ struct RestoreEnv(&'static str, Option<OsString>);
 impl Drop for RestoreEnv {
     fn drop(&mut self) {
         match self.1.take() {
-            Some(value) => std::env::set_var(self.0, value),
-            None => std::env::remove_var(self.0),
+            Some(value) => crate::env::set_var(self.0, value),
+            None => crate::env::remove_var(self.0),
         }
     }
 }
@@ -49,7 +49,7 @@ fn workdir_flag_maps_to_cwd() {
 #[test]
 fn agere_cwd_maps_to_workdir() {
     let _restore = RestoreEnv("AGERE_CWD", std::env::var_os("AGERE_CWD"));
-    std::env::set_var("AGERE_CWD", "/configured/workdir");
+    crate::env::set_var("AGERE_CWD", "/configured/workdir");
 
     let cli = Cli::parse_from(["agere-tui"]);
 
@@ -86,7 +86,7 @@ fn workdir_changes_the_process_current_directory() {
         .expect("change working directory");
 
     assert_eq!(
-        resolved,
+        resolved.canonicalize().expect("canonicalize resolved path"),
         path.canonicalize().expect("canonicalize test path")
     );
     drop(restore);

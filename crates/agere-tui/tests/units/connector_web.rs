@@ -2,7 +2,7 @@
 
 use agere_tui::server::{EffectEntry, HistoryEntry};
 use agere_tui::transcript::Transcript;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn effect(tool_name: &str, input: Value, state: Value) -> EffectEntry {
     serde_json::from_value(json!({
@@ -167,9 +167,11 @@ fn unknown_result_shape_keeps_the_generic_body() {
         completed(json!({"results": "not a result object"})),
     );
     assert_eq!(summary(&odd), header("Searched", "the web: 'zidane'", ""));
-    assert!(body(&odd)
-        .iter()
-        .any(|(_, text, _)| text.contains("not a result object")));
+    assert!(
+        body(&odd)
+            .iter()
+            .any(|(_, text, _)| text.contains("not a result object"))
+    );
 }
 
 #[test]

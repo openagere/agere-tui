@@ -1,9 +1,9 @@
 //! The background tasks window: the running tasks, or one task's output.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::{list_cursor, task_output, theme};
 use crate::app::App;
@@ -47,11 +47,7 @@ pub fn title(app: &App, width: u16) -> Vec<Span<'static>> {
 
 /// Whether the shown task still runs, as its title says it.
 fn detail(running: bool) -> &'static str {
-    if running {
-        "running"
-    } else {
-        "ended"
-    }
+    if running { "running" } else { "ended" }
 }
 
 /// Columns a `width` wide window's title leaves the shown task's command.

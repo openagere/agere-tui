@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use agere_tui::collapsed_pastes::{
-    collapse, collapse_marked, mark, Collapsed, CollapsedPastes, Run,
+    Collapsed, CollapsedPastes, Run, collapse, collapse_marked, mark,
 };
 
 fn pastes(texts: &[&str]) -> CollapsedPastes {

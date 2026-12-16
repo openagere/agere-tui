@@ -1,6 +1,6 @@
 //! Settling rows the server left in progress once their turn is over.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::Transcript;
 use crate::server::{HistoryEntry, PublicSessionState};

@@ -1,7 +1,7 @@
 //! Log-level precedence chain: session override, env, config, default.
 
-use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU8, Ordering};
 
 pub const DEFAULT_LOG_LEVEL: &str = "WARNING";
 pub const LOG_LEVELS: [&str; 5] = ["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"];

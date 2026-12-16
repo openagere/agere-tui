@@ -2,7 +2,7 @@
 
 use crossterm::event::KeyCode;
 use ratatui::style::Modifier;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use agere_tui::app::{App, Status};
 use agere_tui::artifacts;

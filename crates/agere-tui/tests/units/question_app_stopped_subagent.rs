@@ -4,7 +4,7 @@ use agere_tui::app::{App, Status};
 use agere_tui::question_app::{self, QuestionSource};
 use agere_tui::server::{PublicChildSession, RequestFailure, RpcError};
 use agere_tui::terminal_notifier::TerminalNotifier;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::feedback_support::warnings;
 use crate::support::with_status;

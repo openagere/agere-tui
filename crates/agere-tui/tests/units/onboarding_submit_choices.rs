@@ -5,8 +5,8 @@
 
 use serde_json::json;
 
-use agere_tui::setup::wizard::submit;
 use agere_tui::setup::wizard::OnboardingState;
+use agere_tui::setup::wizard::submit;
 
 fn custom_domain_state() -> OnboardingState {
     let mut state = OnboardingState::default();

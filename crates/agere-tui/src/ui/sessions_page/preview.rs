@@ -5,13 +5,13 @@ use super::super::theme;
 use super::facts;
 use super::legend::State;
 use crate::app::App;
-use crate::selection::{fold, Fold, Folds};
+use crate::selection::{Fold, Folds, fold};
 use crate::sessions_page::preview_view::View;
-use crate::ui::transcript::{draw_tail, Shown, Tail};
+use crate::ui::transcript::{Shown, Tail, draw_tail};
 use crate::utils::text::{capitalize, ellipsize};
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
-use ratatui::Frame;
 
 /// Rows the title wraps to at most.
 const TITLE_LINES: usize = 2;

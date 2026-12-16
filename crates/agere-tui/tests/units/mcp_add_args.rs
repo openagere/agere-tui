@@ -1,5 +1,5 @@
 //! `/mcp add` slash arguments: forwarded options and parser rejections.
-use agere_tui::mcp::add_args::{parse_add_args, MCP_ADD_USAGE};
+use agere_tui::mcp::add_args::{MCP_ADD_USAGE, parse_add_args};
 
 #[test]
 fn defaults_to_streamable_http_oauth_with_login() {

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use super::{activate, current, rows, set, Chrome, Spot};
+use super::{Chrome, Spot, activate, current, rows, set};
 use crate::app::App;
 use crate::focus::Focus;
 use crate::rail::Item;

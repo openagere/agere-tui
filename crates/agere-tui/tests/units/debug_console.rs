@@ -1,7 +1,7 @@
 //! The debug console's decode, formatting, paging, and scroll-anchor logic.
 
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use agere_tui::app::App;
@@ -9,19 +9,19 @@ use agere_tui::commands::submission;
 use agere_tui::completion_manager::CompletionEntry;
 use agere_tui::config;
 use agere_tui::debug_console::{
-    self, apply_event, apply_page, apply_polled, at_top, decode_log_message, entry_at, level_style,
+    self, DebugConsole, Event, LogEntry, LogPage, MAX_ENTRIES, MAX_VISUAL_LINES, PAGE_SIZE, Scroll,
+    apply_event, apply_page, apply_polled, at_top, decode_log_message, entry_at, level_style,
     parse_page, scroll_down, scroll_for_key, scroll_home, timestamp_ms, total_visual, view,
-    DebugConsole, Event, LogEntry, LogPage, Scroll, MAX_ENTRIES, MAX_VISUAL_LINES, PAGE_SIZE,
 };
 use agere_tui::input;
 use agere_tui::mouse;
 use agere_tui::server::Client;
 use agere_tui::ui::theme;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEventKind};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
-use ratatui::Terminal;
 use serde_json::json;
 use tokio::sync::mpsc;
 
@@ -843,9 +843,11 @@ async fn navigation_keys_scroll_the_console_while_it_is_open() {
 fn the_panel_docks_only_where_the_main_area_stays_usable() {
     let app = console_app();
     let narrow = Rect::new(0, 0, 79, 10);
-    assert!(agere_tui::ui::debug_console::split(&app, narrow)
-        .1
-        .is_none());
+    assert!(
+        agere_tui::ui::debug_console::split(&app, narrow)
+            .1
+            .is_none()
+    );
     let wide = Rect::new(0, 0, 120, 10);
     let (main, panel) = agere_tui::ui::debug_console::split(&app, wide);
     let panel = panel.expect("the panel docks on a wide screen");
@@ -860,9 +862,11 @@ fn the_panel_docks_only_where_the_main_area_stays_usable() {
     let short = Rect::new(0, 0, 120, 2);
     assert!(agere_tui::ui::debug_console::split(&app, short).1.is_none());
     let shortest = Rect::new(0, 0, 120, 3);
-    assert!(agere_tui::ui::debug_console::split(&app, shortest)
-        .1
-        .is_some());
+    assert!(
+        agere_tui::ui::debug_console::split(&app, shortest)
+            .1
+            .is_some()
+    );
 }
 
 #[tokio::test]

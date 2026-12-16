@@ -1,6 +1,6 @@
 //! Server error and warning text is capped before the transcript wraps it (AGERE-5615).
 
-use agere_tui::utils::text::{bounded_message, MESSAGE_MAX_CHARS, MESSAGE_TRUNCATION_MARKER};
+use agere_tui::utils::text::{MESSAGE_MAX_CHARS, MESSAGE_TRUNCATION_MARKER, bounded_message};
 
 #[test]
 fn a_short_message_is_borrowed_unchanged() {

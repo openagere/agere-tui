@@ -1,7 +1,7 @@
 //! Pure terminal title and notification transitions.
 
 use agere_tui::program_status::{BlockedKind, ProgramState};
-use agere_tui::terminal_notifier::{updated_title, NotificationContext, TerminalNotifier};
+use agere_tui::terminal_notifier::{NotificationContext, TerminalNotifier, updated_title};
 use std::time::Duration;
 
 #[test]

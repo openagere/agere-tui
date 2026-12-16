@@ -127,10 +127,10 @@ pub fn apply(app: &mut App, read: AccountRead) {
         ),
         None => (None, None),
     };
-    if let (Some(budget), Some(account)) = (previous_budget, reads.account.as_object_mut()) {
-        if account.get("budget").is_none_or(Value::is_null) {
-            account.insert("budget".into(), budget);
-        }
+    if let (Some(budget), Some(account)) = (previous_budget, reads.account.as_object_mut())
+        && account.get("budget").is_none_or(Value::is_null)
+    {
+        account.insert("budget".into(), budget);
     }
     if reads.auth.is_none() {
         reads.auth = previous_auth;

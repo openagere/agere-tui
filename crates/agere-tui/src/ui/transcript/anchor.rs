@@ -2,7 +2,7 @@
 
 use super::sticky;
 use crate::transcript::Transcript;
-use crate::utils::scroll::{anchored_row, offset_at, reveal, ScrollAnchor};
+use crate::utils::scroll::{ScrollAnchor, anchored_row, offset_at, reveal};
 use crate::utils::transcript_cache::{LayoutEntry, TranscriptLayout};
 
 /// Document geometry the anchor resolves against.

@@ -1,10 +1,10 @@
 //! The API key screen: the key-generation link, the
 //! masked paste card, and the validation feedback.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
-use super::panel::{render, Row, Subtitle};
+use super::panel::{Row, Subtitle, render};
 use crate::app::App;
 use crate::setup::wizard::{InputCard, OnboardingState, ValidationState};
 

@@ -1,7 +1,7 @@
 //! Effect wire types: header summary, body presence, and warning projection.
 
 use agere_tui::server::EffectEntry;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn effect(entry: Value) -> EffectEntry {
     serde_json::from_value(entry).unwrap()

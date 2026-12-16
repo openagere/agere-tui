@@ -4,7 +4,7 @@ use crate::onboarding_common::keys;
 
 use keys::{down, enter};
 
-use agere_tui::setup::wizard::{screens::handle_key, Action, OnboardingState, Screen};
+use agere_tui::setup::wizard::{Action, OnboardingState, Screen, screens::handle_key};
 
 fn configured_domain_state() -> OnboardingState {
     let mut state = OnboardingState {

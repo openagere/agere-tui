@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use agere_tui::sessions_page::group::{self, Group};
-use agere_tui::sessions_page::model::{build, Branch, Line, Query, Sort, View};
+use agere_tui::sessions_page::model::{Branch, Line, Query, Sort, View, build};
 use agere_tui::sessions_page::row::{self, Project, Session};
 use serde_json::json;
 

@@ -1,7 +1,7 @@
 //! A settled turn's steps collapse into `Worked for` groups, one per segment between the user's rows.
 
 use agere_tui::transcript::{Transcript, TurnDetails};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::entries::{reasoning, user};
 use crate::support::{message, session_state};

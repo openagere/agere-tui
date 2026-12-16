@@ -10,9 +10,9 @@ use agere_tui::skills_browser::page::Property;
 use agere_tui::skills_browser::picker::PickerRow;
 use agere_tui::skills_browser::tracking::{Origin, Tracked};
 use agere_tui::skills_browser::{self, Event, Failure, Outcome};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::skills_browser_support::{

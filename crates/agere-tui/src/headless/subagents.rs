@@ -4,15 +4,15 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 
 use crate::headless_run::StopRequests;
 use crate::run_export::{RunSubagent, RunSubagentStatus, RunUsage, SubagentReport};
 use crate::server::{
-    method, notification, Client, Notification, SubagentInterruptResult, SubagentRun,
-    SubagentsInterruptResponse, SubagentsReadResponse, SubagentsWaitResponse,
+    Client, Notification, SubagentInterruptResult, SubagentRun, SubagentsInterruptResponse,
+    SubagentsReadResponse, SubagentsWaitResponse, method, notification,
 };
 
 /// One `session/subagents/wait` request's timeout; the run waits as many as it takes.

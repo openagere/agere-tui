@@ -6,7 +6,7 @@ use agere_tui::goal::{self, EditForm, Panel};
 use agere_tui::server::PublicGoal;
 use agere_tui::vim::{Mode, Vim};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::wired::Wired;
 use crate::support::{key, press, render, send_key, stub};

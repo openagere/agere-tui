@@ -114,8 +114,8 @@ fn malformed_or_short_urls_error_instead_of_panicking() {
 }
 
 use agere_tui::setup::wizard::sign_in::{
-    step_detail_lines, steps_height, BrowserSignInState, SignInStep, SignInVariant,
-    STEP_DONE_DETAILS, STEP_PENDING_DETAILS, WAITING_FOR_AUTHENTICATION,
+    BrowserSignInState, STEP_DONE_DETAILS, STEP_PENDING_DETAILS, SignInStep, SignInVariant,
+    WAITING_FOR_AUTHENTICATION, step_detail_lines, steps_height,
 };
 use unicode_width::UnicodeWidthStr;
 const NO_CLAMP: usize = 50;

@@ -58,4 +58,4 @@ pub use proto_subagents::*;
 pub use proto_trust::*;
 pub use proto_turn::*;
 pub use types::*;
-pub use types::{method, notification, server_method, CALLBACK_KINDS};
+pub use types::{CALLBACK_KINDS, method, notification, server_method};

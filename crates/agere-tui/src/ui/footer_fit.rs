@@ -3,7 +3,7 @@
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use super::footer_gauge::{context_forms, usage_forms, Usage};
+use super::footer_gauge::{Usage, context_forms, usage_forms};
 
 /// Between the gauges.
 pub const GAUGE_SEP: &str = " · ";

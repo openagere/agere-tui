@@ -2,11 +2,11 @@
 
 mod detail;
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
-use ratatui::Frame;
 
 use super::theme::{self, on_bg};
 use super::{list_cursor, popup_box, scrollbar};

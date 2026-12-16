@@ -100,11 +100,7 @@ fn strip_recommended_label(label: &str) -> &str {
             }
         }
     }
-    if trimmed.is_empty() {
-        label
-    } else {
-        trimmed
-    }
+    if trimmed.is_empty() { label } else { trimmed }
 }
 
 fn strip_recommended_description(description: &str) -> String {

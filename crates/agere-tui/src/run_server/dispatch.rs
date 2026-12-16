@@ -2,14 +2,14 @@
 
 use std::path::Path;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
+use super::Server;
 use super::protocol::{
-    invalid_params, parse, EmptyParams, Failure, InitializeParams, Request, RunStartParams,
-    RunStopParams, PROTOCOL_VERSION, SERVER_NAME,
+    EmptyParams, Failure, InitializeParams, PROTOCOL_VERSION, Request, RunStartParams,
+    RunStopParams, SERVER_NAME, invalid_params, parse,
 };
 use super::run::RunSpec;
-use super::Server;
 
 impl Server {
     pub(super) fn dispatch(&mut self, request: Request) -> Result<Value, Failure> {

@@ -2,10 +2,10 @@
 
 use agere_tui::app::App;
 use agere_tui::post_ready::AccountReads;
-use agere_tui::ui::footer_gauge::{bar, level, Usage};
+use agere_tui::ui::footer_gauge::{Usage, bar, level};
 use agere_tui::ui::theme;
 use agere_tui::usage_gauge;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::{bottom_bar, bottom_bar_row, column, row};
 

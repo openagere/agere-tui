@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use super::endpoint::ask_registered;
 use super::hello::{HelloAnswer, HelloFailure, HelloRequest, Intent, SharedSession};
-use super::registry::{lock_state, shared_servers, LockState, SharedServerEntry};
+use super::registry::{LockState, SharedServerEntry, lock_state, shared_servers};
 use super::report::{
     endpoint_closed, force_hint, not_answering, not_taking_connections, refusal, resume_line,
     server_name, session_line, unreadable_line,

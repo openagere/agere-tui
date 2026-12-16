@@ -98,7 +98,7 @@ fn an_unreadable_registration_alone_counts_as_a_server() {
 
 #[test]
 fn a_lock_that_cannot_be_probed_is_unknown_and_still_listed() {
-    use agere_tui::shared_server::registry::{lock_state, LockState};
+    use agere_tui::shared_server::registry::{LockState, lock_state};
     use std::os::unix::fs::PermissionsExt;
 
     // Root ignores file modes, so the lock would be probed normally.
@@ -171,7 +171,7 @@ fn only_a_lock_that_is_ones_own_can_vouch_for_a_signal() {
 #[cfg(unix)]
 #[test]
 fn a_symlinked_lock_is_not_followed() {
-    use agere_tui::shared_server::registry::{lock_state, LockState};
+    use agere_tui::shared_server::registry::{LockState, lock_state};
 
     let dir = tempfile::tempdir().unwrap();
     let own = dir.path().join("a.lock");

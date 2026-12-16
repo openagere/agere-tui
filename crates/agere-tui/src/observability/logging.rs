@@ -5,16 +5,16 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use tracing::{Metadata, Subscriber};
+use tracing_subscriber::Registry;
 use tracing_subscriber::fmt::format::Writer;
 use tracing_subscriber::fmt::time::{FormatTime, SystemTime};
 use tracing_subscriber::fmt::writer::MakeWriterExt as _;
 use tracing_subscriber::layer::Layer;
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::registry::LookupSpan;
-use tracing_subscriber::Registry;
 
 use crate::observability::level;
-use crate::observability::rotating::{RotatingFile, DEFAULT_LOG_MAX_BYTES};
+use crate::observability::rotating::{DEFAULT_LOG_MAX_BYTES, RotatingFile};
 use crate::server::stderr;
 use crate::utils::paths::agere_home;
 

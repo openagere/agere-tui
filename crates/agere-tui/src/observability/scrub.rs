@@ -19,12 +19,12 @@ fn replace_all(value: &str, matcher: Matcher) -> String {
     let mut out = String::with_capacity(value.len());
     let mut index = 0;
     while index < chars.len() {
-        if !preceded_by_word_or_separator(&chars, index) {
-            if let Some((end, replacement)) = matcher(&chars, index) {
-                out.push_str(&replacement);
-                index = end;
-                continue;
-            }
+        if !preceded_by_word_or_separator(&chars, index)
+            && let Some((end, replacement)) = matcher(&chars, index)
+        {
+            out.push_str(&replacement);
+            index = end;
+            continue;
         }
         out.push(chars[index]);
         index += 1;

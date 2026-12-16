@@ -5,7 +5,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use crate::common::self_exec::self_command;
-use agere_tui::clipboard::{Clipboard, SystemClipboard, LINUX_COPY_HINT, NATIVE_COPY_HINT};
+use agere_tui::clipboard::{Clipboard, LINUX_COPY_HINT, NATIVE_COPY_HINT, SystemClipboard};
 
 #[test]
 #[ignore]

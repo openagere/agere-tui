@@ -113,10 +113,12 @@ async fn a_rail_whose_last_item_left_hands_keys_back_without_esc_interrupting() 
         app.session.status = crate::app::Status::Generating {
             since: crate::clock::now(),
         };
-        app.session.background_tasks = vec![serde_json::from_value(json!({
-            "processId": "watch", "command": "watch", "status": "running",
-        }))
-        .unwrap()];
+        app.session.background_tasks = vec![
+            serde_json::from_value(json!({
+                "processId": "watch", "command": "watch", "status": "running",
+            }))
+            .unwrap(),
+        ];
         press(&mut app, KeyCode::Char('x'), KeyModifiers::CONTROL);
         press(&mut app, KeyCode::Char('b'), KeyModifiers::NONE);
         assert_eq!(rail::window(&app), Some(Item::Tasks));

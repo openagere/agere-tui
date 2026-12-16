@@ -1,6 +1,6 @@
 //! Delimiters stretched to the height of a multi-row layout.
 
-use super::{display_width, Layout, MAX_COLUMNS};
+use super::{Layout, MAX_COLUMNS, display_width};
 
 impl Layout {
     pub(super) fn fenced(self, left: &str, right: &str) -> Option<Self> {

@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::actions::Event;
 use crate::app::App;
 use crate::server::request_error::{describe, resume_failure_message};
-use crate::server::{method, AgentConfig, Client, PublicSessionState, HISTORY_LIMIT};
+use crate::server::{AgentConfig, Client, HISTORY_LIMIT, PublicSessionState, method};
 
 fn spawn<F>(app: &App, client: &Arc<Client>, call: impl FnOnce(Arc<Client>) -> F)
 where

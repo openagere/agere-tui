@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 use agere_tui::cli::StartupResume;
 use agere_tui::observability::logging::is_fatal_error;
 use agere_tui::server::AgentConfig;
-use agere_tui::startup::{handshake, HandshakeParams};
+use agere_tui::startup::{HandshakeParams, handshake};
 use serde_json::json;
 use tracing::{Event, Subscriber};
 use tracing_subscriber::layer::{Context, Layer, SubscriberExt as _};
@@ -66,8 +66,7 @@ async fn startup_reports(server: &str) -> Vec<bool> {
         trust_already_resolved: true,
     };
     handshake(client, events_tx, trust_rx, params).await;
-    let reported = reported.lock().unwrap().clone();
-    reported
+    reported.lock().unwrap().clone()
 }
 
 #[tokio::test]

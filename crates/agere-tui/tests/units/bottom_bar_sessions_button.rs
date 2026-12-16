@@ -77,9 +77,11 @@ fn a_footer_too_narrow_for_the_hint_has_no_sessions_button() {
 
     assert!(!row.contains(HINT), "{row:?}");
     let links = &app.view.bottom_bar_links;
-    assert!(links
-        .iter()
-        .all(|link| !matches!(link.action, BarLinkAction::OpenSessions)));
+    assert!(
+        links
+            .iter()
+            .all(|link| !matches!(link.action, BarLinkAction::OpenSessions))
+    );
 }
 
 #[tokio::test]

@@ -2,11 +2,11 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::transport::{
-    method, notification, server_method, CallbackAddress, CallbackOutput, Notification, Request,
+    CallbackAddress, CallbackOutput, Notification, Request, method, notification, server_method,
 };
 
 use super::process::{ActiveSession, Pending};
@@ -117,11 +117,10 @@ async fn send_deny(wiring: DenyWiring<'_>, address: &CallbackAddress, kind: &str
     let rx = pending.register(result_id);
     if let Ok(frame) =
         serde_json::to_string(&Request::call(result_id, method::CALLBACK_RESULT, params))
+        && to_writer.send(Some(frame)).is_err()
     {
-        if to_writer.send(Some(frame)).is_err() {
-            pending.take(result_id);
-            return;
-        }
+        pending.take(result_id);
+        return;
     }
     let callback_id = address.callback_id.clone();
     let notif_tx = notif_tx.clone();

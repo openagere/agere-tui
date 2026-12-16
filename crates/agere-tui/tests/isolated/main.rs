@@ -12,13 +12,15 @@ fn require_nextest() {
 
 /// Libtest name of test `$name` in the calling module, for helper tests the binary re-runs.
 macro_rules! test_name {
-    ($name:expr) => {
+    ($name:expr_2021) => {
         format!("{}::{}", module_path!().split_once("::").unwrap().1, $name)
     };
 }
 
 #[path = "../common/mod.rs"]
 mod common;
+#[path = "../common/env.rs"]
+mod env;
 
 #[path = "../onboarding_common/mod.rs"]
 mod onboarding_common;

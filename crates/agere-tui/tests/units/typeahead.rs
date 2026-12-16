@@ -1,6 +1,6 @@
 //! A typed-ahead line break at the end submits; one earlier, or any other last key, stays in the draft.
 
-use agere_tui::typeahead::{take_submit, SUBMIT};
+use agere_tui::typeahead::{SUBMIT, take_submit};
 use crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 
 use crate::support::{ctrl, key};

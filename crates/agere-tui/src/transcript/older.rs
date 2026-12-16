@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use super::{entry_id, Transcript};
+use super::{Transcript, entry_id};
 use crate::server::PublicSessionState;
 
 /// Where `session/history/list` resumes paging backward (the server's `history_before_cursor`).

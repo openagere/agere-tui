@@ -1,13 +1,13 @@
 //! Content-sized, terminal-bounded config editor geometry.
 
+use ratatui::Frame;
 use ratatui::layout::{Margin, Rect};
 use ratatui::style::Style;
 use ratatui::widgets::{Clear, Paragraph, Wrap};
-use ratatui::Frame;
 
 use super::super::{hint_line, theme};
 use crate::app::App;
-use crate::config_edit::{is_multiline, ConfigEdit, MAX_VISIBLE_CHOICES};
+use crate::config_edit::{ConfigEdit, MAX_VISIBLE_CHOICES, is_multiline};
 use crate::hints::Hint;
 
 pub(super) struct Layout {
@@ -78,11 +78,7 @@ impl Layout {
         }
         .saturating_add(u16::from(caption));
         let editor_height = if choices.is_empty() {
-            if multiline {
-                12
-            } else {
-                3
-            }
+            if multiline { 12 } else { 3 }
         } else {
             choices
                 .iter()

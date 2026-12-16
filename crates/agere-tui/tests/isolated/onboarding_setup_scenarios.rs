@@ -19,12 +19,12 @@ use sandbox_mod::sandbox;
 use status::default_status;
 
 use agere_tui::setup::auth::rpc::SubmitChoices;
-use agere_tui::setup::auth::sign_in_flow::{run_sign_in, SignInEvent, SignInStatus};
+use agere_tui::setup::auth::sign_in_flow::{SignInEvent, SignInStatus, run_sign_in};
 use agere_tui::setup::auth::sign_in_gateway::{SignInErrorCode, SignInGateway};
 use agere_tui::setup::auth::whoami::resolve_tenant_domains;
 use agere_tui::setup::wizard::context::DEFAULT_CONSOLE_BASE_URL;
 use agere_tui::setup::wizard::submit;
-use agere_tui::setup::wizard::{screens, Action, OnboardingState, Screen, ValidationState};
+use agere_tui::setup::wizard::{Action, OnboardingState, Screen, ValidationState, screens};
 
 /// AuthMethod with "Use an API key" selected (Down + Enter) lands on the
 /// API key screen, like `m` from the browser sign-in screen.
@@ -86,7 +86,7 @@ fn agere_theme_env_still_wins_over_the_server_view() {
     let _sandbox = sandbox();
     // The context env override: AGERE_THEME wins over the (server-owned)
     // config view the status carries.
-    std::env::set_var("AGERE_THEME", "ansi-dark");
+    crate::env::set_var("AGERE_THEME", "ansi-dark");
     let status = agere_tui::setup::auth::rpc::SetupStatus {
         theme: "auto".into(),
         ..default_status()
@@ -94,7 +94,7 @@ fn agere_theme_env_still_wins_over_the_server_view() {
     let mut wizard = OnboardingState::default();
     agere_tui::setup::wizard::seed(&mut wizard, &status);
     assert_eq!(wizard.context.theme, "ansi-dark");
-    std::env::remove_var("AGERE_THEME");
+    crate::env::remove_var("AGERE_THEME");
 }
 
 // ---------------------------------------------------------------------------
@@ -206,9 +206,11 @@ async fn browser_sign_in_walks_every_step_to_completion() {
     flow.await.expect("join").expect("flow completes");
 
     // The browser open was recorded, not spawned.
-    assert!(sandbox.recorded_opens().iter().any(|entry| entry["url"]
-        .as_str()
-        .is_some_and(|url| url.starts_with(&mock.console.url()))));
+    assert!(sandbox.recorded_opens().iter().any(|entry| {
+        entry["url"]
+            .as_str()
+            .is_some_and(|url| url.starts_with(&mock.console.url()))
+    }));
 }
 
 #[tokio::test]

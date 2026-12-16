@@ -179,9 +179,11 @@ async fn websocket_read_errors_are_not_silently_discarded() {
     let (tx, mut rx) = mpsc::channel(4);
     let mut messages = stream::iter([Err(Error::ConnectionClosed)]);
 
-    assert!(read_events(&mut messages, &tx)
-        .await
-        .unwrap_err()
-        .starts_with("Transcription connection failed:"));
+    assert!(
+        read_events(&mut messages, &tx)
+            .await
+            .unwrap_err()
+            .starts_with("Transcription connection failed:")
+    );
     assert!(rx.try_recv().is_err());
 }

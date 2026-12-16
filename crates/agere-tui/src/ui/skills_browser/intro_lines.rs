@@ -2,13 +2,13 @@
 
 use unicode_width::UnicodeWidthStr;
 
+use crate::skills_browser::State;
 use crate::skills_browser::labels::NO_DESCRIPTION;
 use crate::skills_browser::list::{self, Row};
 use crate::skills_browser::pins::listed;
-use crate::skills_browser::State;
 use crate::ui::list_cursor;
 use crate::ui::theme;
-use crate::ui::visual_lines::{text, wrap_indented, Sc, VisualLine};
+use crate::ui::visual_lines::{Sc, VisualLine, text, wrap_indented};
 
 /// The description's lines; a longer one ends in `…`.
 pub(super) const TEXT_LINES: usize = 2;

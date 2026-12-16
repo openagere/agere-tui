@@ -33,7 +33,9 @@ pub fn failed_message(error: Option<&str>) -> String {
         Some(error) => format!("This subagent failed: {error}"),
         None => "This subagent failed.".to_owned(),
     };
-    format!("{head}\nIt keeps its work so far. Return to Main conversation and ask the main agent to resume it.")
+    format!(
+        "{head}\nIt keeps its work so far. Return to Main conversation and ask the main agent to resume it."
+    )
 }
 
 /// Severity of locally appended child-transcript messages.

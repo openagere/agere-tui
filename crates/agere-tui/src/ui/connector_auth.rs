@@ -1,7 +1,7 @@
 //! Connector auth bottom-app: title, option list, detail static, help line.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::auth_app::{self, Row, View};
 use crate::app::App;

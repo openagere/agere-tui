@@ -1,8 +1,8 @@
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 
-use super::{chrome, draw_tabs, fit, halves, pane, GUTTER, SCROLLBAR_GUTTER};
+use super::{GUTTER, SCROLLBAR_GUTTER, chrome, draw_tabs, fit, halves, pane};
 use crate::hints;
 use crate::tab_bar::Label;
 

@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use crate::server::method;
 use crate::server::Client;
-use serde_json::{json, Value};
+use crate::server::method;
+use serde_json::{Value, json};
 use tokio::sync::mpsc::Sender;
 
 use crate::app::App;

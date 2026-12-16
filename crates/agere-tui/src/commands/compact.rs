@@ -3,12 +3,12 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::event::{dispatch, CommandEvent};
+use super::event::{CommandEvent, dispatch};
 use super::submission::new_message_id;
 use crate::app::{App, Status};
-use crate::server::{method, Client, PublicSessionState};
+use crate::server::{Client, PublicSessionState, method};
 use crate::transcript::local;
 
 /// Start compaction. Does nothing while a turn is generating or if there is

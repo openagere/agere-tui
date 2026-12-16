@@ -6,7 +6,7 @@ use agere_tui::app::{App, ModelOption};
 use agere_tui::hover::{self, Hover, Look};
 use agere_tui::model_picker;
 use agere_tui::mouse::{self, MouseTarget};
-use agere_tui::pointer::{shape, Shape};
+use agere_tui::pointer::{Shape, shape};
 
 use crate::support::{click, redraw, stub};
 

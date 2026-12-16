@@ -336,9 +336,10 @@ async fn ctrl_c_and_esc_while_a_session_opens_wait_for_it() {
         !quit,
         "Ctrl+C neither quits nor arms quit while a session opens"
     );
-    assert!(!app
-        .quit
-        .is_confirmed(agere_tui::quit_manager::QuitConfirmKey::CtrlC));
+    assert!(
+        !app.quit
+            .is_confirmed(agere_tui::quit_manager::QuitConfirmKey::CtrlC)
+    );
     crate::support::send_key(
         &mut app,
         crate::support::key(crossterm::event::KeyCode::Esc),

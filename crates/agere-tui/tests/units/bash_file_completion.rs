@@ -50,11 +50,12 @@ fn accepting_a_file_inserts_its_raw_path() {
     land(&mut app, "/opt/", &[("boot.log", false)]);
     assert!(completion_manager::accept(&mut app));
     assert_eq!(app.chat_input.input, "cat /opt/boot.log ");
-    assert!(app
-        .chat_input
-        .mentions
-        .spans(&app.chat_input.input)
-        .is_empty());
+    assert!(
+        app.chat_input
+            .mentions
+            .spans(&app.chat_input.input)
+            .is_empty()
+    );
 }
 
 #[test]

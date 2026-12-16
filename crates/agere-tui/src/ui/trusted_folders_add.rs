@@ -1,11 +1,11 @@
 //! `/trusted-folders` add view: the path field, the folders it offers, and what trusting the highlighted one does.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::browser_box::{self, draw_frame};
 use super::theme;
-use super::visual_lines::{text, wrap_indented, VisualLine};
+use super::visual_lines::{VisualLine, text, wrap_indented};
 use crate::app::App;
 use crate::mouse::MouseTarget;
 use crate::trusted_folders::add::Add;

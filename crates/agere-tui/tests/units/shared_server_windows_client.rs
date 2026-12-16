@@ -6,16 +6,16 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use agere_tui::shared_server::endpoint::{
-    is_local_pipe_name, owner_only_dir_sddl, parse_published, published_path, realpath_nonstrict,
-    registered_pipe_key, server_problem, strip_verbatim, PublishedPipe,
+    PublishedPipe, is_local_pipe_name, owner_only_dir_sddl, parse_published, published_path,
+    realpath_nonstrict, registered_pipe_key, server_problem, strip_verbatim,
 };
 use agere_tui::shared_server::gates::refuse_elevated;
-use agere_tui::shared_server::key::{logon_session_hex, rendezvous_key, KeyFields};
+use agere_tui::shared_server::key::{KeyFields, logon_session_hex, rendezvous_key};
 use agere_tui::shared_server::run_dir::Rendezvous;
 use agere_tui::shared_server::spawn::{
-    after_suspended_start, spawn_failure_on, still_in_job, SuspendedStart,
+    SuspendedStart, after_suspended_start, spawn_failure_on, still_in_job,
 };
-use agere_tui::shared_server::{descends_from, FallbackReason, SharedEndpoint};
+use agere_tui::shared_server::{FallbackReason, SharedEndpoint, descends_from};
 
 // Made-up SIDs: never a real account's.
 const USER: &str = "S-1-5-21-1111111111-2222222222-3333333333-1001";
@@ -166,12 +166,16 @@ fn the_endpoint_is_the_socket_on_posix_and_the_published_name_on_windows() {
 fn only_the_published_server_of_this_user_is_trusted() {
     assert_eq!(server_problem(5151, USER, 5151, USER), None);
     // Another process of the user made an instance of the published name.
-    assert!(server_problem(6262, USER, 5151, USER)
-        .unwrap()
-        .contains("not by the published pid 5151"));
-    assert!(server_problem(5151, OTHER, 5151, USER)
-        .unwrap()
-        .contains(OTHER));
+    assert!(
+        server_problem(6262, USER, 5151, USER)
+            .unwrap()
+            .contains("not by the published pid 5151")
+    );
+    assert!(
+        server_problem(5151, OTHER, 5151, USER)
+            .unwrap()
+            .contains(OTHER)
+    );
 }
 
 #[test]

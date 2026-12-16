@@ -2,7 +2,7 @@
 
 mod palette;
 
-pub use palette::{palette, palette_color, replace_palette, Palette, PALETTE_QUERY};
+pub use palette::{PALETTE_QUERY, Palette, palette, palette_color, replace_palette};
 
 /// Device Attributes (DA1), which every terminal answers, so its reply ends the read.
 pub const DA1: &[u8] = b"\x1b[c";

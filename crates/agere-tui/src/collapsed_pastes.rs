@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 use std::ops::Range;
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Bound on remembered collapsed pastes; an older one is sent without a marker.
 pub const MAX_COLLAPSED_PASTES: usize = 64;

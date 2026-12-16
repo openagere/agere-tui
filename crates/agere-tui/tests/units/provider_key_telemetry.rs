@@ -5,9 +5,9 @@ use agere_tui::config_write::Scope;
 use agere_tui::model_picker;
 use agere_tui::provider_key::{self, Event};
 use agere_tui::server::notification;
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::support::{notify, press, stub, type_text};

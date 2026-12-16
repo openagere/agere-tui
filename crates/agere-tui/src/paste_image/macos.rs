@@ -8,7 +8,7 @@ use std::process::{Command, Stdio};
 use tempfile::Builder;
 
 use super::parse::Clip;
-use super::process::{capture, run_with_timeout, Ran};
+use super::process::{Ran, capture, run_with_timeout};
 use super::{PNG_MAGIC, READ_TIMEOUT};
 
 const FILE_URLS_SCRIPT: &str = r#"ObjC.import("AppKit");

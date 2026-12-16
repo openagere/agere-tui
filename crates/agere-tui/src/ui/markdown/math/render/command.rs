@@ -2,8 +2,8 @@
 
 use super::script::script_letters;
 use super::structured::AnnotationPosition;
-use super::symbols::{delimiter, operator, symbol, Limits};
-use super::{Layout, MathMode, MathParser, SequenceEnd, MAX_COLUMNS};
+use super::symbols::{Limits, delimiter, operator, symbol};
+use super::{Layout, MAX_COLUMNS, MathMode, MathParser, SequenceEnd};
 
 impl MathParser<'_> {
     pub(super) fn command(&mut self) -> Option<Layout> {

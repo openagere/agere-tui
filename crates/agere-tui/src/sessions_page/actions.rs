@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use super::requests;
 use super::Trigger;
+use super::requests;
 use crate::agents::BUILTIN_POLICY_NAMES;
 use crate::app::{App, Severity};
 use crate::server::request_error::session_held_message;
@@ -13,7 +13,7 @@ use crate::trust_gate::{Outcome, TrustNext};
 const BUSY: &str = "Wait for the current turn to finish before switching sessions.";
 const CANCELLED: &str = "Cancelled: the folder is not trusted.";
 
-pub use super::answers::{apply_event, Event};
+pub use super::answers::{Event, apply_event};
 
 /// Confirmations fade; refusals and failures stay until a key answers them once read.
 /// The refusal for a locked row, naming its holder when the shared app server labels it.

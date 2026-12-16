@@ -1,7 +1,7 @@
 //! The bare `/rename` usage tip must render literally, not through Markdown.
 
 use agere_tui::app::Status;
-use agere_tui::commands::{submission, CommandEvent};
+use agere_tui::commands::{CommandEvent, submission};
 use agere_tui::config;
 use tokio::sync::mpsc;
 

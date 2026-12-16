@@ -172,7 +172,7 @@ fn status_is_a_prompt_while_the_shared_app_server_is_off() {
 /// turned off, so the user can see it and stop it.
 #[test]
 fn status_is_a_command_while_a_server_is_registered_with_the_flag_off() {
-    use agere_tui::shared_server::registry::{registry_dir, Host};
+    use agere_tui::shared_server::registry::{Host, registry_dir};
     use std::os::fd::AsRawFd;
 
     let home = tempfile::tempdir().unwrap();

@@ -1,7 +1,7 @@
 //! A `Worked for` group's duration: from its opener to its end, less the waits for the user and the restarts.
 
 use crate::server::HistoryEntry;
-use crate::transcript::{grouping::paints_resumed, StoredEntry};
+use crate::transcript::{StoredEntry, grouping::paints_resumed};
 
 /// Milliseconds the group between `turn[opener]` and `turn[close]` worked: from the opener to the
 /// closing row's creation, less the turn's questions waiting on the user and the group's restarts.

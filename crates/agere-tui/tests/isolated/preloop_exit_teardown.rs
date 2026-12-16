@@ -10,7 +10,7 @@ use serde_json::json;
 
 use crate::onboarding_common::fake_server;
 use crate::onboarding_common::status::default_status;
-use crate::setup_exit_teardown::{find_all, PtySetup, LEAVE_ALT_SCREEN};
+use crate::setup_exit_teardown::{LEAVE_ALT_SCREEN, PtySetup, find_all};
 
 #[test]
 #[ignore]

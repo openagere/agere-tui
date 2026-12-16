@@ -18,8 +18,8 @@ use serde_json::Value;
 use crate::app::App;
 use crate::server::{ApprovalCallback, ApprovalDecisionType, Client};
 
-pub use input::{handle_key, handle_mouse, key_action, wheel, KeyAction};
-pub use options::{options, ApprovalOption};
+pub use input::{KeyAction, handle_key, handle_mouse, key_action, wheel};
+pub use options::{ApprovalOption, options};
 pub use resolved::{dismiss_sessions, on_history_entry_updated, reconcile_snapshot};
 
 const DEFAULT_TYPING_DEBOUNCE_MS: u64 = 1000;

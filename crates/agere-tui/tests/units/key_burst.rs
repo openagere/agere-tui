@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use agere_tui::app::App;
 use agere_tui::input::handle_paste;
-use agere_tui::key_burst::{KeyBurst, KEY_GAP, PASTE_GAP};
+use agere_tui::key_burst::{KEY_GAP, KeyBurst, PASTE_GAP};
 use agere_tui::{config, config_edit, config_fields};
 use crossterm::event::{Event, KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use serde_json::json;

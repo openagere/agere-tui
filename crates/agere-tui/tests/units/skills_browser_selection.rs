@@ -3,9 +3,9 @@
 use std::ops::Range;
 
 use agere_tui::app::App;
-use agere_tui::selection::{region, RegionId, RowSpan};
+use agere_tui::selection::{RegionId, RowSpan, region};
 use agere_tui::skills_browser;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::skills_browser_support::{installed_row, open_page, opened, pin};
 use crate::support::{column, down, drag, render, rows, stub, up};

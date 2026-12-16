@@ -20,12 +20,14 @@ fn pin_host_terminal() {
         "TMUX_PANE",
         "WT_SESSION",
     ] {
-        std::env::remove_var(key);
+        crate::env::remove_var(key);
     }
 }
 
 #[path = "common/mod.rs"]
 mod common;
+#[path = "common/env.rs"]
+mod env;
 
 #[path = "units/agent_registry.rs"]
 mod agent_registry;

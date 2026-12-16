@@ -5,11 +5,11 @@ use std::sync::Arc;
 use agere_tui::app::App;
 use agere_tui::mouse::MouseTarget;
 use agere_tui::setup::wizard::mouse::handle_mouse;
-use agere_tui::setup::wizard::{paint, InputCard, OnboardingInput, OnboardingState, Screen};
+use agere_tui::setup::wizard::{InputCard, OnboardingInput, OnboardingState, Screen, paint};
 use crossterm::event::{KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 
 fn down(col: u16, row: u16) -> MouseEvent {
     MouseEvent {

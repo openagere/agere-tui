@@ -1,7 +1,7 @@
 //! Pane focus as terminal focus events, while tmux's `focus-events` is off and tmux forwards none.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use crossterm::event::Event;

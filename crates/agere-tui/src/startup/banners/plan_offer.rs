@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use crate::commands::provider_auth::{active_credential_source, ActiveCredentialSource};
+use crate::commands::provider_auth::{ActiveCredentialSource, active_credential_source};
 
 /// The title of the boxes the plan offers show in.
 pub const PLAN_OFFER_TITLE: &str = "Agere Pro plan";

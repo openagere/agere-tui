@@ -6,10 +6,10 @@ use crate::app::App;
 use crate::server::Client;
 use crate::transcript::local;
 
+use super::Prompt;
 use super::edit_hold::{self, SaveAction};
 use super::replacement::{replace_group, replace_group_with_edit};
 use super::requests::enqueue_prompt;
-use super::Prompt;
 
 /// Save the edited prompt, then leave queue mode so the normal
 /// bindings (Enter steers, Esc interrupts) resume. The saved edit is no longer

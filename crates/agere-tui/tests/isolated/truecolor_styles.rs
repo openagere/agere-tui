@@ -7,7 +7,7 @@ use agere_tui::commands::submission;
 use agere_tui::config;
 use agere_tui::server::Client;
 use agere_tui::ui::theme;
-use agere_tui::ui::transcript::{render_edit_diff, DiffOccurrence};
+use agere_tui::ui::transcript::{DiffOccurrence, render_edit_diff};
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::style::Modifier;
@@ -16,7 +16,7 @@ use tokio::sync::mpsc;
 
 /// A truecolor terminal on the dracula palette, which the assertions below were written against.
 fn pin_truecolor() {
-    std::env::set_var("COLORTERM", "truecolor");
+    crate::env::set_var("COLORTERM", "truecolor");
     theme::prepare_active("dracula", "dracula");
 }
 

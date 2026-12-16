@@ -1,15 +1,15 @@
 //! RFC 8628 device-authorization sign-in prompt for headless and SSH sessions.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::widgets::{Block, Borders};
-use ratatui::Frame;
 
 use super::browser_sign_in;
-use super::panel::{render, Hint, Row, Subtitle, PANEL_WIDTH};
+use super::panel::{Hint, PANEL_WIDTH, Row, Subtitle, render};
 use crate::app::App;
-use crate::setup::wizard::sign_in::{BrowserSignInState, DeviceCodeInfo, SignInVariant};
 use crate::setup::wizard::OnboardingState;
+use crate::setup::wizard::sign_in::{BrowserSignInState, DeviceCodeInfo, SignInVariant};
 use crate::ui::theme;
 
 /// Draw the device-flow sign-in screen: verification URI, user code, optional

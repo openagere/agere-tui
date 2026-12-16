@@ -7,7 +7,7 @@ use tokio::sync::{mpsc, oneshot};
 
 use crate::work::Work;
 
-use super::sign_in_flow::{run_sign_in, SignInEvent};
+use super::sign_in_flow::{SignInEvent, run_sign_in};
 use super::sign_in_gateway::SignInGateway;
 
 /// The event receiver plus a way to stop the background flow. Respawning

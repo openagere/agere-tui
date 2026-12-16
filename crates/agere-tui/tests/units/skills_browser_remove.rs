@@ -1,7 +1,7 @@
 //! `/skills` removal: `r` unpins a shared skill at once, `x` asks before deleting a local skill's folder, `a` adds a shared one.
 
 use agere_tui::hints::action;
-use agere_tui::skills_browser::{self, help, labels, Event, Failure, Outcome};
+use agere_tui::skills_browser::{self, Event, Failure, Outcome, help, labels};
 use crossterm::event::KeyCode;
 use serde_json::json;
 

@@ -5,7 +5,7 @@ use std::process::Command;
 
 use crate::common::entries::assistant;
 use crate::common::self_exec::{notify, reply, self_launch, send};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 const DENIAL: &str =
     "Tool call denied: file_system.bash (needs approval, which a headless run cannot give)";

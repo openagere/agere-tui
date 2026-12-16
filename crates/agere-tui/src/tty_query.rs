@@ -12,7 +12,7 @@ const MAX_RESPONSE_BYTES: usize = 512;
 
 /// Multiplexers may not forward terminal queries or their replies; a `TMUX` a terminal inherited from a pane is no multiplexer.
 pub fn in_multiplexer() -> bool {
-    use crate::terminal_detect::{in_tmux, multiplexer, Env};
+    use crate::terminal_detect::{Env, in_tmux, multiplexer};
     in_tmux(&Env) || matches!(multiplexer(&Env), Some("screen" | "zellij"))
 }
 
@@ -38,10 +38,10 @@ pub fn query(tty: &mut File, query: &[u8], complete: fn(&[u8]) -> bool) -> Optio
 
 /// Discard input up to the reply to `barrier`, when given, then flush what is left.
 pub fn drain(tty: &mut File, barrier: Option<&[u8]>, complete: fn(&[u8]) -> bool) {
-    if let Some(barrier) = barrier {
-        if tty.write_all(barrier).and_then(|()| tty.flush()).is_ok() {
-            let _ = read_until(tty, complete, EXIT_TIMEOUT, true);
-        }
+    if let Some(barrier) = barrier
+        && tty.write_all(barrier).and_then(|()| tty.flush()).is_ok()
+    {
+        let _ = read_until(tty, complete, EXIT_TIMEOUT, true);
     }
     unsafe { libc::tcflush(tty.as_raw_fd(), libc::TCIFLUSH) };
 }

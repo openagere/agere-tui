@@ -2,7 +2,7 @@
 
 use agere_tui::app::Status;
 use agere_tui::event_handler;
-use agere_tui::server::{notification, Notification};
+use agere_tui::server::{Notification, notification};
 use serde_json::json;
 
 use crate::support::{message, stub, with_status};

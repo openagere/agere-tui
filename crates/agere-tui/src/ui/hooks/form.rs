@@ -1,8 +1,8 @@
 //! The add or edit form: a label and a wrapped input or choice per field, the focused label in the primary color, then the focused field's hint.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::super::tab_cells::cells;

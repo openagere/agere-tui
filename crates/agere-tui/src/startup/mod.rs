@@ -11,11 +11,11 @@ mod trust;
 use std::sync::{Arc, OnceLock};
 
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::cli::{StartModel, StartupResume};
-use crate::server::{method, AgentConfig, WorkspaceTrustDetails};
+use crate::server::{AgentConfig, WorkspaceTrustDetails, method};
 use crate::server::{Client, Notification};
 use crate::utils::startup_cache::StartupConfig;
 use crate::worktree::WorktreeInfo;
@@ -59,13 +59,13 @@ fn entrypoint() -> &'static str {
 pub use crate::utils::startup_cache::read_skills;
 pub use attach::{continue_params, nothing_to_continue, resume_params, start_kind};
 pub use launch::{
-    agent_ready_duration_ms, bundled_app_server, first_frame_duration_ms, launch_from_env,
-    mark_first_draw, resolve_launch, resolve_launch_cwd, StartupRecorder,
+    StartupRecorder, agent_ready_duration_ms, bundled_app_server, first_frame_duration_ms,
+    launch_from_env, mark_first_draw, resolve_launch, resolve_launch_cwd,
 };
 pub use reads::{
-    read_ask_confirmation_on_exit, read_collapse_turn_details, read_enable_sticky_prompt,
-    read_enable_user_hints, read_pr_monitoring, read_show_subagent_status_list,
-    read_show_thinking_nodes, read_tokens, read_vim_keybindings, ConfigRead,
+    ConfigRead, read_ask_confirmation_on_exit, read_collapse_turn_details,
+    read_enable_sticky_prompt, read_enable_user_hints, read_pr_monitoring,
+    read_show_subagent_status_list, read_show_thinking_nodes, read_tokens, read_vim_keybindings,
 };
 
 pub enum StartupEvent {
@@ -242,13 +242,13 @@ async fn handshake_inner(
 
     let mut runtime = read_runtime(&client, &session_id).await?;
     if runtime.get("ready").and_then(Value::as_bool) == Some(false) {
-        if show_unready_config {
-            if let Some(config) = StartupConfig::from_runtime(&server_version, &runtime) {
-                event_tx
-                    .send(StartupEvent::Config(Box::new(config)))
-                    .await
-                    .context("startup event receiver closed")?;
-            }
+        if show_unready_config
+            && let Some(config) = StartupConfig::from_runtime(&server_version, &runtime)
+        {
+            event_tx
+                .send(StartupEvent::Config(Box::new(config)))
+                .await
+                .context("startup event receiver closed")?;
         }
         client
             .request(method::SESSION_READY_WAIT, json!({"sessionId": session_id}))

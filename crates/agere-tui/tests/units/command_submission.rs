@@ -1,7 +1,7 @@
 //! Which submitted inputs exit, get refused while busy, or show a loading line, and what reaches the wire.
 
 use agere_tui::app::{App, Status};
-use agere_tui::commands::{branch, submission, CommandEvent};
+use agere_tui::commands::{CommandEvent, branch, submission};
 use agere_tui::focus::Focus;
 use agere_tui::post_ready::AccountReads;
 use agere_tui::server::{HistoryEntry, MessageContent, RpcError};
@@ -72,10 +72,12 @@ async fn branch_forks_at_once_while_busy_but_waits_for_a_running_job() {
 
         assert!(harness.app.chat_input.full_text().is_empty());
         assert_eq!(notice_text(&harness.app), None);
-        assert!(harness
-            .sent_methods()
-            .await
-            .contains(&"session/fork".to_owned()));
+        assert!(
+            harness
+                .sent_methods()
+                .await
+                .contains(&"session/fork".to_owned())
+        );
     }
     let mut harness = Wired::ready();
     harness.app.compacting = true;
@@ -84,10 +86,12 @@ async fn branch_forks_at_once_while_busy_but_waits_for_a_running_job() {
 
     assert_eq!(harness.app.pending_command.as_deref(), Some("/branch"));
     assert!(harness.app.chat_input.full_text().is_empty());
-    assert!(!harness
-        .sent_methods()
-        .await
-        .contains(&"session/fork".to_owned()));
+    assert!(
+        !harness
+            .sent_methods()
+            .await
+            .contains(&"session/fork".to_owned())
+    );
 }
 
 #[test]
@@ -272,10 +276,12 @@ async fn reload_shows_a_loading_line_while_the_server_reloads() {
 
     assert!(harness.app.view.command_loading);
     assert_eq!(harness.app.view.loading.label(), "Reloading");
-    assert!(harness
-        .sent_methods()
-        .await
-        .contains(&"config/reload".to_owned()));
+    assert!(
+        harness
+            .sent_methods()
+            .await
+            .contains(&"config/reload".to_owned())
+    );
     assert!(matches!(
         harness.commands.try_recv(),
         Ok(CommandEvent::Status(_))

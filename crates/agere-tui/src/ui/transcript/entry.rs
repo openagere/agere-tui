@@ -23,8 +23,8 @@ use super::super::markdown::{self, LinkedLines};
 use super::super::theme;
 use crate::transcript::TranscriptEntry;
 use agent_result::push_agent_result;
-use bordered::{inset_prefix, prefix_group_body, push_group_header, BORDER_WIDTH, INSET_WIDTH};
-use effect::{push_effect, EffectView};
+use bordered::{BORDER_WIDTH, INSET_WIDTH, inset_prefix, prefix_group_body, push_group_header};
+use effect::{EffectView, push_effect};
 use message::message_text;
 use notice::push_notice;
 use reasoning::push_reasoning;
@@ -210,9 +210,5 @@ fn push_interrupt(lines: &mut LinkedLines, retryable: bool) {
 }
 
 pub(super) fn expand_marker(expanded: bool) -> &'static str {
-    if expanded {
-        "⏷"
-    } else {
-        "⏵"
-    }
+    if expanded { "⏷" } else { "⏵" }
 }

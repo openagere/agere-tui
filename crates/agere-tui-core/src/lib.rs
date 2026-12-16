@@ -9,4 +9,4 @@ pub mod store;
 
 pub use primitives::{CatalogState, CommandRegistry, FormState, NoticeQueue, PanelStore};
 pub use sharing::{SeqDecision, SharingState};
-pub use store::{reduce, Action, Effect, Store};
+pub use store::{Action, Effect, Store, reduce};

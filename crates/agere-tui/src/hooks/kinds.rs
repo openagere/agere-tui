@@ -54,8 +54,7 @@ pub const KINDS: &[Kind] = &[
     Kind {
         name: "notification",
         when: "When Agere needs you or a turn ends; runs in the background.",
-        compared_with:
-            "compared with the notification, such as approval_requested or turn_completed",
+        compared_with: "compared with the notification, such as approval_requested or turn_completed",
         without_match: "every notification",
     },
     Kind {

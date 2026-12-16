@@ -1,7 +1,7 @@
 //! The pinned prompt follows the section at the viewport top and is pushed out by the next one.
 
 use agere_tui::transcript::Transcript;
-use agere_tui::ui::transcript::sticky::{pin, Pin, MIN_STEER_HEIGHT};
+use agere_tui::ui::transcript::sticky::{MIN_STEER_HEIGHT, Pin, pin};
 use agere_tui::utils::transcript_cache::{LayoutEntry, TranscriptCache};
 use serde_json::Value;
 

@@ -2,10 +2,10 @@
 
 use agere_tui::app::App;
 use agere_tui::ui::{chat_input, theme};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 use ratatui::style::Color;
-use ratatui::Terminal;
 
 const WIDTH: u16 = 40;
 /// A cell on the caret's row, past the typed text and the caret block.

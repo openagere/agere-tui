@@ -2,7 +2,7 @@
 
 use agere_tui::setup::auth::sign_in_gateway::request_error_details;
 use agere_tui::utils::system_proxy::{
-    normalize_proxy_url, parse_proxy_override, parse_proxy_server, ProxySet,
+    ProxySet, normalize_proxy_url, parse_proxy_override, parse_proxy_server,
 };
 
 #[test]
@@ -117,11 +117,11 @@ use agere_tui::utils::system_proxy::proxy_for_scheme;
 #[test]
 fn proxy_for_scheme_follows_the_env_precedence() {
     let _guard = ENV_LOCK.lock().unwrap_or_else(|poison| poison.into_inner());
-    std::env::remove_var("HTTP_PROXY");
-    std::env::remove_var("http_proxy");
-    std::env::remove_var("ALL_PROXY");
-    std::env::remove_var("all_proxy");
-    std::env::set_var("HTTPS_PROXY", "http://127.0.0.1:10");
+    crate::env::remove_var("HTTP_PROXY");
+    crate::env::remove_var("http_proxy");
+    crate::env::remove_var("ALL_PROXY");
+    crate::env::remove_var("all_proxy");
+    crate::env::set_var("HTTPS_PROXY", "http://127.0.0.1:10");
     assert_eq!(
         proxy_for_scheme("https").as_deref(),
         Some("http://127.0.0.1:10")
@@ -131,8 +131,8 @@ fn proxy_for_scheme_follows_the_env_precedence() {
         proxy_for_scheme("HTTPS").as_deref(),
         Some("http://127.0.0.1:10")
     );
-    std::env::remove_var("HTTPS_PROXY");
-    std::env::remove_var("https_proxy");
+    crate::env::remove_var("HTTPS_PROXY");
+    crate::env::remove_var("https_proxy");
     #[cfg(not(target_os = "windows"))]
     assert_eq!(proxy_for_scheme("https"), None);
 }
@@ -140,7 +140,7 @@ fn proxy_for_scheme_follows_the_env_precedence() {
 #[test]
 fn the_gateway_names_the_effective_proxy() {
     let _guard = ENV_LOCK.lock().unwrap_or_else(|poison| poison.into_inner());
-    std::env::set_var("HTTPS_PROXY", "http://127.0.0.1:10");
+    crate::env::set_var("HTTPS_PROXY", "http://127.0.0.1:10");
     let gateway = SignInGateway::new(
         "https://console.example.com",
         "https://api.example.com",
@@ -149,7 +149,7 @@ fn the_gateway_names_the_effective_proxy() {
     )
     .unwrap();
     assert_eq!(gateway.proxy.as_deref(), Some("http://127.0.0.1:10"));
-    std::env::set_var("HTTPS_PROXY", "http://127.0.0.1:9");
+    crate::env::set_var("HTTPS_PROXY", "http://127.0.0.1:9");
     let gateway = SignInGateway::new(
         "https://console.example.com",
         "https://api.example.com",
@@ -158,8 +158,8 @@ fn the_gateway_names_the_effective_proxy() {
     )
     .unwrap();
     assert_eq!(gateway.proxy.as_deref(), Some("http://127.0.0.1:9"));
-    std::env::remove_var("HTTPS_PROXY");
-    std::env::remove_var("https_proxy");
+    crate::env::remove_var("HTTPS_PROXY");
+    crate::env::remove_var("https_proxy");
     let gateway = SignInGateway::new(
         "https://console.example.com",
         "https://api.example.com",
@@ -173,7 +173,7 @@ fn the_gateway_names_the_effective_proxy() {
 #[test]
 fn proxy_credentials_are_redacted_in_diagnostics() {
     let _guard = ENV_LOCK.lock().unwrap_or_else(|poison| poison.into_inner());
-    std::env::set_var("HTTPS_PROXY", "http://user:pass@127.0.0.1:8080");
+    crate::env::set_var("HTTPS_PROXY", "http://user:pass@127.0.0.1:8080");
     let gateway = SignInGateway::new(
         "https://console.example.com",
         "https://api.example.com",
@@ -194,11 +194,11 @@ fn proxy_credentials_are_redacted_in_diagnostics() {
         agere_tui::utils::system_proxy::redact_proxy_url("proxy:3128"),
         "proxy:3128"
     );
-    std::env::remove_var("HTTPS_PROXY");
-    std::env::remove_var("https_proxy");
+    crate::env::remove_var("HTTPS_PROXY");
+    crate::env::remove_var("https_proxy");
 }
 
-use agere_tui::utils::system_proxy::{proxy_action, ProxyAction};
+use agere_tui::utils::system_proxy::{ProxyAction, proxy_action};
 
 #[test]
 fn a_lone_no_proxy_wins_over_the_registry_like_getproxies() {
@@ -213,18 +213,18 @@ fn a_lone_no_proxy_wins_over_the_registry_like_getproxies() {
         "NO_PROXY",
         "no_proxy",
     ] {
-        std::env::remove_var(name);
+        crate::env::remove_var(name);
     }
     // Auto only where no registry proxy exists: Windows CI machines set their own.
     #[cfg(not(target_os = "windows"))]
     assert_eq!(proxy_action(), ProxyAction::Auto);
     // An empty NO_PROXY keeps the registry in charge, a lone one wins wholesale.
-    std::env::set_var("NO_PROXY", "");
+    crate::env::set_var("NO_PROXY", "");
     assert_eq!(proxy_action(), ProxyAction::Auto);
-    std::env::set_var("NO_PROXY", "*.corp.com,10.0.0.0/8");
+    crate::env::set_var("NO_PROXY", "*.corp.com,10.0.0.0/8");
     assert_eq!(proxy_action(), ProxyAction::Direct);
     assert_eq!(proxy_for_scheme("https"), None);
-    std::env::set_var("HTTPS_PROXY", "http://127.0.0.1:8080");
+    crate::env::set_var("HTTPS_PROXY", "http://127.0.0.1:8080");
     match proxy_action() {
         ProxyAction::Proxies(set) => {
             assert_eq!(set.https.as_deref(), Some("http://127.0.0.1:8080"));
@@ -235,15 +235,15 @@ fn a_lone_no_proxy_wins_over_the_registry_like_getproxies() {
         }
         other => panic!("expected explicit proxies, got {other:?}"),
     }
-    std::env::remove_var("HTTPS_PROXY");
-    std::env::remove_var("https_proxy");
+    crate::env::remove_var("HTTPS_PROXY");
+    crate::env::remove_var("https_proxy");
     // Whitespace-only still counts as set, like CPython's `if value`.
-    std::env::set_var("NO_PROXY", "  ");
+    crate::env::set_var("NO_PROXY", "  ");
     assert_eq!(proxy_action(), ProxyAction::Direct);
-    std::env::remove_var("NO_PROXY");
-    std::env::remove_var("no_proxy");
-    std::env::remove_var("HTTPS_PROXY");
-    std::env::remove_var("https_proxy");
+    crate::env::remove_var("NO_PROXY");
+    crate::env::remove_var("no_proxy");
+    crate::env::remove_var("HTTPS_PROXY");
+    crate::env::remove_var("https_proxy");
     #[cfg(not(target_os = "windows"))]
     assert_eq!(proxy_action(), ProxyAction::Auto);
 }

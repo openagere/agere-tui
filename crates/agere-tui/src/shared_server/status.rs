@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use super::endpoint::ask_registered;
 use super::hello::{HelloRequest, Intent};
-use super::registry::{shared_servers, Host};
+use super::registry::{Host, shared_servers};
 use super::report::{
     endpoint_closed, not_taking_connections, now_ms, refusal, server_line, server_name,
     session_line, unanswered_status, unreadable_line,

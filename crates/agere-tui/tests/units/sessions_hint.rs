@@ -2,7 +2,7 @@
 
 use agere_tui::app::{App, Status};
 use agere_tui::input_modes::InputMode;
-use agere_tui::sessions_page::{self, actions, Trigger};
+use agere_tui::sessions_page::{self, Trigger, actions};
 use agere_tui::trust_gate::Outcome;
 use agere_tui::ui::footer_fit::{self, Inputs};
 use agere_tui::voice::TranscribeState;
@@ -101,8 +101,8 @@ fn drops_before_shrinking_gauges_or_pushing_the_cwd_past_its_floor() {
 }
 
 #[test]
-fn footer_fit_drops_lead_for_empty_cwd_and_keeps_lead_when_unshortened_cwd_is_narrower_than_floor_with_icon(
-) {
+fn footer_fit_drops_lead_for_empty_cwd_and_keeps_lead_when_unshortened_cwd_is_narrower_than_floor_with_icon()
+ {
     let empty = footer_fit::fit(Inputs {
         width: 80,
         cwd: "",

@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use crate::app::App;
-use crate::server::{method, Client, TurnQueueEditParams};
+use crate::server::{Client, TurnQueueEditParams, method};
 
-use super::{replacement, steering, QueueEvent};
+use super::{QueueEvent, replacement, steering};
 
 #[derive(Debug, Clone)]
 pub(crate) struct EditHold {

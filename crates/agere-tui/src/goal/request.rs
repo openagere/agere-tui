@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use super::Panel;
 use crate::app::{App, Severity};
-use crate::server::{method, Client, GoalClearParams, GoalSetParams, RpcError};
+use crate::server::{Client, GoalClearParams, GoalSetParams, RpcError, method};
 
 pub const CONFLICT_MESSAGE: &str = "The goal changed elsewhere; showing the latest.";
 pub const UNSUPPORTED_MESSAGE: &str = "This app server does not support goals.";

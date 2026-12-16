@@ -7,8 +7,8 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::time::Duration;
 
 use crate::common::self_exec::self_launch;
-use agere_tui::server::child::ChildHandle;
 use agere_tui::server::Client;
+use agere_tui::server::child::ChildHandle;
 
 const HELPER_FD: &str = "AGERE_TEST_HELPER_ALIVE_FD";
 const GROUP_FD: &str = "AGERE_TEST_GROUP_ALIVE_FD";
@@ -46,8 +46,8 @@ async fn read_to_eof(mut pipe: impl Read + Send + 'static) {
 async fn spawn_helper(test: &str) -> Helper {
     let (alive, alive_w) = pipe();
     let (group, group_w) = pipe();
-    std::env::set_var(HELPER_FD, alive_w.as_raw_fd().to_string());
-    std::env::set_var(GROUP_FD, group_w.as_raw_fd().to_string());
+    crate::env::set_var(HELPER_FD, alive_w.as_raw_fd().to_string());
+    crate::env::set_var(GROUP_FD, group_w.as_raw_fd().to_string());
     let (_client, child, _notifications, _crash_rx) = Client::spawn(self_launch(&test_name!(test)))
         .await
         .expect("spawn helper");

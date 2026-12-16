@@ -16,10 +16,10 @@ pub fn sandbox() -> Sandbox {
     let home = tempfile::tempdir().expect("temp home");
     std::fs::create_dir_all(home.path().join("logs")).expect("logs dir");
     let action_log = home.path().join("logs").join("actions.jsonl");
-    std::env::remove_var("AGERE_API_KEY");
-    std::env::set_var("AGERE_HOME", home.path());
-    std::env::set_var("AGERE_TEST_DISABLE_KEYRING", "1");
-    std::env::set_var("AGERE_E2E_ACTION_LOG", &action_log);
+    crate::env::remove_var("AGERE_API_KEY");
+    crate::env::set_var("AGERE_HOME", home.path());
+    crate::env::set_var("AGERE_TEST_DISABLE_KEYRING", "1");
+    crate::env::set_var("AGERE_E2E_ACTION_LOG", &action_log);
     Sandbox {
         _home: home,
         action_log,
@@ -28,10 +28,10 @@ pub fn sandbox() -> Sandbox {
 
 impl Drop for Sandbox {
     fn drop(&mut self) {
-        std::env::remove_var("AGERE_HOME");
-        std::env::remove_var("AGERE_TEST_DISABLE_KEYRING");
-        std::env::remove_var("AGERE_E2E_ACTION_LOG");
-        std::env::remove_var("AGERE_API_KEY");
+        crate::env::remove_var("AGERE_HOME");
+        crate::env::remove_var("AGERE_TEST_DISABLE_KEYRING");
+        crate::env::remove_var("AGERE_E2E_ACTION_LOG");
+        crate::env::remove_var("AGERE_API_KEY");
     }
 }
 

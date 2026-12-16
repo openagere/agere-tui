@@ -6,17 +6,17 @@ use std::sync::{Arc, Mutex};
 use agere_tui::app::{App, Status};
 use agere_tui::question_app::MAX_PENDING_QUESTIONS;
 use agere_tui::server::{
-    callback, method, server_method, ActiveSession, CallbackAddress, CallbackOutput, Client,
-    Notification, Pending, PublicSessionState, CALLBACK_KINDS,
+    ActiveSession, CALLBACK_KINDS, CallbackAddress, CallbackOutput, Client, Notification, Pending,
+    PublicSessionState, callback, method, server_method,
 };
 use agere_tui::ui_event;
 use agere_tui::{approval, event_handler, question_app};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::feedback_support::errors;
-use crate::support::wired::{generating, Wired};
+use crate::support::wired::{Wired, generating};
 use crate::support::{key, stub, with_status};
 
 const ROOT: &str = "session-root";

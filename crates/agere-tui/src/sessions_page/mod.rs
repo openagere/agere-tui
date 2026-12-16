@@ -31,7 +31,7 @@ pub use browse::{Browse, Column};
 pub use layout::{highlighted_id, relayout, relayout_on, selected};
 pub use leases::{held, lease_locked};
 pub use model::Sort;
-pub use preview::{read_due as read_preview, Preview};
+pub use preview::{Preview, read_due as read_preview};
 pub use row::{Project, Session};
 pub use trigger::{left_opens, left_opens_now};
 
@@ -115,7 +115,7 @@ pub struct SessionsPage {
     pub accepts_at: Option<crate::clock::UiInstant>,
 }
 
-pub use switch::{switching, Switching};
+pub use switch::{Switching, switching};
 
 pub enum Event {
     Page {

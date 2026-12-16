@@ -2,9 +2,9 @@
 
 use agere_tui::app::App;
 use agere_tui::chat_input::Action;
-use agere_tui::proxy_setup::{apply_read, paste, ProxySetupApp};
+use agere_tui::proxy_setup::{ProxySetupApp, apply_read, paste};
 use agere_tui::server::proto_proxy::ProxySettingsView;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn settings() -> ProxySettingsView {
     serde_json::from_value(json!({

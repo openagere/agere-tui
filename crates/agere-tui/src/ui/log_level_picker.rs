@@ -1,15 +1,15 @@
 //! `/log-level` bottom-app: title, effective-source subtitle, one row per level
 //! with `session` / `config` badges, and a hint. Mirrors `LogLevelPickerApp`.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::theme::on_bg;
 use super::{hint_line, list_cursor, popup_box};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
-use crate::log_level_picker::{draft_chain, options, BADGE_CONFIG, BADGE_SESSION};
+use crate::hints::{self, Hint, action, key};
+use crate::log_level_picker::{BADGE_CONFIG, BADGE_SESSION, draft_chain, options};
 use crate::observability::level::LogLevelChain;
 
 /// The scope of each badge: `session` is this terminal's own logging, while

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use agere_tui::dir_complete::{
-    self, DirListings, Entry, Listing, Plan, ReadKey, MAX_CACHED, MAX_IN_FLIGHT,
+    self, DirListings, Entry, Listing, MAX_CACHED, MAX_IN_FLIGHT, Plan, ReadKey,
 };
 
 fn key(dir: &str, prefix: &str) -> ReadKey {

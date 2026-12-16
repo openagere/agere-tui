@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use agere_tui::app::App;
 use agere_tui::server::{StorageLeftoversCleanResponse, StorageUsage};
 use agere_tui::storage_panel::outcome::kept_row;
-use agere_tui::storage_panel::{delete, leftovers, replace, Confirm, ReviewKind, View};
+use agere_tui::storage_panel::{Confirm, ReviewKind, View, delete, leftovers, replace};
 use serde_json::json;
 
 use crate::support::{render, rows};

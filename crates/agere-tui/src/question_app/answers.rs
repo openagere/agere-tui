@@ -3,13 +3,13 @@
 use std::sync::Arc;
 
 use crate::server::{
-    method, CallbackAddress, CallbackOutput, UserAnswer, UserQuestionRequest, UserQuestionResult,
+    CallbackAddress, CallbackOutput, UserAnswer, UserQuestionRequest, UserQuestionResult, method,
 };
 use crate::server::{Client, RequestFailure};
 
 use super::{
-    current_question, delivered, is_other_selected, is_submit_selected, is_within_grace_period,
-    other_option_idx, other_text, show_pending, switch_question, QuestionSource,
+    QuestionSource, current_question, delivered, is_other_selected, is_submit_selected,
+    is_within_grace_period, other_option_idx, other_text, show_pending, switch_question,
 };
 use crate::app::App;
 

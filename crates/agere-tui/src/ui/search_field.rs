@@ -1,9 +1,9 @@
 //! The search row shared by every searchable list: `/`, then a horizontally
 //! bounded query with a software caret.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::app::App;

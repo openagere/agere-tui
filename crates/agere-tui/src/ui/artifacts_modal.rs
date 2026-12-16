@@ -1,16 +1,16 @@
 //! The PR window's title, hints and rows (state dot, number, title, colored state), framed by the rail window.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::pr_row::{self, Columns};
 use super::{list_cursor, scrollbar, theme};
 use crate::app::App;
 use crate::artifacts;
 use crate::artifacts_modal::{option_count, selected};
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 
 /// `Pull Requests 2`: the providers present, then the count.
 pub fn title(app: &App) -> Vec<Span<'static>> {

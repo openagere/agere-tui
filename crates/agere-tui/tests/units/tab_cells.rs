@@ -1,6 +1,6 @@
 //! Tab stops in composer cells: 4 columns from the line start.
 
-use agere_tui::ui::tab_cells::{cells, cells_width, Cell};
+use agere_tui::ui::tab_cells::{Cell, cells, cells_width};
 
 fn widths(text: &str, column: usize) -> Vec<usize> {
     cells(text, column).map(|cell| cell.width).collect()

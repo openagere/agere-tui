@@ -4,7 +4,7 @@ use agere_tui::app::{App, Severity};
 use agere_tui::mcp::{self, rows, rows::Row};
 use agere_tui::server::{MCPSourceKind, MCPSourceStatus, MCPState};
 use agere_tui::ui_event::{self, UiEvent};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::feedback_support::{errors, notice, warnings};
 use crate::support::stub;

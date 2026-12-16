@@ -4,14 +4,14 @@ mod details;
 mod form;
 mod list;
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::browser_box::{self, SIDE_BY_SIDE};
 use super::{hint_line, theme};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
-use crate::loops::{rows, FormField};
+use crate::hints::{self, Hint, action, key};
+use crate::loops::{FormField, rows};
 use crate::utils::text::ellipsize;
 
 /// Borders, the title and its blank row, the blank row above the footer, and the footer.

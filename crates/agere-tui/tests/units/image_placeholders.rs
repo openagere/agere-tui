@@ -1,7 +1,7 @@
 //! `[Image #N]` placeholders: numbering, attachment, and prompt preparation round trip.
 
 use agere_tui::image_placeholders::{
-    collapse, expand, is_placeholder, references, PastedImages, MAX_PASTED_IMAGES,
+    MAX_PASTED_IMAGES, PastedImages, collapse, expand, is_placeholder, references,
 };
 use agere_tui::message_queue::merge_edit_images;
 use agere_tui::server::{ImageAttachment, ImageSource, PreparedPrompt};

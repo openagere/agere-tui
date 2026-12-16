@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crate::app::{App, Status};
 use crate::commands::CommandEvent;
-use crate::server::{method, Client, SessionShellCommandParams, ShellCommandAction};
+use crate::server::{Client, SessionShellCommandParams, ShellCommandAction, method};
 
 use super::submission::{clear_and_remember, new_message_id};
 

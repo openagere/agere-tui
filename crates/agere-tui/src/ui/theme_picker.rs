@@ -1,13 +1,13 @@
 //! `/theme` picker bottom-app: a bordered box with a title, the theme option
 //! list (live-preview highlight, `›` on the current theme), and a hint.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::theme::on_bg;
 use super::{hint_line, list_cursor, popup_box, scrollbar};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::theme_picker::options;
 
 /// Draw the whole screen with the picker replacing the input box; the chat

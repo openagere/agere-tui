@@ -10,16 +10,16 @@ use std::sync::Arc;
 use tokio::sync::mpsc;
 
 use crate::app::App;
-use crate::server::signal::ShutdownSignal;
 use crate::server::Client;
+use crate::server::signal::ShutdownSignal;
 
-use super::actions::{handle_onboarding_action, Close};
+use super::actions::{Close, handle_onboarding_action};
 use super::boot::{Boot, SetupBoot};
 use super::mouse;
 use super::screens;
 use super::{Action, OnboardingState, Screen};
-use crate::event_loop::keys::{InputOutcome, LoopState};
 use crate::event_loop::REDRAW_INTERVAL;
+use crate::event_loop::keys::{InputOutcome, LoopState};
 use crate::setup::auth::browser_sign_in::SignInHandle;
 
 /// No session, no notifications: keys, the welcome animation, the browser
@@ -156,15 +156,14 @@ pub async fn run_wizard(
                         if let Some(position) = crate::mouse::drag_scroll(
                             app,
                             crate::mouse::MouseTarget::OnboardingPreview,
-                        ) {
-                            if position != wizard.preview_scroll {
+                        )
+                            && position != wizard.preview_scroll {
                                 wizard.preview_scroll = position;
                                 crate::selection::clear_region(
                                     app,
                                     crate::selection::RegionId::BottomApp,
                                 );
                             }
-                        }
                         let down = matches!(
                             mouse.kind,
                             crossterm::event::MouseEventKind::Down(

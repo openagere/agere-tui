@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use crate::server::{notification, server_method};
 use crate::server::{Client, EntryHead, EntryParams, Notification, PublicTurn};
+use crate::server::{notification, server_method};
 use serde::Deserialize;
 use serde_json::Value;
 use tokio::sync::mpsc;
@@ -745,10 +745,10 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
         notification::HISTORY_ENTRY_ADDED => {
             let params = EntryParams::read(&event.params);
             let entry = &params.entry;
-            if entry.detail_kind() == Some("session_title_updated") {
-                if let Some(title) = &entry.detail.title {
-                    app.terminal_notifier.set_default_title(title);
-                }
+            if entry.detail_kind() == Some("session_title_updated")
+                && let Some(title) = &entry.detail.title
+            {
+                app.terminal_notifier.set_default_title(title);
             }
             if let Some(entry_id) = &entry.id {
                 crate::commands::shell::apply_started(app, client, entry_id);
@@ -786,17 +786,17 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
             }
         }
         notification::SESSION_SNAPSHOT => {
-            if let Some(state) = event.params.get("state") {
-                if let Ok(state) = crate::server::PublicSessionState::deserialize(state) {
-                    // A handoff adopts another harness session and replaces what is shown.
-                    let same_session =
-                        app.session.session_id.as_deref() == Some(state.session.id.as_str());
-                    let mode = match same_session {
-                        true => Adopt::Live,
-                        false => Adopt::Replace,
-                    };
-                    crate::session_state::adopt(app, client, &state, mode);
-                }
+            if let Some(state) = event.params.get("state")
+                && let Ok(state) = crate::server::PublicSessionState::deserialize(state)
+            {
+                // A handoff adopts another harness session and replaces what is shown.
+                let same_session =
+                    app.session.session_id.as_deref() == Some(state.session.id.as_str());
+                let mode = match same_session {
+                    true => Adopt::Live,
+                    false => Adopt::Replace,
+                };
+                crate::session_state::adopt(app, client, &state, mode);
             }
         }
         notification::TURN_STARTED => {
@@ -813,10 +813,10 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
             if !interrupt {
                 crate::rewind::give_up_take_back(app);
             }
-            if let Some(queue_item_id) = turn.queue_item_id {
-                if message_queue::turn_started(app, client, &queue_item_id) {
-                    feedback::maybe_show(app, client, app.session.session_id.clone());
-                }
+            if let Some(queue_item_id) = turn.queue_item_id
+                && message_queue::turn_started(app, client, &queue_item_id)
+            {
+                feedback::maybe_show(app, client, app.session.session_id.clone());
             }
             let since = crate::clock::now();
             app.set_status(Status::Generating { since });
@@ -957,10 +957,10 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
             crate::context_app::refresh(app, client);
         }
         notification::ARTIFACTS_CREATED | notification::ARTIFACTS_UPDATED => {
-            if let Some(artifact) = event.params.get("artifact") {
-                if let Ok(artifact) = crate::server::PublicSessionArtifact::deserialize(artifact) {
-                    artifacts::on_notification(app, client, &event.method, artifact);
-                }
+            if let Some(artifact) = event.params.get("artifact")
+                && let Ok(artifact) = crate::server::PublicSessionArtifact::deserialize(artifact)
+            {
+                artifacts::on_notification(app, client, &event.method, artifact);
             }
         }
         notification::SESSION_COMPACTED => {

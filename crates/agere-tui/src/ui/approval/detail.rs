@@ -9,7 +9,7 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::server::{ApprovalEffect, FileEditEffectOutput};
 use crate::ui::{highlight, markdown, theme};
-use window::{push_styled_wrapped, push_wrapped, Builder, Rows};
+use window::{Builder, Rows, push_styled_wrapped, push_wrapped};
 
 pub(super) const MAX_EAGER_DETAIL_BYTES: usize = 64 * 1024;
 const MAX_EAGER_DETAIL_LINES: usize = 2_048;

@@ -3,13 +3,13 @@
 use std::sync::Arc;
 
 use ratatui::layout::Rect;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::app::App;
 use crate::chat_input::Action;
-use crate::commands::{submission::new_message_id, CommandEvent};
+use crate::commands::{CommandEvent, submission::new_message_id};
 use crate::server::proto_proxy::{ConfigProxyReadResponse, ProxySettingsView};
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 use crate::transcript::local;
 
 mod field;

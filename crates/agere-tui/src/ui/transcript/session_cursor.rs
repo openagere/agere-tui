@@ -2,12 +2,12 @@
 
 use std::collections::HashSet;
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::sticky;
 use crate::app::{App, View};
-use crate::session_nav::{self, items, Item, SessionNav};
+use crate::session_nav::{self, Item, SessionNav, items};
 use crate::transcript::Transcript;
 use crate::utils::scroll::{offset_at, reveal};
 use crate::utils::transcript_cache::TranscriptLayout;

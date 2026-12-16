@@ -1,6 +1,6 @@
 //! Output buffering: cleaning, split characters, tabs, the byte cap, line numbers and the wrap.
 
-use super::{Output, KEEP_BYTES};
+use super::{KEEP_BYTES, Output};
 
 fn output() -> Output {
     Output::new("process-0".to_owned(), "make watch".to_owned(), 1)

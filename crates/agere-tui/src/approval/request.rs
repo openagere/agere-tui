@@ -5,7 +5,7 @@ use std::sync::Arc;
 use super::Event;
 use crate::app::App;
 use crate::server::{
-    method, ApprovalCallback, ApprovalDecisionType, CallbackOutput, Client, RequestFailure,
+    ApprovalCallback, ApprovalDecisionType, CallbackOutput, Client, RequestFailure, method,
 };
 
 pub(super) fn send(

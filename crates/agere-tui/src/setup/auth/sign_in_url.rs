@@ -20,7 +20,7 @@ pub fn validate_url(
             return Err(SignInError {
                 message: "URL validation failed.".into(),
                 code,
-            })
+            });
         }
     };
     let base = match url::Url::parse(base_url) {
@@ -29,7 +29,7 @@ pub fn validate_url(
             return Err(SignInError {
                 message: "URL validation failed.".into(),
                 code,
-            })
+            });
         }
     };
     if !origins_match(&current, &base) && !allow_origin_rewrite {

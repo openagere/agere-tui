@@ -16,8 +16,8 @@ fn in_home_folder() -> (tempfile::TempDir, tempfile::TempDir) {
     let agere_home = tempfile::tempdir().unwrap();
     let home = tempfile::tempdir().unwrap();
     let path = home.path().canonicalize().unwrap();
-    std::env::set_var("AGERE_HOME", agere_home.path());
-    std::env::set_var("HOME", &path);
+    crate::env::set_var("AGERE_HOME", agere_home.path());
+    crate::env::set_var("HOME", &path);
     std::env::set_current_dir(&path).unwrap();
     (agere_home, home)
 }

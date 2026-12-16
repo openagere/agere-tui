@@ -3,7 +3,7 @@
 use ratatui::layout::Rect;
 
 use agere_tui::app::{App, Selection};
-use agere_tui::selection::{region, RegionId, ScrollTarget};
+use agere_tui::selection::{RegionId, ScrollTarget, region};
 use agere_tui::server::WorkspaceTrustDetails;
 
 fn selected_document(width: u16, target: ScrollTarget, reverse: bool) -> App {

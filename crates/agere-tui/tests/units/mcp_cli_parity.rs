@@ -1,7 +1,7 @@
 //! `agere mcp add` arguments: the canonical syntax and the legacy invocations.
 
 use agere_tui::cli::{Cli, CliCommand};
-use agere_tui::mcp_command::{add_args::McpAddArgs, McpCommand};
+use agere_tui::mcp_command::{McpCommand, add_args::McpAddArgs};
 use clap::Parser;
 use serde_json::json;
 

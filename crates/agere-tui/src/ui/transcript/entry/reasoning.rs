@@ -2,9 +2,9 @@
 
 use ratatui::text::{Line, Span};
 
-use super::bordered::{body_width, prefix, BORDER_WIDTH};
+use super::bordered::{BORDER_WIDTH, body_width, prefix};
 use super::expand_marker;
-use crate::selection::{fold, Fold};
+use crate::selection::{Fold, fold};
 use crate::ui::markdown::LinkedLines;
 use crate::ui::{pulse, theme};
 

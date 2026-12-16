@@ -1,8 +1,8 @@
 //! Trust gate layout and painting: build the rows, paint them and the chrome.
 
+use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::trust_folders::PADDING_X;

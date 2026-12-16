@@ -3,11 +3,11 @@
 use std::sync::Arc;
 
 use agere_tui::app::{App, Status};
-use agere_tui::server::{method, Client};
+use agere_tui::server::{Client, method};
 use agere_tui::session_nav;
 use agere_tui::transcript::HistoryCursor;
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::session_nav_support::{conversation, navigate, worked_turn};
 use crate::support::{message, press, redraw};

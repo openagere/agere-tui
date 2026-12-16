@@ -3,16 +3,16 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::RwLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use notify::event::{CreateKind, EventKind, Flag};
 use notify::Event;
+use notify::event::{CreateKind, EventKind, Flag};
 use tokio::sync::{mpsc, watch};
 
 use agere_tui::app::App;
-use agere_tui::telemetry::{event, TelemetryEvent};
+use agere_tui::telemetry::{TelemetryEvent, event};
 use agere_tui::utils::file_index::{apply_events_tracked, ignore_matcher};
 
 fn temp_root() -> PathBuf {

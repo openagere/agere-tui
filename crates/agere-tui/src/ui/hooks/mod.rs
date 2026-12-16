@@ -3,14 +3,14 @@
 mod form;
 mod list;
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::browser_box::{self, draw_frame};
 use super::visual_lines::VisualLine;
 use super::{hint_line, theme};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::hooks::rows;
 use crate::mouse::MouseTarget;
 use crate::utils::text::ellipsize;

@@ -28,9 +28,9 @@ use ratatui::text::{Line, Span};
 
 pub use autolink::split;
 pub use banner::{framed, guttered};
-pub use cache::{MarkdownCache, MAX_MARKDOWN_CACHE_BYTES, MAX_MARKDOWN_CACHE_ENTRIES};
+pub use cache::{MAX_MARKDOWN_CACHE_BYTES, MAX_MARKDOWN_CACHE_ENTRIES, MarkdownCache};
 pub use fence::{lang as fence_lang, lines as fence_lines};
-pub use links::{screen_links, Link, LinkKind, LinkedLines};
+pub use links::{Link, LinkKind, LinkedLines, screen_links};
 pub use parse::parse;
 pub use plain::plain;
 pub(crate) use text::{cell_width, is_blank_line, wrap_chars, wrap_chars_folded};

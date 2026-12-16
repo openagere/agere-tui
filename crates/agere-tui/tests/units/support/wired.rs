@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use agere_tui::app::{App, Status};
 use agere_tui::clock;
-use agere_tui::commands::{submission, CommandEvent};
+use agere_tui::commands::{CommandEvent, submission};
 use agere_tui::config;
 use agere_tui::server::{Client, Notification};
 use agere_tui::ui_event::UiEvent;

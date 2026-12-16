@@ -8,7 +8,7 @@ use crate::app::App;
 use crate::commands::CommandEvent;
 use crate::option_list::{MultiAction, OptionList};
 use crate::server::request_error::describe;
-use crate::server::{method, BackgroundProcessStopParams, Client};
+use crate::server::{BackgroundProcessStopParams, Client, method};
 
 pub mod find;
 pub mod follow;

@@ -4,7 +4,7 @@
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
-use agere_tui::shared_server::key::{py_realpath, rendezvous_key, KeyFields};
+use agere_tui::shared_server::key::{KeyFields, py_realpath, rendezvous_key};
 use agere_tui::shared_server::run_dir::{self, Rendezvous};
 
 #[test]
@@ -127,13 +127,17 @@ fn only_one_cli_holds_the_spawn_lock() {
     assert_eq!(rendezvous.socket(), dir.path().join("k.sock"));
     let first = run_dir::try_spawn_lock(&rendezvous.spawn_lock()).unwrap();
     assert!(first.is_some());
-    assert!(run_dir::try_spawn_lock(&rendezvous.spawn_lock())
-        .unwrap()
-        .is_none());
+    assert!(
+        run_dir::try_spawn_lock(&rendezvous.spawn_lock())
+            .unwrap()
+            .is_none()
+    );
     drop(first);
-    assert!(run_dir::try_spawn_lock(&rendezvous.spawn_lock())
-        .unwrap()
-        .is_some());
+    assert!(
+        run_dir::try_spawn_lock(&rendezvous.spawn_lock())
+            .unwrap()
+            .is_some()
+    );
 }
 
 #[test]

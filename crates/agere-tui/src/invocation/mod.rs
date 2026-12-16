@@ -7,7 +7,7 @@ use std::path::Path;
 
 use crate::cli::StartModel;
 use crate::server::AgentConfig;
-use raw_flags::{normalize_program, parse_raw_flags, RawFlagKind};
+use raw_flags::{RawFlagKind, normalize_program, parse_raw_flags};
 
 /// Environment variable set by wrapper launchers (`agere/cli/launcher.py`) to
 /// preserve the user-facing executable name or path across `exec`.
@@ -66,20 +66,20 @@ impl Invocation {
         invocation_cwd: Option<&Path>,
         current_exe: Option<&Path>,
     ) -> Self {
-        if let Some(raw) = env_bin.filter(|value| !value.trim().is_empty()) {
-            if let Some(program) = normalize_program(raw, invocation_cwd) {
-                return Self::new(program);
-            }
+        if let Some(raw) = env_bin.filter(|value| !value.trim().is_empty())
+            && let Some(program) = normalize_program(raw, invocation_cwd)
+        {
+            return Self::new(program);
         }
-        if let Some(raw) = argv0.and_then(OsStr::to_str).filter(|s| !s.is_empty()) {
-            if let Some(program) = normalize_program(raw, invocation_cwd) {
-                return Self::new(program);
-            }
+        if let Some(raw) = argv0.and_then(OsStr::to_str).filter(|s| !s.is_empty())
+            && let Some(program) = normalize_program(raw, invocation_cwd)
+        {
+            return Self::new(program);
         }
-        if let Some(exe) = current_exe.and_then(Path::to_str).filter(|s| !s.is_empty()) {
-            if Path::new(exe).is_absolute() {
-                return Self::new(exe);
-            }
+        if let Some(exe) = current_exe.and_then(Path::to_str).filter(|s| !s.is_empty())
+            && Path::new(exe).is_absolute()
+        {
+            return Self::new(exe);
         }
         Self::default()
     }
@@ -222,30 +222,29 @@ fn append_missing_canonical(
         argv.push(value.to_owned());
     };
     if !resuming {
-        if !emitted.model {
-            if let Some(model) = spec.start_model.model.as_deref().filter(|m| !m.is_empty()) {
-                push_pair(argv, "--model", model);
-            }
+        if !emitted.model
+            && let Some(model) = spec.start_model.model.as_deref().filter(|m| !m.is_empty())
+        {
+            push_pair(argv, "--model", model);
         }
-        if !emitted.thinking {
-            if let Some(thinking) = spec
+        if !emitted.thinking
+            && let Some(thinking) = spec
                 .start_model
                 .thinking
                 .as_deref()
                 .filter(|t| !t.is_empty())
-            {
-                push_pair(argv, "--thinking", thinking);
-            }
+        {
+            push_pair(argv, "--thinking", thinking);
         }
         // Unsaved yet: reopen it under the same ID, as its launcher knows it.
         if let Some(session_id) = spec.start_model.session_id.as_deref() {
             push_pair(argv, "--session-id", session_id);
         }
     }
-    if !emitted.agent {
-        if let Some(agent) = effective_agent {
-            push_pair(argv, "--agent", agent);
-        }
+    if !emitted.agent
+        && let Some(agent) = effective_agent
+    {
+        push_pair(argv, "--agent", agent);
     }
     if !emitted.policy {
         if let Some(policy) = effective_policy {

@@ -5,9 +5,9 @@ use std::process::Command;
 
 use crate::terminal_detect::EnvSource;
 
-use super::clipboard::{linux_contents, linux_tool, LinuxContent, LinuxTool as Tool};
-use super::parse::{uri_list, Clip};
-use super::process::{capture, Ran};
+use super::clipboard::{LinuxContent, LinuxTool as Tool, linux_contents, linux_tool};
+use super::parse::{Clip, uri_list};
+use super::process::{Ran, capture};
 use super::{PNG_MAGIC, READ_TIMEOUT};
 
 /// Lists the offered types once, then reads only what a paste uses.
@@ -41,7 +41,7 @@ pub fn read(text: bool, env: &dyn EnvSource) -> Clip {
             LinuxContent::Image if output.starts_with(PNG_MAGIC) => return Clip::Image(output),
             LinuxContent::Image => {}
             LinuxContent::Text(_) => {
-                return Clip::Text(String::from_utf8_lossy(&output).into_owned())
+                return Clip::Text(String::from_utf8_lossy(&output).into_owned());
             }
         }
     }

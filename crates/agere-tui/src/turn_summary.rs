@@ -8,7 +8,7 @@ use serde_json::Value;
 use crate::app::App;
 use crate::narrator_manager::{self, ReadAloudTracking, Speech};
 use crate::server::{
-    method, Client, EntryHead, NarrationSummarizeParams, NarrationSummarizeResponse, PublicTurn,
+    Client, EntryHead, NarrationSummarizeParams, NarrationSummarizeResponse, PublicTurn, method,
 };
 
 /// One turn's accumulated data.
@@ -55,10 +55,10 @@ impl TurnSummaryTracker {
     }
 
     pub fn track_assistant_text(&mut self, content: &str) {
-        if let Some(data) = &mut self.data {
-            if !content.is_empty() {
-                data.assistant_fragments.push(content.to_owned());
-            }
+        if let Some(data) = &mut self.data
+            && !content.is_empty()
+        {
+            data.assistant_fragments.push(content.to_owned());
         }
     }
 

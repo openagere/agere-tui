@@ -4,11 +4,11 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::server::deadline::{within, REQUEST_TIMEOUT};
+use crate::server::deadline::{REQUEST_TIMEOUT, within};
 use crate::server::{
-    method, signal, Client, ClientCapabilities, ClientInfo, InitializeParams, Launch,
+    Client, ClientCapabilities, ClientInfo, InitializeParams, Launch, method, signal,
 };
 
 #[derive(Debug, clap::Subcommand)]

@@ -1,6 +1,6 @@
 //! Display operators with limits, annotations, boxes and underbraces, centered on their base.
 
-use super::{display_width, Layout, MathMode, MathParser, SequenceEnd, MAX_COLUMNS, MAX_ROWS};
+use super::{Layout, MAX_COLUMNS, MAX_ROWS, MathMode, MathParser, SequenceEnd, display_width};
 
 pub(super) enum AnnotationPosition {
     Above,

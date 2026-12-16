@@ -5,7 +5,7 @@ use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::UnixListener;
 
-use super::{find_or_start, Election};
+use super::{Election, find_or_start};
 use crate::server::Launch;
 use crate::shared_server::endpoint::SharedEndpoint;
 use crate::shared_server::outcome::FallbackReason;

@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::io::{self, Write};
 use std::rc::Rc;
 
-use agere_tui::resync_backend::{draw_frame, ResyncBackend};
+use agere_tui::resync_backend::{ResyncBackend, draw_frame};
 use ratatui::backend::Backend;
 use ratatui::layout::{Position, Rect};
 use ratatui::{Terminal, TerminalOptions, Viewport};

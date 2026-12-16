@@ -2,15 +2,15 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use std::sync::atomic::AtomicBool;
 use std::sync::RwLock;
+use std::sync::atomic::AtomicBool;
 
 use ignore::IncrementalIgnore;
-use notify::{event::ModifyKind, Event, EventKind};
+use notify::{Event, EventKind, event::ModifyKind};
 use tokio::sync::watch;
 
 use super::directory_scans::DirectoryScans;
-use super::{bump, collect_files, display_path, is_git_path, stopped, tracks_files, BatchStats};
+use super::{BatchStats, bump, collect_files, display_path, is_git_path, stopped, tracks_files};
 
 pub(super) struct Updates<'a> {
     pub root: &'a Path,

@@ -4,11 +4,11 @@ use agere_tui::app::{App, Status};
 use agere_tui::approval;
 use agere_tui::message_queue::{self, QueueItem};
 use agere_tui::server::{ApprovalCallback, Client};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::voice::{TranscribeState, TranscriptionConfig, VoiceEvent};
 use agere_tui::{config, config_fields};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::support::{key, queued, stub};

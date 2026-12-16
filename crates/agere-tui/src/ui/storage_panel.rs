@@ -1,16 +1,16 @@
 //! `/storage` panel view: the summary over a scrolling session list, the review, the confirmation.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::Frame;
 
 use super::storage_rows::{self as rows, Runs};
 use super::theme::on_bg;
 use super::{list_cursor, popup_box};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::storage_panel::model;
-use crate::storage_panel::{actions, suggestions, Target, View};
+use crate::storage_panel::{Target, View, actions, suggestions};
 use crate::utils::now_ms;
 
 /// One drawn line and the option it belongs to, `None` for text.

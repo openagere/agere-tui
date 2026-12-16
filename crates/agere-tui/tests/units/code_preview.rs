@@ -3,8 +3,8 @@
 use std::path::PathBuf;
 
 use agere_tui::code_preview;
-use agere_tui::code_preview::load::{read, Failure};
-use agere_tui::code_preview::target::{parse, Kind, Location};
+use agere_tui::code_preview::load::{Failure, read};
+use agere_tui::code_preview::target::{Kind, Location, parse};
 use agere_tui::ui::{self, highlight};
 use ratatui::layout::Rect;
 
@@ -19,6 +19,7 @@ fn location(path: &str, lines: Option<(usize, usize)>, kind: Kind) -> Option<Loc
     })
 }
 
+#[cfg(unix)]
 #[test]
 fn editor_and_file_links_resolve_to_absolute_paths() {
     let cases = [
@@ -92,6 +93,7 @@ fn lines(url: &str) -> Option<(usize, usize)> {
     parse(url, Some("/repo")).and_then(|location| location.lines)
 }
 
+#[cfg(unix)]
 #[test]
 fn reversed_ranges_name_the_same_lines_as_ordered_ones() {
     for url in [
@@ -127,6 +129,7 @@ fn fragment_columns_are_dropped() {
     }
 }
 
+#[cfg(unix)]
 #[test]
 fn web_links_and_anchors_are_not_files() {
     for url in [

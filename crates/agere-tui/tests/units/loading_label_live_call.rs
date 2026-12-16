@@ -1,7 +1,7 @@
 //! The loading line names the call still running once another call settles or a row lands.
 
 use agere_tui::app::{App, Status};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::notify;
 

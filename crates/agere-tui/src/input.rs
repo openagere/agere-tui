@@ -9,7 +9,7 @@ use crate::app::App;
 use crate::commands::submission;
 use crate::config_write::Scope;
 use crate::focus::Focus;
-use crate::mouse::{scroll_chat, KEY_SCROLL_STEP};
+use crate::mouse::{KEY_SCROLL_STEP, scroll_chat};
 use crate::quit_manager::QuitConfirmKey;
 use crate::server::Client;
 use crate::utils::input_edit;
@@ -292,11 +292,10 @@ fn handle_key_inner(
     if app.debug_console.visible
         && app.queue.selected.is_none()
         && !completion_manager::is_open(app)
+        && let Some(intent) = debug_console::scroll_for_key(&key)
     {
-        if let Some(intent) = debug_console::scroll_for_key(&key) {
-            debug_console::scroll(app, client, intent);
-            return false;
-        }
+        debug_console::scroll(app, client, intent);
+        return false;
     }
     if is_todo_key(&key) {
         app.todo_sidebar.open = !app.todo_sidebar.open;

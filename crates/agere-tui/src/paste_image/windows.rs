@@ -3,9 +3,9 @@
 use std::process::Command;
 use std::time::Duration;
 
-use super::parse::{powershell_clip, Clip};
+use super::parse::{Clip, powershell_clip};
 use super::powershell::encoded_script;
-use super::process::{capture, Ran};
+use super::process::{Ran, capture};
 
 /// PowerShell can take seconds to start, more so through WSL interop.
 const POWERSHELL_TIMEOUT: Duration = Duration::from_secs(10);

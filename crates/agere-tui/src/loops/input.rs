@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{close, delete, navigate, save, selected, Form, FormField};
+use super::{Form, FormField, close, delete, navigate, save, selected};
 use crate::app::App;
 use crate::chat_input::Action;
 use crate::server::Client;

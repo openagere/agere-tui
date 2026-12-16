@@ -4,13 +4,13 @@ use std::collections::HashSet;
 
 use agere_tui::app::App;
 use agere_tui::server::{
-    method, StorageLeftoversCleanParams, StorageLeftoversCleanResponse, StorageSnapshot,
-    StorageUsage,
+    StorageLeftoversCleanParams, StorageLeftoversCleanResponse, StorageSnapshot, StorageUsage,
+    method,
 };
+use agere_tui::storage_panel::ReviewKind;
 use agere_tui::storage_panel::leftovers::{begin, cleaned, items, kept_text, suggestion_text};
 use agere_tui::storage_panel::model::Estimate;
 use agere_tui::storage_panel::review::{offered, review_estimate, review_order};
-use agere_tui::storage_panel::ReviewKind;
 use agere_tui::ui::storage_rows;
 use serde_json::json;
 
@@ -129,7 +129,9 @@ fn kept_items_are_grouped_by_reason_in_words() {
     .unwrap();
     assert_eq!(
         kept_text(&answer.kept, Some(&snapshot()), ("item", "items")).as_deref(),
-        Some("Kept 4 items: in use (target, tmp), its uncommitted work could not be saved (new), too large to check that nothing uses it (repo/old).")
+        Some(
+            "Kept 4 items: in use (target, tmp), its uncommitted work could not be saved (new), too large to check that nothing uses it (repo/old)."
+        )
     );
     assert_eq!(kept_text(&[], None, ("item", "items")), None);
 }

@@ -5,7 +5,7 @@ use agere_tui::commands::CommandEvent;
 use agere_tui::hints::{self, action, key};
 use agere_tui::skills_browser::labels;
 use agere_tui::skills_browser::list::{self, Row};
-use agere_tui::skills_browser::{self, help, Event};
+use agere_tui::skills_browser::{self, Event, help};
 use crossterm::event::KeyCode;
 use serde_json::json;
 

@@ -10,7 +10,7 @@ use std::time::Duration;
 use agere_tui::shared_server::hello::SharedSession;
 use agere_tui::shared_server::registry::Host;
 use agere_tui::shared_server::status::Scope;
-use agere_tui::shared_server::stop::{stop, StopOptions, StopTimings};
+use agere_tui::shared_server::stop::{StopOptions, StopTimings, stop};
 use serde_json::json;
 
 const TIMINGS: StopTimings = StopTimings {

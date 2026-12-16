@@ -8,7 +8,7 @@ use super::model::{Choice, Install, Subject};
 use super::pins::{listed, registry_pin, registry_pins};
 use super::request::{self, Outcome};
 use super::tracking::{self, Origin, Tracked};
-use super::{page, Event, State};
+use super::{Event, State, page};
 use crate::app::{App, Severity};
 use crate::commands::spawn_session;
 use crate::event_handler;
@@ -159,7 +159,7 @@ pub(super) fn reread(app: &mut App, installed: Result<InstalledSkills, String>) 
     match installed {
         Ok(answer) => (state.installed, state.issues) = (answer.skills, answer.issues),
         Err(error) => {
-            return crate::notices::inline(app, Severity::Error, &labels::read_failed(&error))
+            return crate::notices::inline(app, Severity::Error, &labels::read_failed(&error));
         }
     }
     follow(state);
@@ -187,12 +187,13 @@ fn follow(state: &mut State) {
         state.page = None;
         return list::focus(state, &from);
     }
-    if let Subject::Registry { install, .. } = &mut page.subject {
-        if installed && matches!(install, Install::Pending(_)) {
-            *install = Install::Done;
-            if pinned_row {
-                page.from = Row::Installed(name);
-            }
+    if let Subject::Registry { install, .. } = &mut page.subject
+        && installed
+        && matches!(install, Install::Pending(_))
+    {
+        *install = Install::Done;
+        if pinned_row {
+            page.from = Row::Installed(name);
         }
     }
     page::refresh(state);

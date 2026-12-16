@@ -5,7 +5,7 @@ use agere_tui::telemetry::event;
 use crossterm::event::MouseEventKind;
 use serde_json::json;
 
-use crate::code_preview_telemetry::{done, line_link, numbered, Preview};
+use crate::code_preview_telemetry::{Preview, done, line_link, numbered};
 use crate::support::{mouse, send_mouse, stub};
 
 async fn opened(answer: &str) -> Preview {

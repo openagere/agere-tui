@@ -1,14 +1,14 @@
 //! The rename modal over the Sessions page: the title wrapped to the box, with its caret, then its keys.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::super::goal_panel::{body, draw_hints, frame, heading};
 use super::super::tab_cells::cells;
 use super::super::theme;
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 
 const HINTS: &[Hint] = &[(key::ENTER, action::SAVE), hints::CANCEL];
 /// Title rows shown before the field scrolls.

@@ -3,8 +3,8 @@
 use ratatui::text::Line;
 use serde_json::Value;
 
-use super::window::{push_prefixed_wrapped, Builder};
-use super::{push_description, push_fields, MAX_EAGER_DETAIL_BYTES};
+use super::window::{Builder, push_prefixed_wrapped};
+use super::{MAX_EAGER_DETAIL_BYTES, push_description, push_fields};
 use crate::server::{FileEditEffectOccurrence, FileEditEffectOutput};
 use crate::ui::{theme, transcript::diff};
 

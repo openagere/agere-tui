@@ -1,11 +1,12 @@
 //! `agere run-server`'s backstops: a run past its hard stop, a close never acknowledged, a dead app-server.
+#![cfg(unix)]
 #![allow(clippy::disallowed_methods)] // Tests drive tasks and real time directly; replay acks never run here.
 
 mod run_server_common;
 
 use std::time::{Duration, Instant};
 
-use run_server_common::{fake_app_server, RunServer};
+use run_server_common::{RunServer, fake_app_server};
 use serde_json::json;
 
 #[test]
@@ -72,7 +73,6 @@ fn a_run_past_its_hard_stop_still_ends_and_frees_its_slot() {
     assert_eq!(server.app_servers(), 1, "and so is its app-server's");
 }
 
-#[cfg(unix)]
 #[test]
 fn a_close_never_acknowledged_frees_its_slot_and_retires_the_app_server() {
     let mut server = RunServer::start_with_env(
@@ -114,7 +114,6 @@ fn a_close_never_acknowledged_frees_its_slot_and_retires_the_app_server() {
     }
 }
 
-#[cfg(unix)]
 #[test]
 fn ending_does_not_wait_for_a_close_never_acknowledged() {
     for sigterm in [false, true] {

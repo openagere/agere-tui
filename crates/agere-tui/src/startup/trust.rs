@@ -6,8 +6,8 @@ use anyhow::{Context, Result};
 use tokio::sync::mpsc;
 
 use crate::server::{
-    method, Client, WorkspaceTrustDecisionParams, WorkspaceTrustStatusParams,
-    WorkspaceTrustStatusResponse,
+    Client, WorkspaceTrustDecisionParams, WorkspaceTrustStatusParams, WorkspaceTrustStatusResponse,
+    method,
 };
 
 use super::StartupEvent;

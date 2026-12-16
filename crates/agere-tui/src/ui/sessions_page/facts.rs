@@ -1,14 +1,14 @@
 //! What the preview says about the highlighted session above its conversation: which other CLI has it open, how it began, where it works, what runs it, what it spent, who started it, its short ID.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::super::theme;
 use crate::app::App;
-use crate::selection::{fold, Fold, Folds};
-use crate::sessions_page::{short_id, Session};
+use crate::selection::{Fold, Folds, fold};
+use crate::sessions_page::{Session, short_id};
 use crate::utils::paths::collapse_home;
 use crate::utils::text::{ellipsize, format_compact_count};
 

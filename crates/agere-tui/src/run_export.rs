@@ -12,8 +12,8 @@ mod subagents;
 
 pub use journal::{copy_journal, copy_subagent_journals, write_run_export};
 pub use model::{
-    turn_stop_from_turn, RunError, RunExport, RunLimits, RunOutcome, RunReport, RunResult,
-    RunSubagent, RunSubagentStatus, RunUsage, RunWarning, SubagentReport, TurnStop,
+    RunError, RunExport, RunLimits, RunOutcome, RunReport, RunResult, RunSubagent,
+    RunSubagentStatus, RunUsage, RunWarning, SubagentReport, TurnStop, turn_stop_from_turn,
 };
 pub use redact::redact_config;
 pub use subagents::export_subagents;

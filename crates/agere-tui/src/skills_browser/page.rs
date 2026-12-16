@@ -5,15 +5,15 @@ use std::sync::Arc;
 
 use super::changes;
 use super::labels;
-use super::list::{self, navigate, Row};
-use super::model::{Choice, Install, Subject, LATEST};
+use super::list::{self, Row, navigate};
+use super::model::{Choice, Install, LATEST, Subject};
 use super::picker::{self, Picker};
 use super::pins::{self, listed, of_skill, scope_choice, start_scope};
 use super::tracking;
-use super::{request, Event, Opening, State};
+use super::{Event, Opening, State, request};
 use crate::app::{App, Severity};
 use crate::commands::spawn_session;
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::option_list::{OptionList, SingleAction};
 use crate::server::{Client, SkillScope, SkillVersion};
 

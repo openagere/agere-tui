@@ -43,10 +43,10 @@ pub fn right(input: &str, mut cursor: usize) -> usize {
 /// `w`: the start of the next word, crossing lines; the text end when there is none.
 pub fn next_word_start(input: &str, cursor: usize) -> usize {
     let mut rest = units(input, cursor, input.len()).peekable();
-    if let Some((_, first)) = rest.next_if(|&(_, class)| class != Class::Blank) {
-        if first != Class::EmptyLine {
-            while rest.next_if(|&(_, class)| class == first).is_some() {}
-        }
+    if let Some((_, first)) = rest.next_if(|&(_, class)| class != Class::Blank)
+        && first != Class::EmptyLine
+    {
+        while rest.next_if(|&(_, class)| class == first).is_some() {}
     }
     rest.find(|&(_, class)| class != Class::Blank)
         .map_or(input.len(), |(i, _)| i)

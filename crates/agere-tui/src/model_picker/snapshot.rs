@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use super::{rows, selected_alias, Row, UNPINNED_ACTIVE_MODEL};
+use super::{Row, UNPINNED_ACTIVE_MODEL, rows, selected_alias};
 use crate::app::{App, ModelOption};
 use crate::thinking_picker::THINKING_LEVELS;
 

@@ -8,7 +8,7 @@ use std::os::windows::process::CommandExt;
 use crate::common::self_exec::self_command;
 use agere_tui::platform::{disable_vt_input, keep_key_records, restore_vt_input};
 use windows_sys::Win32::System::Console::{
-    GetConsoleMode, SetConsoleMode, ENABLE_VIRTUAL_TERMINAL_INPUT,
+    ENABLE_VIRTUAL_TERMINAL_INPUT, GetConsoleMode, SetConsoleMode,
 };
 use windows_sys::Win32::System::Threading::CREATE_NEW_CONSOLE;
 

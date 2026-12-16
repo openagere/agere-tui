@@ -7,7 +7,7 @@ use std::os::windows::process::CommandExt;
 
 use crate::common::self_exec::self_command;
 use agere_tui::terminal::{capture_mouse, release_mouse};
-use windows_sys::Win32::System::Console::{GetConsoleMode, SetConsoleMode, ENABLE_MOUSE_INPUT};
+use windows_sys::Win32::System::Console::{ENABLE_MOUSE_INPUT, GetConsoleMode, SetConsoleMode};
 use windows_sys::Win32::System::Threading::CREATE_NEW_CONSOLE;
 
 fn console_mode(input: &File) -> u32 {

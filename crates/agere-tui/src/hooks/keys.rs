@@ -7,13 +7,13 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseEvent};
 
 use super::form::FormField;
 use super::rows::{self, Row};
-use super::{close, confirm, request, selectable, Change, Event, Form};
+use super::{Change, Event, Form, close, confirm, request, selectable};
 use crate::app::App;
 use crate::chat_input::Action;
 use crate::option_list::Click;
 use crate::search_field::{self, Press};
 use crate::selection::RegionId;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 use crate::utils::text::{first_line, multi_line};
 
 pub fn handle_key(app: &mut App, client: &Arc<Client>, key: KeyEvent) {

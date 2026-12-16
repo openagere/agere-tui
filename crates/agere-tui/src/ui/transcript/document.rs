@@ -10,7 +10,7 @@ use ratatui::widgets::{Paragraph, Widget, Wrap};
 use super::viewport::{document_height, measure};
 use super::{entry, paint};
 use crate::app::App;
-use crate::selection::{fold, Fold, Folds, RowChrome};
+use crate::selection::{Fold, Folds, RowChrome, fold};
 
 pub(crate) struct SelectionSlice {
     pub buffer: Buffer,

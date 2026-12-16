@@ -170,7 +170,7 @@ fn the_late_answer_preserves_an_open_approval_without_a_completion_bell() {
 
 #[test]
 fn dismissing_a_dialog_after_a_late_enqueue_restores_the_outcome() {
-    use agere_tui::program_status::{encode_report, BlockedKind, ProgramState};
+    use agere_tui::program_status::{BlockedKind, ProgramState, encode_report};
     for (status, outcome) in [
         ("completed", ProgramState::Done),
         ("failed", ProgramState::Error),

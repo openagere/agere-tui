@@ -8,9 +8,9 @@ use agere_tui::config_write::Scope;
 use agere_tui::focus::Focus;
 use agere_tui::model_picker;
 use agere_tui::provider_key::{self, Event, Then};
-use agere_tui::server::{notification, Client, MissingApiKey};
+use agere_tui::server::{Client, MissingApiKey, notification};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::{key, notify, press, redraw, rows, stub, type_text};
 

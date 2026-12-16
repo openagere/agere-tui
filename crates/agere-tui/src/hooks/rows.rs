@@ -1,8 +1,8 @@
 //! `/hooks` rows: one section per hooks file, headed by where it sits, its hooks under it, filtered by the search.
 
-use super::{kinds, State};
+use super::{State, kinds};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::search_field;
 use crate::server::{HookEntry, HookFile};
 use crate::utils::paths::collapse_home;
@@ -145,10 +145,10 @@ pub fn title(state: &State) -> String {
 /// The footer: edit and delete only on a hook of an editable file; open on a hook, and on a problem with Enter too.
 pub fn help(state: &State) -> Vec<Hint> {
     let mut list = vec![hints::NAVIGATE];
-    if let Some((file, _)) = highlighted(state) {
-        if file.editable {
-            list.extend([(key::ENTER_E, action::EDIT), ("x", action::DELETE)]);
-        }
+    if let Some((file, _)) = highlighted(state)
+        && file.editable
+    {
+        list.extend([(key::ENTER_E, action::EDIT), ("x", action::DELETE)]);
     }
     match rows(state).get(state.list.selected()) {
         Some(Row::Hook(..)) => list.push(("o", action::OPEN_FILE)),

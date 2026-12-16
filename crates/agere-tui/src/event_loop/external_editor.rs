@@ -12,9 +12,9 @@ use crate::server::signal::{ShutdownSignal, SignalKind};
 use crate::server::{Client, Notification};
 use crate::ui_event::UiEvent;
 
+use super::EventSources;
 use super::handoff::{Lent, TerminalHandoff};
 use super::notifications::absorb_notification;
-use super::EventSources;
 
 const EDITOR_EXIT_GRACE: std::time::Duration = std::time::Duration::from_millis(500);
 

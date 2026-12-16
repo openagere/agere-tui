@@ -3,12 +3,12 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::RwLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use notify::event::{CreateKind, EventKind, Flag};
 use notify::Event;
+use notify::event::{CreateKind, EventKind, Flag};
 use tokio::sync::watch;
 
 use agere_tui::utils::file_index::{apply_events, ignore_matcher};

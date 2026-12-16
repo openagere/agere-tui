@@ -2,7 +2,7 @@
 
 use agere_tui::app::{App, Status};
 use agere_tui::session_nav::{self, Kind};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::{ctrl, message, redraw, send_key, session_state};
 

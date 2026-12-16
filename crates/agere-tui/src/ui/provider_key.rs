@@ -1,14 +1,14 @@
 //! Missing provider key prompt: title, masked key input, storage hint, error, help line.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::widgets::{Block, Borders, Clear};
-use ratatui::Frame;
 
 use super::{hint_line, theme};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
-use crate::provider_key::{Then, HINT, PLACEHOLDER, SAVING};
+use crate::hints::{self, Hint, action, key};
+use crate::provider_key::{HINT, PLACEHOLDER, SAVING, Then};
 use crate::proxy_setup::Field;
 use crate::utils::text::wrap_hard;
 

@@ -4,14 +4,14 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use super::{classify_osc11_response, is_complete_osc11_response, OSC11_QUERY};
+use super::{OSC11_QUERY, classify_osc11_response, is_complete_osc11_response};
 
 const OSC11_TIMEOUT: Duration = Duration::from_millis(500);
 const MAX_RESPONSE_BYTES: usize = 256;
 const OS_APPEARANCE_TIMEOUT: Duration = Duration::from_secs(1);
 
 // No #[link]: naming msvcrt would pull in the DLL CRT even with crt-static.
-extern "C" {
+unsafe extern "C" {
     fn _kbhit() -> i32;
     fn _getch() -> i32;
 }

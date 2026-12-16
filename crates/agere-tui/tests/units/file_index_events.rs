@@ -3,11 +3,11 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
-use std::sync::atomic::AtomicBool;
 use std::sync::RwLock;
+use std::sync::atomic::AtomicBool;
 
 use agere_tui::utils::file_index::{
-    apply_events_tracked, ignore_matcher, rebuild_index, BatchStats,
+    BatchStats, apply_events_tracked, ignore_matcher, rebuild_index,
 };
 use ignore::IncrementalIgnore;
 use notify::{Event, EventKind};

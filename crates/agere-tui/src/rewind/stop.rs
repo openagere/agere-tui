@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::request::summarize;
 use super::summary::{Refused, Scope};
-use super::{options, Event, Step};
+use super::{Event, Step, options};
 use crate::app::App;
 use crate::server::{Client, RpcError};
 

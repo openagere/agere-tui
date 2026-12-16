@@ -12,10 +12,10 @@ use std::time::Duration;
 
 use crate::clock::UiInstant;
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::rng::Rng;
 use super::theme;

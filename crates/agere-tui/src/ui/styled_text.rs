@@ -5,7 +5,7 @@ use ratatui::text::Span;
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use super::markdown::{wrap_chars, Sc};
+use super::markdown::{Sc, wrap_chars};
 
 /// Word-wrap like assistant prose: only a word wider than the row is cut inside.
 pub(crate) fn wrap_hard(spans: &[Span<'static>], width: usize) -> Vec<Vec<Span<'static>>> {

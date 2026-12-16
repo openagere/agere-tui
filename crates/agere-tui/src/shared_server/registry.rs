@@ -86,7 +86,7 @@ pub fn shared_servers(dir: &Path, host: &Host) -> std::io::Result<Registry> {
     let entries = match std::fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            return Ok(Registry::default())
+            return Ok(Registry::default());
         }
         Err(error) => {
             return Err(std::io::Error::new(
@@ -95,7 +95,7 @@ pub fn shared_servers(dir: &Path, host: &Host) -> std::io::Result<Registry> {
                     "cannot read the shared app servers' registry {}: {error}",
                     dir.display()
                 ),
-            ))
+            ));
         }
     };
     let mut registry = Registry::default();

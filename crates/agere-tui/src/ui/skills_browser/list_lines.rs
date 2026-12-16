@@ -6,13 +6,13 @@ use super::columns::{
     self, Columns, GAP, INSTALLED_HEADINGS, MARKER_WIDTH, NAME_HEADING, SHARING_GAP,
     SHARING_HEADING, VERSION_HEADING,
 };
+use crate::skills_browser::State;
 use crate::skills_browser::labels;
 use crate::skills_browser::list::Row;
 use crate::skills_browser::pins::{listed, update};
-use crate::skills_browser::State;
 use crate::ui::list_cursor;
 use crate::ui::theme;
-use crate::ui::visual_lines::{option_lines, text, wrap_indented, Sc, VisualLine};
+use crate::ui::visual_lines::{Sc, VisualLine, option_lines, text, wrap_indented};
 
 /// Every row as lines `width` wide: rows clip at the edge, notes wrap.
 pub(super) fn lay_out(state: &State, width: usize) -> Vec<VisualLine> {

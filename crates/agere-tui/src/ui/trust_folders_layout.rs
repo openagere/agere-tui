@@ -3,7 +3,7 @@
 use ratatui::style::Modifier;
 
 use super::theme;
-use super::trust_folders_text::{block, Row};
+use super::trust_folders_text::{Row, block};
 use crate::hints::{self, action, key};
 use crate::trust_folders::TrustFolders;
 

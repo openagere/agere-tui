@@ -1,6 +1,6 @@
 //! Zero-width graphemes (e.g. U+180E) join a visible neighbour instead of taking their own cell.
 
-use agere_tui::chat_input::{apply, Action};
+use agere_tui::chat_input::{Action, apply};
 use agere_tui::ui::tab_cells::cells;
 
 const VOWEL_SEPARATOR: &str = "ᠷ\u{180E}ᠠ";

@@ -1,9 +1,9 @@
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
-use ratatui::Terminal;
 
-use super::{look_for, look_for_reply, paint, Look, UPPER, UPPER_STANDARD};
+use super::{Look, UPPER, UPPER_STANDARD, look_for, look_for_reply, paint};
 use crate::terminal_detect::{APPLE_TERMINAL, GHOSTTY, ITERM2, KITTY, UNKNOWN, WEZTERM};
 use crate::ui::theme;
 

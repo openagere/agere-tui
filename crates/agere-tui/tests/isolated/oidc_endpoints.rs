@@ -1,10 +1,10 @@
 //! First-party audio credential swaps through a fake app-server.
 
 use agere_tui::credentials::{
-    oidc, resolve_api_key, resolve_request_credential, RequestCredential,
+    RequestCredential, oidc, resolve_api_key, resolve_request_credential,
 };
 use agere_tui::server::CliAuthMechanism;
-use agere_tui::setup::wizard::{actions, Action, OnboardingState};
+use agere_tui::setup::wizard::{Action, OnboardingState, actions};
 use serde_json::json;
 
 use crate::onboarding_common::{fake_server, sandbox};
@@ -72,8 +72,8 @@ fn unauthorized_after_refresh_server() {
 #[tokio::test]
 async fn rust_audio_uses_server_oidc_headers_instead_of_saved_key() {
     let _sandbox = sandbox::sandbox();
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
-    std::env::set_var("AGERE_API_KEY", "ignored-api-key");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
+    crate::env::set_var("AGERE_API_KEY", "ignored-api-key");
     assert_eq!(
         resolve_request_credential("AGERE_API_KEY", None),
         Some(RequestCredential::Oidc)
@@ -102,16 +102,18 @@ async fn rust_audio_uses_server_oidc_headers_instead_of_saved_key() {
 #[tokio::test]
 async fn oidc_failure_never_falls_back_to_api_key() {
     let _sandbox = sandbox::sandbox();
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "1");
-    std::env::set_var("AGERE_API_KEY", "ignored-api-key");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "1");
+    crate::env::set_var("AGERE_API_KEY", "ignored-api-key");
     let (client, _child) = fake_server::spawn(&test_name!("rejected_server")).await;
-    assert!(oidc::headers(
-        Some(&client),
-        "https://api.agere.ai",
-        &RequestCredential::Oidc
-    )
-    .await
-    .is_err());
+    assert!(
+        oidc::headers(
+            Some(&client),
+            "https://api.agere.ai",
+            &RequestCredential::Oidc
+        )
+        .await
+        .is_err()
+    );
     assert!(
         oidc::headers(None, "https://api.agere.ai", &RequestCredential::Oidc)
             .await
@@ -122,7 +124,7 @@ async fn oidc_failure_never_falls_back_to_api_key() {
 #[tokio::test]
 async fn audio_says_update_or_sign_in_after_a_refused_refresh() {
     let _sandbox = sandbox::sandbox();
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "1");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "1");
     let (client, _child) =
         fake_server::spawn(&test_name!("unauthorized_after_refresh_server")).await;
     let error = oidc::headers(
@@ -153,8 +155,8 @@ async fn audio_says_update_or_sign_in_after_a_refused_refresh() {
 #[tokio::test]
 async fn api_key_mode_and_custom_providers_do_not_call_oidc_rpc() {
     let _sandbox = sandbox::sandbox();
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "0");
-    std::env::set_var("AGERE_API_KEY", "api-key");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "0");
+    crate::env::set_var("AGERE_API_KEY", "api-key");
     assert_eq!(resolve_api_key("AGERE_API_KEY").as_deref(), Some("api-key"));
     let headers = oidc::headers(
         None,
@@ -164,8 +166,8 @@ async fn api_key_mode_and_custom_providers_do_not_call_oidc_rpc() {
     .await
     .unwrap();
     assert_eq!(headers["Authorization"], "Bearer api-key");
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
-    std::env::set_var("CUSTOM_API_KEY", "custom-key");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
+    crate::env::set_var("CUSTOM_API_KEY", "custom-key");
     assert_eq!(
         resolve_api_key("CUSTOM_API_KEY").as_deref(),
         Some("custom-key")
@@ -176,7 +178,7 @@ async fn api_key_mode_and_custom_providers_do_not_call_oidc_rpc() {
 async fn tts_posts_resolved_oidc_headers_and_receives_audio() {
     use std::io::{Read, Write};
     let _sandbox = sandbox::sandbox();
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let address = listener.local_addr().unwrap();
     let server = std::thread::spawn(move || {
@@ -221,7 +223,7 @@ async fn transcription_handshake_sends_resolved_oidc_headers() {
     use tokio::sync::mpsc;
     use tokio_tungstenite::tungstenite::Message;
     let _sandbox = sandbox::sandbox();
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
     let server = tokio::spawn(async move {
@@ -258,16 +260,18 @@ async fn transcription_handshake_sends_resolved_oidc_headers() {
     };
     let (_chunks, chunks_rx) = mpsc::unbounded_channel();
     let (events, _events_rx) = mpsc::channel(8);
-    assert!(agere_tui::voice::transcribe::transcribe(
-        &cfg,
-        Some(&client),
-        &RequestCredential::Oidc,
-        16000,
-        chunks_rx,
-        &events
-    )
-    .await
-    .unwrap());
+    assert!(
+        agere_tui::voice::transcribe::transcribe(
+            &cfg,
+            Some(&client),
+            &RequestCredential::Oidc,
+            16000,
+            chunks_rx,
+            &events
+        )
+        .await
+        .unwrap()
+    );
     server.await.unwrap();
 }
 
@@ -290,10 +294,12 @@ async fn manual_key_submission_in_oidc_mode_sends_no_authenticated_request() {
         wizard.api_key_input.validation,
         agere_tui::setup::wizard::ValidationState::Invalid(_)
     ));
-    assert!(fake_server::requests(&client)
-        .await
-        .iter()
-        .all(|r| r["method"] != "setup/store-credential"));
+    assert!(
+        fake_server::requests(&client)
+            .await
+            .iter()
+            .all(|r| r["method"] != "setup/store-credential")
+    );
 }
 
 #[tokio::test]
@@ -316,17 +322,19 @@ async fn manual_key_submission_succeeds_when_server_allows_api_key_under_oidc_fl
     .await;
     assert!(matches!(close, Some(actions::Close::Completed(..))));
     let requests = fake_server::requests(&client).await;
-    assert!(requests
-        .iter()
-        .any(|r| r["method"] == "setup/store-credential"));
+    assert!(
+        requests
+            .iter()
+            .any(|r| r["method"] == "setup/store-credential")
+    );
 }
 
 #[tokio::test]
 async fn initialize_binds_mechanism_and_setup_rebinds_connection_state() {
     let _sandbox = sandbox::sandbox();
     // Rollout flag off, server bound to OIDC (persisted rollback case).
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "0");
-    std::env::set_var("AGERE_API_KEY", "ambient-api-key");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "0");
+    crate::env::set_var("AGERE_API_KEY", "ambient-api-key");
     let (client, _child) = fake_server::spawn(&test_name!("headers_server")).await;
     agere_tui::startup::initialize_connection(&client)
         .await
@@ -413,8 +421,8 @@ async fn complete_oidc_does_not_rebind_without_server_confirmation_or_on_submit_
 #[tokio::test]
 async fn api_key_bound_connection_ignores_oidc_flag_for_audio_resolution() {
     let _sandbox = sandbox::sandbox();
-    std::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
-    std::env::set_var("AGERE_API_KEY", "persisted-api-key");
+    crate::env::set_var("AGERE_CLI_OIDC_ENABLED", "true");
+    crate::env::set_var("AGERE_API_KEY", "persisted-api-key");
     let (client, _child) = fake_server::spawn(&test_name!("api_key_bound_server")).await;
     agere_tui::startup::initialize_connection(&client)
         .await

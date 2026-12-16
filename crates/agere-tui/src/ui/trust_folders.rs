@@ -1,11 +1,11 @@
 //! The workspace-trust gate.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::widgets::{Block, Borders};
-use ratatui::Frame;
 
 use super::theme;
-use super::trust_folders_layout::{build, decision_rows, CONTENT_MAX};
+use super::trust_folders_layout::{CONTENT_MAX, build, decision_rows};
 use super::trust_folders_paint::paint;
 use crate::app::App;
 use crate::selection::{Region, ScrollTarget};

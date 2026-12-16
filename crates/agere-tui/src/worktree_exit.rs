@@ -8,7 +8,7 @@ use crossterm::event::{Event, KeyCode, KeyEventKind, KeyModifiers};
 
 use crate::app::App;
 use crate::server::signal::ShutdownSignal;
-use crate::server::{method, Client, WorktreeRemoveParams, WorktreeRemoveResponse};
+use crate::server::{Client, WorktreeRemoveParams, WorktreeRemoveResponse, method};
 use crate::terminal_read;
 use crate::worktree::WorktreeInfo;
 

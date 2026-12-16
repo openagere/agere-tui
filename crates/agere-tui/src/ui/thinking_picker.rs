@@ -1,14 +1,14 @@
 //! `/thinking` picker bottom-app: a bordered box with a title, the thinking-level
 //! option list (`›` on the current level), and a hint.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::theme::on_bg;
 use super::{hint_line, list_cursor, popup_box};
 use crate::app::App;
 use crate::config_write::Scope;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::utils::text::capitalize;
 
 /// Draw the whole screen with the picker replacing the input box.

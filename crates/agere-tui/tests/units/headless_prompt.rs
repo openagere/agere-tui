@@ -1,6 +1,6 @@
 //! Piped-prompt and prompt-file parsing.
 use agere_tui::headless_prompt::{
-    parse_piped_prompt, read_prompt_file, PipedPrompt, MAX_PROMPT_FILE_BYTES,
+    MAX_PROMPT_FILE_BYTES, PipedPrompt, parse_piped_prompt, read_prompt_file,
 };
 
 #[test]

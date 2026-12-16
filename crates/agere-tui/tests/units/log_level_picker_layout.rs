@@ -2,8 +2,8 @@
 
 use agere_tui::app::App;
 use agere_tui::log_level_picker;
-use ratatui::backend::TestBackend;
 use ratatui::Terminal;
+use ratatui::backend::TestBackend;
 
 const WIDTH: u16 = 40;
 const HEIGHT: u16 = 24;

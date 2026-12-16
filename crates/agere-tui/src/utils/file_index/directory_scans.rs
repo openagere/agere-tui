@@ -5,7 +5,7 @@ use std::sync::atomic::AtomicBool;
 
 use ignore::IncrementalIgnore;
 use notify::event::CreateKind;
-use notify::{event::ModifyKind, Event, EventKind};
+use notify::{Event, EventKind, event::ModifyKind};
 
 use super::{is_git_path, stopped};
 

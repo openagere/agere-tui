@@ -4,10 +4,10 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use super::actions::{plural, title_of, Acted, Outcome};
+use super::actions::{Acted, Outcome, plural, title_of};
 use super::bulk_result::finish_bulk;
 use super::model::{self, Estimate};
-use super::{request, warn, ReviewKind};
+use super::{ReviewKind, request, warn};
 use crate::app::App;
 use crate::server::{Client, StorageRefreshParams, StorageSnapshot, StorageUsageUpdated};
 

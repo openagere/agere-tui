@@ -4,7 +4,7 @@ use ratatui::text::Span;
 
 use crate::app::{App, Status};
 use crate::commands::submission;
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::input::{ctrl_c, esc};
 use crate::message_queue;
 use crate::ui::{hint_line, interrupt_keys};

@@ -2,16 +2,16 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
+use super::State;
 use super::list::{Row, Tab};
 use super::model::{self, Choice};
 use super::page::Opened;
 use super::pins::{importable, listed, of_skill, scope_pin};
 use super::request::Outcome;
-use super::State;
 use crate::app::App;
-use crate::server::{InstalledSkill, SkillChange, SkillScope, LOCAL_SOURCE, REGISTRY_SOURCE};
+use crate::server::{InstalledSkill, LOCAL_SOURCE, REGISTRY_SOURCE, SkillChange, SkillScope};
 use crate::telemetry::{self, event};
 
 /// Where a change was asked for: on the list, or on a skill's page, its picker included.

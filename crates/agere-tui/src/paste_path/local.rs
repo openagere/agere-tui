@@ -2,7 +2,7 @@
 
 use crate::paste_image::{file_url_path, wsl_path};
 
-use super::{is_image_path, strip_matched_quotes, MAX_PASTED_PATHS};
+use super::{MAX_PASTED_PATHS, is_image_path, strip_matched_quotes};
 
 /// The local paths of a paste of image `file://` URLs or, under WSL, Windows image paths, one per line.
 pub fn local_image_paths(pasted: &str, wsl: bool) -> Option<String> {

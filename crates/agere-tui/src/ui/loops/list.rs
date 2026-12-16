@@ -1,8 +1,8 @@
 //! The `/loop` rows: title, recurrence and next run, in aligned columns.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use crate::app::App;

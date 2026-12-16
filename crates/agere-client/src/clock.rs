@@ -1,8 +1,8 @@
 //! UI time: under replay it stands still until the harness advances it, so a timed behavior is a scripted step.
 
 use std::ops::Add;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use tokio::sync::Notify;

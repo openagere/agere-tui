@@ -122,11 +122,7 @@ impl Estimate {
 
     /// `about` or `at least`, for a line that styles the size apart.
     pub fn about(&self) -> &'static str {
-        if self.at_least {
-            "at least"
-        } else {
-            "about"
-        }
+        if self.at_least { "at least" } else { "about" }
     }
 }
 

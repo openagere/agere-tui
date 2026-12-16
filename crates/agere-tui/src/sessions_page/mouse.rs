@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 
-use super::{preview_view, Column};
+use super::{Column, preview_view};
 use crate::app::{App, Surface};
 use crate::mouse::option_gesture;
 use crate::option_list::{MultiAction, OptionList, OptionView};

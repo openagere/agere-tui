@@ -2,10 +2,10 @@
 
 use agere_tui::app::Status;
 use agere_tui::commands::{retry, submission};
-use agere_tui::server::{notification, PublicSessionState};
-use serde_json::{json, Value};
+use agere_tui::server::{PublicSessionState, notification};
+use serde_json::{Value, json};
 
-use crate::support::wired::{generating, Wired};
+use crate::support::wired::{Wired, generating};
 use crate::support::{message, messages};
 
 const SESSION: &str = "session";

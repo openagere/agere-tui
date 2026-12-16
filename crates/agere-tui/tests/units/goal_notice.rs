@@ -1,8 +1,8 @@
 //! Goal notices paint one line each, and a continuation's notice heads its turn's output.
 
-use agere_tui::goal::format::{notice_parts, NoticeTone};
+use agere_tui::goal::format::{NoticeTone, notice_parts};
 use agere_tui::server::NoticeDetail;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::entries;
 use crate::support::live;

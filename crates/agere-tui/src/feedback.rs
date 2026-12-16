@@ -10,8 +10,8 @@ use serde_json::Value;
 
 use crate::app::App;
 use crate::server::{
-    method, Client, FeedbackAction, FeedbackRecordParams, FeedbackShouldShowParams,
-    FeedbackShouldShowResponse, TelemetryRecordParams,
+    Client, FeedbackAction, FeedbackRecordParams, FeedbackShouldShowParams,
+    FeedbackShouldShowResponse, TelemetryRecordParams, method,
 };
 
 const THANK_YOU_DURATION: Duration = Duration::from_secs(2);

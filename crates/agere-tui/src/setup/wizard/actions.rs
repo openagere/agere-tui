@@ -138,10 +138,10 @@ pub async fn handle_onboarding_action(
                 shell_key_override,
             )
             .await;
-            if matches!(close, Some(Close::Completed(..))) {
-                if let Some(mechanism) = cli_auth_mechanism {
-                    client.set_cli_auth_mechanism(mechanism);
-                }
+            if matches!(close, Some(Close::Completed(..)))
+                && let Some(mechanism) = cli_auth_mechanism
+            {
+                client.set_cli_auth_mechanism(mechanism);
             }
             close
         }

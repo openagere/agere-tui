@@ -58,11 +58,7 @@ fn hunk(a: &[&str], b: &[&str], group: &[Opcode]) -> Hunk {
 
 /// Python `_format_range_unified`: 1-based, but an empty range starts one line earlier.
 fn range_start(start: usize, stop: usize) -> usize {
-    if stop == start {
-        start
-    } else {
-        start + 1
-    }
+    if stop == start { start } else { start + 1 }
 }
 
 /// Python `SequenceMatcher.get_grouped_opcodes`: opcodes split into hunks with `n` context lines.
@@ -77,17 +73,17 @@ fn grouped_opcodes(a: &[&str], b: &[&str], n: usize) -> Vec<Vec<Opcode>> {
             j2: 1,
         });
     }
-    if let Some(first) = codes.first_mut() {
-        if first.tag == Tag::Equal {
-            first.i1 = first.i1.max(first.i2.saturating_sub(n));
-            first.j1 = first.j1.max(first.j2.saturating_sub(n));
-        }
+    if let Some(first) = codes.first_mut()
+        && first.tag == Tag::Equal
+    {
+        first.i1 = first.i1.max(first.i2.saturating_sub(n));
+        first.j1 = first.j1.max(first.j2.saturating_sub(n));
     }
-    if let Some(last) = codes.last_mut() {
-        if last.tag == Tag::Equal {
-            last.i2 = last.i2.min(last.i1 + n);
-            last.j2 = last.j2.min(last.j1 + n);
-        }
+    if let Some(last) = codes.last_mut()
+        && last.tag == Tag::Equal
+    {
+        last.i2 = last.i2.min(last.i1 + n);
+        last.j2 = last.j2.min(last.j1 + n);
     }
     let mut groups = Vec::new();
     let mut group: Vec<Opcode> = Vec::new();

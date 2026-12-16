@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use crate::clock::UiInstant;
 
-use crate::program_status::{encode_report, ProgramState};
+use crate::program_status::{ProgramState, encode_report};
 
 mod lifecycle;
 pub use lifecycle::{action_required, take_program_report, take_title, title};

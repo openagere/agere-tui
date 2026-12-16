@@ -2,7 +2,7 @@
 
 use agere_tui::app::{App, Status};
 use agere_tui::sessions_page::row::Session;
-use agere_tui::sessions_page::{self, keys, Trigger};
+use agere_tui::sessions_page::{self, Trigger, keys};
 use crossterm::event::KeyCode;
 
 use crate::support::stub;

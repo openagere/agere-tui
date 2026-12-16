@@ -2,10 +2,10 @@
 
 use ratatui::buffer::Buffer;
 
+use crate::selection::Granularity;
 use crate::selection::cells::{skip_blanks_right, word_end, word_start};
 use crate::selection::flow::Row;
 use crate::selection::region::RowSpan;
-use crate::selection::Granularity;
 
 /// Widen the outer ends to whole words or whole rows; a `/raw` row keeps its indentation.
 pub(super) fn snap(

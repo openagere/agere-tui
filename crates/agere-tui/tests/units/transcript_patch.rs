@@ -1,8 +1,8 @@
 //! JSON-Patch application for transcript updates and entry-group projections.
 
 use agere_tui::server::HistoryEntry;
-use agere_tui::transcript::{apply_json_patch, effect_kind, groups_with_tools, Group, Transcript};
-use serde_json::{json, Value};
+use agere_tui::transcript::{Group, Transcript, apply_json_patch, effect_kind, groups_with_tools};
+use serde_json::{Value, json};
 
 use crate::common::entries::{assistant, user};
 

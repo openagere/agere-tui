@@ -1,6 +1,6 @@
 //! Config option row construction.
 
-use super::config::{Opt, ADVANCED, CURSOR_W, GAP, NAME_W, POPULAR, VALUE_W};
+use super::config::{ADVANCED, CURSOR_W, GAP, NAME_W, Opt, POPULAR, VALUE_W};
 use crate::config::ConfigField;
 
 pub(super) fn build_lines(fields: &[ConfigField], sections: bool) -> Vec<Opt> {

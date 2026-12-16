@@ -9,10 +9,12 @@ fn an_inline_image_is_written_to_a_new_private_file() {
 
     assert_ne!(first, second, "each write gets a fresh name");
     assert_eq!(std::fs::read(&first).expect("read back"), b"image bytes");
-    assert!(first
-        .file_name()
-        .and_then(|name| name.to_str())
-        .is_some_and(|name| name.starts_with("agere-image-") && name.ends_with(".png")));
+    assert!(
+        first
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("agere-image-") && name.ends_with(".png"))
+    );
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt as _;

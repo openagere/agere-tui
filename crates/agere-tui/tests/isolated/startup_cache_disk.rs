@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use agere_tui::utils::startup_cache::{StartupConfig, MAX_AGE_SECONDS};
+use agere_tui::utils::startup_cache::{MAX_AGE_SECONDS, StartupConfig};
 
 const CLIENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -13,8 +13,8 @@ struct RestoreEnv(&'static str, Option<std::ffi::OsString>);
 impl Drop for RestoreEnv {
     fn drop(&mut self) {
         match self.1.take() {
-            Some(value) => std::env::set_var(self.0, value),
-            None => std::env::remove_var(self.0),
+            Some(value) => crate::env::set_var(self.0, value),
+            None => crate::env::remove_var(self.0),
         }
     }
 }
@@ -46,7 +46,7 @@ fn isolated_home(name: &str) -> PathBuf {
         "agere-tui-startup-cache-{}-{name}",
         std::process::id()
     ));
-    std::env::set_var("AGERE_HOME", &home);
+    crate::env::set_var("AGERE_HOME", &home);
     std::fs::create_dir_all(&home).expect("create test home");
     home
 }

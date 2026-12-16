@@ -1,9 +1,9 @@
 //! Shared slash-command, file-path and plugin completion popup.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::widgets::{Block, Borders};
-use ratatui::Frame;
 
 use super::{scrollbar, theme};
 use crate::app::App;

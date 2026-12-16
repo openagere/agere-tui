@@ -4,12 +4,12 @@
 
 use std::borrow::Cow;
 
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::widgets::{Block, Borders};
-use ratatui::Frame;
 
-use super::panel::{render, Hint, Row, Subtitle};
+use super::panel::{Hint, Row, Subtitle, render};
 use crate::app::App;
 use crate::hints;
 use crate::setup::wizard::ValidationState;

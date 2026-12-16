@@ -1,13 +1,13 @@
 //! `/trusted-folders` bottom-app: title, search field, the two sections, shortcut hint.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
-use ratatui::Frame;
 
 use super::browser_box::{self, draw_frame};
 use super::theme;
 use super::trusted_folders_add as adding;
-use super::visual_lines::{option_lines, text, wrap_indented, VisualLine};
+use super::visual_lines::{VisualLine, option_lines, text, wrap_indented};
 use crate::app::App;
 use crate::mouse::MouseTarget;
 use crate::trusted_folders::rows::{self, Row};

@@ -2,7 +2,7 @@
 
 use agere_tui::app::App;
 use agere_tui::input;
-use agere_tui::input_modes::{classify_submitted, submitted_value, ClassifiedInput, InputMode};
+use agere_tui::input_modes::{ClassifiedInput, InputMode, classify_submitted, submitted_value};
 use agere_tui::skill::Skill;
 use agere_tui::voice::VoiceEvent;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};

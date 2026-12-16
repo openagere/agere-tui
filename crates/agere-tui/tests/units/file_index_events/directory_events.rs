@@ -2,8 +2,8 @@
 
 use std::fs;
 
-use notify::event::{CreateKind, ModifyKind, RenameMode};
 use notify::EventKind;
+use notify::event::{CreateKind, ModifyKind, RenameMode};
 
 use super::Workspace;
 
@@ -94,7 +94,7 @@ fn file_content_writes_neither_walk_nor_publish() {
     let mut ws = Workspace::new(&[("visible.txt", "v")]);
     ws.write("visible.txt", "new");
     let stats = ws.apply(vec![
-        ws.event(EventKind::Modify(ModifyKind::Any), "visible.txt")
+        ws.event(EventKind::Modify(ModifyKind::Any), "visible.txt"),
     ]);
     assert_eq!(stats.walks, 0);
     assert_eq!(*ws.updates.borrow(), 0);

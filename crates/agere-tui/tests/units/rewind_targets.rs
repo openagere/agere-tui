@@ -1,6 +1,6 @@
 //! Rewind lists a goal's "Goal set" line once the server marked a continuation that starts it.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::live;
 

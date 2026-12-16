@@ -5,13 +5,13 @@ use std::io::Write;
 use crate::app::{App, Status};
 use crate::cli::StartModel;
 use crate::event_loop::QuitReason;
-use crate::invocation::{build_resume_argv, ResumeSpec};
+use crate::invocation::{ResumeSpec, build_resume_argv};
 
 pub mod encode;
 
 pub use encode::{
-    compute_mac, encode_clear, encode_report, has_control_char, EncodeError, ResumeToken,
-    MAX_ARGV_ELEMENTS, MAX_SEQUENCE_BYTES,
+    EncodeError, MAX_ARGV_ELEMENTS, MAX_SEQUENCE_BYTES, ResumeToken, compute_mac, encode_clear,
+    encode_report, has_control_char,
 };
 
 /// Environment variable supplying the per-session OSC 7577 token.

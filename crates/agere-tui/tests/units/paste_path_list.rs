@@ -5,8 +5,8 @@ use std::path::Path;
 use agere_tui::app::App;
 use agere_tui::input;
 use agere_tui::paste_path::{
-    image_path_mention_on, pasted_image_paths_on, path_candidates_on, paths_resolve_on,
-    MAX_PASTED_PATHS,
+    MAX_PASTED_PATHS, image_path_mention_on, pasted_image_paths_on, path_candidates_on,
+    paths_resolve_on,
 };
 
 /// The `@` mentions an image-only pasted list stands for, or the paste unchanged.

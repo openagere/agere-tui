@@ -1,8 +1,8 @@
 //! Replay-harness input: numbered fences the client acks once settled, and steps of the frozen UI clock.
 
 use std::io::Write;
-use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::LazyLock;
+use std::sync::atomic::{AtomicI64, Ordering};
 
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 

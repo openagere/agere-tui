@@ -1,8 +1,8 @@
 //! `pick_ops` always writes the session layer, plus the user config when saved;
 //! a rejected write's error carries the server's reason.
 
-use agere_tui::config_write::{mutation_error, pick_ops, Scope};
-use serde_json::{json, Value};
+use agere_tui::config_write::{Scope, mutation_error, pick_ops};
+use serde_json::{Value, json};
 
 fn layers(ops: &[Value]) -> Vec<Value> {
     ops.iter().map(|op| op["targetLayer"].clone()).collect()

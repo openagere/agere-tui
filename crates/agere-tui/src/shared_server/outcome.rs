@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Why the CLI uses a private server although it asked for the shared one.
 #[derive(Clone, Debug, PartialEq, Eq)]

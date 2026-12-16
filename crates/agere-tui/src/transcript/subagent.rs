@@ -74,10 +74,10 @@ fn runtime_notification(entry: &HistoryEntry) -> Option<Notification> {
             .skip(1)
             .filter(|text| !text.trim().is_empty()),
     );
-    if output.is_empty() {
-        if let Some(message) = value.get("message").and_then(Value::as_str) {
-            output.push(message);
-        }
+    if output.is_empty()
+        && let Some(message) = value.get("message").and_then(Value::as_str)
+    {
+        output.push(message);
     }
     let child_session_id = value
         .get("id")

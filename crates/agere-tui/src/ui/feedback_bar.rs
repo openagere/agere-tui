@@ -1,9 +1,9 @@
 //! The one-line session feedback prompt.
 
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
-use ratatui::Frame;
 
 use super::theme;
 use crate::app::App;

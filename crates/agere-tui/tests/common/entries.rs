@@ -1,6 +1,6 @@
 //! History-entry JSON as the app-server sends it.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// A history entry under construction; `json()` or `wrapped()` finishes it.
 pub struct Entry(Value);

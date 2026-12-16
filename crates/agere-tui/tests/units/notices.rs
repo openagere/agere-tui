@@ -4,7 +4,7 @@ use agere_tui::app::{App, Status};
 use agere_tui::notices;
 use agere_tui::server::{HistoryEntry, MessageContent};
 use agere_tui::utils::text::{MESSAGE_MAX_CHARS, MESSAGE_TRUNCATION_MARKER};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn clear(app: &mut App) {
     app.view.transcript.clear();
@@ -55,7 +55,11 @@ fn startup_issues_and_warnings_share_one_box() {
         &runtime(issues, &["Model 'toto' is not available."]),
     );
 
-    assert_only(&app, "startup_notices", "- \\/proj\\/\\.agere\\/skills\\/broken\\/SKILL\\.md\\: Failed to load\\: bad yaml\n- Model \\'toto\\' is not available\\.");
+    assert_only(
+        &app,
+        "startup_notices",
+        "- \\/proj\\/\\.agere\\/skills\\/broken\\/SKILL\\.md\\: Failed to load\\: bad yaml\n- Model \\'toto\\' is not available\\.",
+    );
     assert!(app.overlays.notice.is_none());
 }
 

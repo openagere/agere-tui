@@ -8,8 +8,8 @@ use std::process::{Child, Stdio};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use super::pty::{openpty, pipe, pipe_blocking, tail, Exit};
-use super::supervisor::{Event, CLI_BIN_ENV, CONTROL_FD_ENV, EVENT_FD_ENV};
+use super::pty::{Exit, openpty, pipe, pipe_blocking, tail};
+use super::supervisor::{CLI_BIN_ENV, CONTROL_FD_ENV, EVENT_FD_ENV, Event};
 use crate::common::self_exec::self_command;
 
 pub const CTRL_D: &[u8] = b"\x04";

@@ -92,7 +92,9 @@ fn a_pending_install_previews_what_it_would_load_the_project_choice_first() {
 fn a_skill_without_a_description_says_so_and_the_rows_stay_put() {
     let client = stub();
     let mut lint = pin("lint", "local", "global");
-    lint["description"] = json!("Check the style before every commit, then run the formatter on every file you changed and fix what it reports, and repeat.");
+    lint["description"] = json!(
+        "Check the style before every commit, then run the formatter on every file you changed and fix what it reports, and repeat."
+    );
     let mut app = opened(vec![lint, pin("zed", "local", "global")], None);
     let heading_row = |app: &mut App| {
         let screen = rows(&render(60, 40, |frame| app.draw(frame)));

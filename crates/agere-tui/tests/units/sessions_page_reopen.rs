@@ -4,7 +4,7 @@ use agere_tui::app::{App, Status};
 use agere_tui::server::PublicSessionState;
 use agere_tui::sessions_page::actions::{self, Event};
 use agere_tui::sessions_page::row::Session;
-use agere_tui::sessions_page::{self, keys, Trigger};
+use agere_tui::sessions_page::{self, Trigger, keys};
 use agere_tui::ui_event::UiEvent;
 use crossterm::event::{KeyCode, KeyEvent};
 use tokio::sync::mpsc;

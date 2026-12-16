@@ -75,9 +75,10 @@ fn headings_rank_by_style() {
     theme::set_active("textual-dark");
     let h1 = theme::md_heading(1);
     let h2 = theme::md_heading(2);
-    assert!(h1
-        .add_modifier
-        .contains(Modifier::BOLD | Modifier::UNDERLINED));
+    assert!(
+        h1.add_modifier
+            .contains(Modifier::BOLD | Modifier::UNDERLINED)
+    );
     assert!(!h2.add_modifier.contains(Modifier::UNDERLINED));
     assert_eq!(h1.fg, h2.fg);
     assert_eq!(theme::md_heading(3).fg, Some(theme::foreground()));

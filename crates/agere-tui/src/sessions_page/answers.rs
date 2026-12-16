@@ -28,13 +28,13 @@ pub enum Event {
 
 pub fn apply_event(app: &mut App, client: &Arc<Client>, event: Event) {
     // A switch the user cancelled or replaced never takes over.
-    if let Event::Opened(ticket, _) | Event::Started(ticket, _) = &event {
-        if !super::actions::current(app, *ticket) {
-            if app.sessions_page.busy.is_none() {
-                super::switch::abandon(app);
-            }
-            return;
+    if let Event::Opened(ticket, _) | Event::Started(ticket, _) = &event
+        && !super::actions::current(app, *ticket)
+    {
+        if app.sessions_page.busy.is_none() {
+            super::switch::abandon(app);
         }
+        return;
     }
     let sessions = &mut app.sessions_page.sessions;
     match event {

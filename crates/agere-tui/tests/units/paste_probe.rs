@@ -4,7 +4,8 @@ use std::fs;
 
 use agere_tui::app::App;
 use agere_tui::input;
-use agere_tui::paste_image::{apply_event, Event};
+use agere_tui::paste_image::{Event, apply_event};
+use agere_tui::paste_path::image_path_mention;
 use agere_tui::ui_event::UiEvent;
 
 #[test]
@@ -118,7 +119,10 @@ async fn probed_mixed_lists_survive_keystrokes_and_glued_words() {
 
     assert_eq!(
         app.chat_input.input,
-        format!("see: [Image #1] @{notes} [Image #2] ok")
+        format!(
+            "see: [Image #1] {} [Image #2] ok",
+            image_path_mention(&notes)
+        )
     );
 }
 
@@ -145,7 +149,7 @@ async fn tall_mixed_lists_skip_collapsing_and_become_mentions() {
     };
     apply_event(&mut app, event);
 
-    let mentions: Vec<String> = paths.iter().map(|path| format!("@{path}")).collect();
+    let mentions: Vec<String> = paths.iter().map(|path| image_path_mention(path)).collect();
     assert_eq!(app.chat_input.input, format!("{} ", mentions.join(" ")));
 }
 
@@ -186,7 +190,7 @@ async fn an_edit_before_the_probe_answers_ends_the_offer() {
 
     let input = &app.chat_input.input;
     assert!(input.starts_with('@'));
-    assert!(input.contains("notes.md [Image #1] /"));
+    assert!(input.contains(" [Image #1] "));
     assert!(input.ends_with("notes.md /tmp/a.png"));
 }
 

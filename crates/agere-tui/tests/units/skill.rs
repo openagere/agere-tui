@@ -1,7 +1,7 @@
 //! Skill origins read from runtime summaries, tolerant of older servers and caches.
 
 use agere_tui::skill::{Skill, SkillOrigin};
-use agere_tui::utils::startup_cache::{read_skills, StartupConfig};
+use agere_tui::utils::startup_cache::{StartupConfig, read_skills};
 use serde_json::json;
 
 fn summary(source: Option<&str>, scope: Option<&str>) -> serde_json::Value {

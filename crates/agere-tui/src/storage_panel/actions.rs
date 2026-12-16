@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use super::model::{self, space, Space};
+use super::model::{self, Space, space};
 use super::review::review_estimate;
-use super::{report, request, warn, Action, Confirm, ReviewKind, Target};
+use super::{Action, Confirm, ReviewKind, Target, report, request, warn};
 use crate::app::{App, Severity};
 use crate::commands::submission::new_message_id;
 use crate::server::{Client, StorageRefreshParams};
@@ -73,8 +73,15 @@ pub(super) fn ask_review(app: &mut App) {
 /// The question a confirmation asks, in Desktop's words; a size the server does not know is left out.
 pub fn question(confirm: &Confirm) -> String {
     let text = match confirm {
-        Confirm::Row { action, title, frees, .. } => match action {
-            Action::Archive => format!("Archive \"{title}\"? Its worktree is removed once no other session uses it; uncommitted work is saved to a git ref."),
+        Confirm::Row {
+            action,
+            title,
+            frees,
+            ..
+        } => match action {
+            Action::Archive => format!(
+                "Archive \"{title}\"? Its worktree is removed once no other session uses it; uncommitted work is saved to a git ref."
+            ),
             Action::Unarchive => format!("Unarchive \"{title}\"?"),
             Action::Delete => format!(
                 "Delete \"{title}\"? The session history is deleted. Uncommitted work in its worktree is saved to a git ref. {}",
@@ -140,13 +147,15 @@ pub(super) fn acted(app: &mut App, client: &Arc<Client>, acted: Acted) {
     match acted.outcome {
         Outcome::Busy => return warn(app, BUSY),
         Outcome::Failed(error) => {
-            return crate::notices::inline(app, Severity::Error, &format!("Failed: {error}"))
+            return crate::notices::inline(app, Severity::Error, &format!("Failed: {error}"));
         }
         Outcome::Done => {}
     }
     let archived = acted.action == Action::Archive;
     let text = match archived {
-        true => format!("Archived \"{title}\". Its worktree is removed once no other session uses it; uncommitted work is saved to a git ref."),
+        true => format!(
+            "Archived \"{title}\". Its worktree is removed once no other session uses it; uncommitted work is saved to a git ref."
+        ),
         false => format!("Unarchived \"{title}\"."),
     };
     status(app, &text);

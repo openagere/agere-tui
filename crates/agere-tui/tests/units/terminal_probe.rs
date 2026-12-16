@@ -1,7 +1,7 @@
 //! The startup terminal probe: palette, pixel reports and XTVERSION in a single DA1-bounded query.
 
-use agere_tui::terminal_capabilities::{from_response, read, xtversion, Capabilities};
-use agere_tui::terminal_probe::{is_answered, request, Palette, DA1};
+use agere_tui::terminal_capabilities::{Capabilities, from_response, read, xtversion};
+use agere_tui::terminal_probe::{DA1, Palette, is_answered, request};
 
 #[test]
 fn the_palette_queries_precede_the_final_device_attributes_barrier() {
@@ -86,7 +86,7 @@ mod unix {
 
     use agere_tui::mouse::pixels::reported_cell;
     use agere_tui::terminal_capabilities::read;
-    use agere_tui::terminal_probe::{query, request, Palette};
+    use agere_tui::terminal_probe::{Palette, query, request};
 
     fn pty() -> (File, File) {
         let mut master = 0;

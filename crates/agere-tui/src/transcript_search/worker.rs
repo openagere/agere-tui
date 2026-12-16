@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::app::App;
 use crate::option_list::OptionList;
 
-use super::{current_hit, index, is_open, jump, Hit, SearchIndex};
+use super::{Hit, SearchIndex, current_hit, index, is_open, jump};
 
 /// Background indexing/search result delivered through `UiEvent`.
 pub struct Event {
@@ -51,10 +51,8 @@ pub fn sync(app: &mut App) {
         app.transcript_search.searching = false;
         app.transcript_search.querying = None;
         app.transcript_search.applied_query.clear();
-        if had_results {
-            if let Some(snapshot) = app.transcript_search.snapshot.clone() {
-                jump::restore(app, &snapshot);
-            }
+        if had_results && let Some(snapshot) = app.transcript_search.snapshot.clone() {
+            jump::restore(app, &snapshot);
         }
         // Pre-warm once on open when no cached index exists yet, without churning during live streaming.
         if app.transcript_search.index.is_none() && !app.transcript_search.indexing {

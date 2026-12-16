@@ -8,17 +8,17 @@ mod intro_lines;
 mod list_lines;
 mod page_lines;
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
-use super::browser_box::{self, draw_frame, GUTTER, SCROLLBAR_GUTTER};
+use super::browser_box::{self, GUTTER, SCROLLBAR_GUTTER, draw_frame};
 use super::visual_lines::VisualLine;
 use crate::app::App;
 
 use crate::mouse::MouseTarget;
 use crate::search_field::Search;
 use crate::skills_browser::labels::{self, PLACEHOLDER, TITLE};
-use crate::skills_browser::{self, list, Screen, State};
+use crate::skills_browser::{self, Screen, State, list};
 
 /// The lines between a page's rows and its body: a blank one and the rule.
 const BODY_HEAD: usize = 2;

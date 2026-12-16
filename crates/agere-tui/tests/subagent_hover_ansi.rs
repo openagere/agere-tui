@@ -7,9 +7,9 @@ use agere_tui::server::{PublicChildSession, SessionStatus};
 use agere_tui::ui::theme;
 use agere_tui::{mouse, subagents};
 use crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
-use ratatui::Terminal;
 
 fn redraw(app: &mut App) -> Buffer {
     let mut terminal = Terminal::new(TestBackend::new(80, 24)).expect("terminal");

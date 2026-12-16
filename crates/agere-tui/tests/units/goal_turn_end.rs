@@ -3,7 +3,7 @@
 use agere_tui::app::{App, Status};
 use agere_tui::program_status::ProgramState;
 use agere_tui::server::notification;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::notify;
 

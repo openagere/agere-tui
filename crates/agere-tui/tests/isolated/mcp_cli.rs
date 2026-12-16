@@ -2,8 +2,8 @@
 
 use agere_tui::cli::{Cli, CliCommand};
 use agere_tui::mcp::add_args::parse_add_args;
-use agere_tui::mcp_command::{add_args::McpAddArgs, McpCommand};
-use clap::{error::ErrorKind, CommandFactory, Parser};
+use agere_tui::mcp_command::{McpCommand, add_args::McpAddArgs};
+use clap::{CommandFactory, Parser, error::ErrorKind};
 
 fn add_args(args: &[&str]) -> McpAddArgs {
     let cli = Cli::try_parse_from(

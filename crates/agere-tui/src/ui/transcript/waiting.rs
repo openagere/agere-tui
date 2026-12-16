@@ -1,9 +1,9 @@
 //! The deferred slash command on the queue header: what it waits for, and its own header when no prompt is queued.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
-use ratatui::Frame;
 
 use super::entry;
 use crate::app::{App, Status};

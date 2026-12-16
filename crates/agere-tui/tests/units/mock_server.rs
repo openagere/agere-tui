@@ -6,8 +6,8 @@ use agere_tui::app::{App, Status};
 use agere_tui::cli::StartupResume;
 use agere_tui::event_handler::apply_startup_event;
 use agere_tui::mock_server;
-use agere_tui::server::{method, notification, AgentConfig, Client, PublicSessionState};
-use agere_tui::startup::{handshake, HandshakeParams};
+use agere_tui::server::{AgentConfig, Client, PublicSessionState, method, notification};
+use agere_tui::startup::{HandshakeParams, handshake};
 use serde_json::json;
 use tokio::sync::mpsc;
 

@@ -1,6 +1,6 @@
 //! Pre-agent hook lines hang under the prompt they ran on, which the server records after them.
 
-use super::{grouping, StoredEntry, Transcript};
+use super::{StoredEntry, Transcript, grouping};
 use crate::server::{HistoryEntry, NoticeDetail};
 
 /// Where a visible pre-agent hook line paints.

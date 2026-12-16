@@ -4,11 +4,11 @@ mod answers;
 mod ended;
 mod other;
 
-pub use answers::{apply_event, cancel, dismiss, select, submit_other, toggle_focused, Event};
+pub use answers::{Event, apply_event, cancel, dismiss, select, submit_other, toggle_focused};
 pub use ended::{dismiss_sessions, on_child_updated};
 pub use other::{
-    discard_other_edit, edit_other, handle_other_key, holds_answer, on_other_row, other_caret_at,
-    other_editing, other_locked, other_typing, paste_other, OtherField,
+    OtherField, discard_other_edit, edit_other, handle_other_key, holds_answer, on_other_row,
+    other_caret_at, other_editing, other_locked, other_typing, paste_other,
 };
 
 use std::sync::OnceLock;

@@ -11,7 +11,7 @@ use crate::artifacts;
 use crate::external_url;
 use crate::input_modes::InputMode;
 use crate::server::{
-    method, CheckOutcome, Client, PrStatus, PrStatusReason, PublicSessionArtifact,
+    CheckOutcome, Client, PrStatus, PrStatusReason, PublicSessionArtifact, method,
 };
 
 /// How long the empty-list notice stays up.

@@ -1,11 +1,11 @@
 //! Question viewport, pointer-selection and paste state transitions.
 
-use agere_tui::question_app::{move_down, OtherField};
+use agere_tui::question_app::{OtherField, move_down};
 use agere_tui::server::{QuestionChoice, UserQuestion};
 use agere_tui::ui::{self, theme};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::style::Modifier;
-use ratatui::Terminal;
 
 use crate::support::{
     down, drag, question_mouse, question_region, set_question_rows, up, with_question,

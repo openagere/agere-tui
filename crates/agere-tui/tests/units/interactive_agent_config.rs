@@ -135,9 +135,10 @@ fn session_id_must_be_a_hyphenated_uuid() {
         let err = Cli::try_parse_from(["agere-tui", "--session-id", value]).unwrap_err();
 
         assert_eq!(err.kind(), clap::error::ErrorKind::ValueValidation);
-        assert!(err
-            .to_string()
-            .contains(&format!("'{value}' is not a hyphenated UUID")));
+        assert!(
+            err.to_string()
+                .contains(&format!("'{value}' is not a hyphenated UUID"))
+        );
     }
 }
 

@@ -6,10 +6,10 @@ use std::time::Duration;
 use agere_tui::app::{App, Status};
 use agere_tui::loops::{self, rpc};
 use agere_tui::rail;
-use agere_tui::server::{method, notification, Client, RequestFailure, RpcError};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::server::{Client, RequestFailure, RpcError, method, notification};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::support::{key, notify};

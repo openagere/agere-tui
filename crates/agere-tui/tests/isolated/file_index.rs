@@ -5,12 +5,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::slice::from_ref;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::RwLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use notify::event::{AccessKind, CreateKind, EventKind, Flag, ModifyKind, RemoveKind, RenameMode};
 use notify::Event;
+use notify::event::{AccessKind, CreateKind, EventKind, Flag, ModifyKind, RemoveKind, RenameMode};
 use tokio::sync::watch;
 
 use agere_tui::utils::file_index::{apply_events, git_ls_files, ignore_matcher, rebuild_index};
@@ -59,7 +59,7 @@ fn ev(kind: EventKind, paths: &[PathBuf]) -> Event {
 }
 
 macro_rules! harness {
-    ($root:expr, $paths:ident, $rx:ident, $apply:ident) => {
+    ($root:expr_2021, $paths:ident, $rx:ident, $apply:ident) => {
         let $paths = RwLock::new(BTreeMap::new());
         let (tx, mut $rx) = watch::channel(0u64);
         let mut ignore = ignore_matcher(&$root);
@@ -383,7 +383,7 @@ fn the_initial_build_is_tracked_work_and_its_version_waits_to_be_applied() {
 
 #[test]
 fn stop_ends_the_watch_thread() {
-    use agere_tui::utils::file_index::{apply, FileIndexAction, FileIndexHandle};
+    use agere_tui::utils::file_index::{FileIndexAction, FileIndexHandle, apply};
     let root = temp_root();
     fs::write(root.join("watched.md"), "w").unwrap();
     let mut handle = FileIndexHandle::start(root.clone(), true);
@@ -500,7 +500,7 @@ fn a_config_write_runtime_restarts_the_index_in_the_new_watch_mode() {
     use agere_tui::utils::file_index::{FileIndexAction, FileIndexHandle};
     let root = temp_root();
     fs::write(root.join("plain.md"), "p").unwrap();
-    std::env::set_var("AGERE_HOME", root.join("home"));
+    crate::env::set_var("AGERE_HOME", root.join("home"));
     let mut app = App::default();
     app.completion.files = FileIndexHandle::start(root.clone(), true);
     app.session.cwd = Some(root.to_string_lossy().into_owned());
@@ -699,7 +699,7 @@ fn a_stopped_burst_applies_nothing() {
 
 #[test]
 fn stop_keeps_the_tree_for_a_later_reenable() {
-    use agere_tui::utils::file_index::{apply, FileIndexAction, FileIndexHandle};
+    use agere_tui::utils::file_index::{FileIndexAction, FileIndexHandle, apply};
     let root = temp_root();
     fs::write(root.join("kept.md"), "k").unwrap();
     // The session cwd still names the pre-settle checkout after a worktree
@@ -726,11 +726,11 @@ fn stop_keeps_the_tree_for_a_later_reenable() {
 fn env_opt_out_matches_the_servers_false_values() {
     use agere_tui::utils::file_index::env_opt_out;
     for value in ["0", "false", "no", "off", "n", "f", "N", "Off"] {
-        std::env::set_var("AGERE_ENABLE_FILE_AUTOCOMPLETE", value);
+        crate::env::set_var("AGERE_ENABLE_FILE_AUTOCOMPLETE", value);
         assert!(env_opt_out(), "{value:?} must opt out like the server does");
     }
-    std::env::set_var("AGERE_ENABLE_FILE_AUTOCOMPLETE", "1");
+    crate::env::set_var("AGERE_ENABLE_FILE_AUTOCOMPLETE", "1");
     assert!(!env_opt_out());
-    std::env::remove_var("AGERE_ENABLE_FILE_AUTOCOMPLETE");
+    crate::env::remove_var("AGERE_ENABLE_FILE_AUTOCOMPLETE");
     assert!(!env_opt_out());
 }

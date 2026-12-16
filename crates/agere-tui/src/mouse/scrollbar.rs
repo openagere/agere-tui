@@ -2,7 +2,7 @@
 
 use ratatui::layout::Rect;
 
-use super::{contains, MouseRegion, MouseTarget};
+use super::{MouseRegion, MouseTarget, contains};
 use crate::app::App;
 use crate::selection;
 use crate::ui::scrollbar::{Side, State};

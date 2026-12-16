@@ -6,8 +6,8 @@ use tokio::sync::mpsc;
 
 use super::clear::clear_history;
 use super::simple::{
-    add_text, copy_last_agent_message, help_text, read_log, reload_config, rename_session, whoami,
-    DATA_RETENTION_MESSAGE,
+    DATA_RETENTION_MESSAGE, add_text, copy_last_agent_message, help_text, read_log, reload_config,
+    rename_session, whoami,
 };
 use super::stress;
 use super::submission::clear_and_remember;

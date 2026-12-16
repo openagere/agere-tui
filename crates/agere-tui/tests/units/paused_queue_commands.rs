@@ -75,7 +75,9 @@ async fn compact_is_refused_on_a_paused_queue() {
     assert_eq!(wired.app.chat_input.full_text(), "/compact");
     assert_eq!(
         notice_text(&wired.app),
-        Some("Slash commands cannot be queued — send the held prompts with Enter or remove them first."),
+        Some(
+            "Slash commands cannot be queued — send the held prompts with Enter or remove them first."
+        ),
     );
     assert!(wired.sent_frames().await.is_empty());
 }
@@ -87,8 +89,10 @@ async fn shell_commands_still_wait_for_a_paused_queue() {
     assert!(!wired.submit("!ls"));
 
     assert_eq!(wired.app.chat_input.full_text(), "!ls");
-    assert!(notice_text(&wired.app)
-        .is_some_and(|text| text.starts_with("Shell commands cannot be queued")));
+    assert!(
+        notice_text(&wired.app)
+            .is_some_and(|text| text.starts_with("Shell commands cannot be queued"))
+    );
     assert!(wired.sent_frames().await.is_empty());
 }
 

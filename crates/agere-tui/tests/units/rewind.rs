@@ -10,7 +10,7 @@ use serde_json::json;
 
 use crate::common::entries::{msg, user};
 use crate::support::key;
-use crate::support::wired::{generating, Wired};
+use crate::support::wired::{Wired, generating};
 
 /// An idle session whose transcript holds `hello` (u0) and `world` (u1),
 /// optionally with a local command status row between them.

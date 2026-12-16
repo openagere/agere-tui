@@ -6,7 +6,7 @@ use agere_tui::app::App;
 use agere_tui::post_ready::AccountReads;
 use agere_tui::ui::footer_gauge::Usage;
 use agere_tui::usage_gauge::{self, AccountRead};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn reads(budget: Value) -> AccountReads {
     AccountReads {

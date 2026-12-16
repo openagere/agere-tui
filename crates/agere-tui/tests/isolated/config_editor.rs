@@ -6,8 +6,8 @@ use agere_tui::mouse::{self, MouseTarget};
 use agere_tui::ui;
 use agere_tui::{config_edit, config_fields};
 use crossterm::event::MouseEventKind;
-use ratatui::backend::TestBackend;
 use ratatui::Terminal;
+use ratatui::backend::TestBackend;
 use serde_json::json;
 
 fn enum_field(value: &str) -> ConfigField {

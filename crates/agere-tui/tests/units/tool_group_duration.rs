@@ -1,7 +1,7 @@
 //! A settled tool group's header ends with how long its calls took.
 
 use agere_tui::transcript::Transcript;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::entries::{self, assistant};
 use crate::support::live;

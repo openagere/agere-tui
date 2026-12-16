@@ -8,10 +8,10 @@ use crate::config_fields::{ConfigField, Loaded};
 pub(super) fn record(app: &App, loaded: &Loaded) {
     let before = voice_mode(&app.config_screen.fields);
     let after = voice_mode(&loaded.fields);
-    if let (Some(before), Some(after)) = (before, after) {
-        if before != after {
-            crate::telemetry::voice_mode_toggled(app, after);
-        }
+    if let (Some(before), Some(after)) = (before, after)
+        && before != after
+    {
+        crate::telemetry::voice_mode_toggled(app, after);
     }
 }
 

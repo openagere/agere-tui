@@ -11,15 +11,15 @@
 
 use crate::onboarding_common::fake_server;
 
-use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use agere_tui::cli::StartupResume;
 use agere_tui::event_handler::apply_startup_event;
 use agere_tui::server::{AgentConfig, Client};
-use agere_tui::setup::wizard::actions::{handle_onboarding_action, Close};
+use agere_tui::setup::wizard::actions::{Close, handle_onboarding_action};
 use agere_tui::setup::wizard::{Action, OnboardingState};
-use agere_tui::startup::{handshake, initialize_connection, HandshakeParams, StartupEvent};
+use agere_tui::startup::{HandshakeParams, StartupEvent, handshake, initialize_connection};
 use serde_json::json;
 
 use fake_server::requests;

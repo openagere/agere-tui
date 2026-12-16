@@ -1,10 +1,10 @@
 //! `/proxy-setup` bottom-app: title, a label and input per variable, help line.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::{scrollbar, theme};

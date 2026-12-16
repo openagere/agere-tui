@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use agere_tui::app::App;
 use agere_tui::model_picker;
 use agere_tui::model_selection;
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::thinking_picker;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::stub;
 

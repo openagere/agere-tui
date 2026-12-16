@@ -10,13 +10,13 @@ mod rename;
 mod row_text;
 mod title;
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::{hint_line, search_field, theme};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
-use crate::mouse::{register_region, MouseTarget};
+use crate::hints::{self, Hint, action, key};
+use crate::mouse::{MouseTarget, register_region};
 use crate::selection::{Folds, RegionId};
 
 /// List rows the unfolded hints always leave.

@@ -14,8 +14,8 @@ fn log_path() -> PathBuf {
 #[test]
 fn writes_only_what_the_effective_level_admits() {
     // Isolated from the developer's own environment.
-    std::env::remove_var("LOG_LEVEL");
-    std::env::remove_var("DEBUG_MODE");
+    crate::env::remove_var("LOG_LEVEL");
+    crate::env::remove_var("DEBUG_MODE");
 
     let path = log_path();
     let _ = std::fs::remove_file(&path);

@@ -2,7 +2,7 @@
 
 use super::add::Add;
 use super::rows::label;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::server::TrustFolderCandidate;
 
 /// How a line of the add view reads.
@@ -62,7 +62,9 @@ pub fn details(add: &Add) -> Vec<(Tone, String)> {
     }
     let mut out = vec![(
         Tone::Warning,
-        format!("Trusting {path} trusts every folder inside it too, unless it is explicitly untrusted: their AGENTS.md, .agere/ and .agents/ config loads the next time Agere starts."),
+        format!(
+            "Trusting {path} trusts every folder inside it too, unless it is explicitly untrusted: their AGENTS.md, .agere/ and .agents/ config loads the next time Agere starts."
+        ),
     )];
     if let Some(root) = candidate.trusted_by.as_deref() {
         let root = label(root);

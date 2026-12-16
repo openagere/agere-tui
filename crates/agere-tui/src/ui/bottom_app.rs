@@ -1,7 +1,7 @@
 //! Shared frame of every bottom app, which keeps all its text selectable.
 
-use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::Frame;
+use ratatui::layout::{Constraint, Layout, Rect};
 
 use super::{bottom_bar, goal_row, selection, theme};
 use crate::app::App;

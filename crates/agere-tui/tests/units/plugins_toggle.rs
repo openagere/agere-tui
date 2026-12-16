@@ -3,7 +3,7 @@
 use agere_tui::app::App;
 use agere_tui::hints::action;
 use agere_tui::plugins::rows::{self, Row};
-use agere_tui::plugins::{self, text, Event};
+use agere_tui::plugins::{self, Event, text};
 use agere_tui::server::{LocalPluginSummary, PluginCatalogState};
 use crossterm::event::KeyCode;
 use serde_json::json;

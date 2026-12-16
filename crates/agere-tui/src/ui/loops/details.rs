@@ -1,7 +1,7 @@
 //! The highlighted loop's instructions: wrapped in full, scrolled on their own, a new loop starting at the top.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use crate::app::App;
 use crate::loops::{schedule, selected};

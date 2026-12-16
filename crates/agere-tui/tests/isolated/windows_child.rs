@@ -13,11 +13,11 @@ use agere_tui::server::{ChildHandle, Client, Launch, SHUTDOWN_GRACE};
 use tempfile::TempDir;
 use windows_sys::Win32::Foundation::{WAIT_OBJECT_0, WAIT_TIMEOUT};
 use windows_sys::Win32::System::Console::{
-    AllocConsole, FreeConsole, GenerateConsoleCtrlEvent, SetConsoleCtrlHandler, CTRL_C_EVENT,
+    AllocConsole, CTRL_C_EVENT, FreeConsole, GenerateConsoleCtrlEvent, SetConsoleCtrlHandler,
 };
 use windows_sys::Win32::System::Threading::{
-    OpenProcess, TerminateProcess, WaitForSingleObject, CREATE_NEW_PROCESS_GROUP,
-    PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
+    CREATE_NEW_PROCESS_GROUP, OpenProcess, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
+    TerminateProcess, WaitForSingleObject,
 };
 
 const DEADLINE: Duration = Duration::from_secs(10);
@@ -115,10 +115,10 @@ impl Drop for Process {
 async fn ready_process(directory: &Path, name: &str) -> Process {
     tokio::time::timeout(DEADLINE, async {
         loop {
-            if let Ok(text) = std::fs::read_to_string(directory.join(name)) {
-                if let Ok(pid) = text.parse() {
-                    return Process::open(pid);
-                }
+            if let Ok(text) = std::fs::read_to_string(directory.join(name))
+                && let Ok(pid) = text.parse()
+            {
+                return Process::open(pid);
             }
             tokio::time::sleep(Duration::from_millis(10)).await;
         }

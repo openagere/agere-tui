@@ -34,15 +34,15 @@ pub async fn resolve_tenant_domains(
     let Some(whoami) = fetch(console_base_url, api_key, enable_system_trust_store).await else {
         return (provider, agere_base_url);
     };
-    if let Some(api_base) = whoami.api_base.as_deref() {
-        if let Some(sanitized) = sanitize_tenant_url(api_base) {
-            provider.api_base = format!("{sanitized}/v1");
-        }
+    if let Some(api_base) = whoami.api_base.as_deref()
+        && let Some(sanitized) = sanitize_tenant_url(api_base)
+    {
+        provider.api_base = format!("{sanitized}/v1");
     }
-    if let Some(agere_base) = whoami.agere_base.as_deref() {
-        if let Some(sanitized) = sanitize_tenant_url(agere_base) {
-            agere_base_url = sanitized;
-        }
+    if let Some(agere_base) = whoami.agere_base.as_deref()
+        && let Some(sanitized) = sanitize_tenant_url(agere_base)
+    {
+        agere_base_url = sanitized;
     }
     (provider, agere_base_url)
 }

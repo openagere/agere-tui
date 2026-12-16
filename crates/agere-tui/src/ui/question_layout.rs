@@ -1,8 +1,8 @@
 //! Scrollable rendering for pre-wrapped question-app rows.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::Frame;
 
 use super::theme::{self, on_bg};
 use super::{popup_box, runs, scrollbar};

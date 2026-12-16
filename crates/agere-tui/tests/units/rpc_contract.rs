@@ -1,15 +1,15 @@
 //! Wire-contract skew tolerance and request round-trips (ADR-0014).
 
 use agere_tui::server::{
-    method, notification, AgentSafety, AgentSummary, AgentSwitchParams, AgentType,
-    ApprovalCallback, ApprovalPolicySummary, ApprovalPolicySwitchParams, ContentBlock,
-    FeedbackAction, FeedbackRecordParams, FeedbackShouldShowParams, FeedbackShouldShowResponse,
+    AgentSafety, AgentSummary, AgentSwitchParams, AgentType, ApprovalCallback,
+    ApprovalPolicySummary, ApprovalPolicySwitchParams, ContentBlock, FeedbackAction,
+    FeedbackRecordParams, FeedbackShouldShowParams, FeedbackShouldShowResponse, HISTORY_LIMIT,
     HistoryEntry, Incoming, InitializeParams, MCPSourceKind, MCPSourceStatus, MCPState,
     PublicSessionState, Request, SessionStartParams, TelemetryRecordParams, TurnEnqueueParams,
     TurnInputEntry, UserAnswer, UserQuestionRequest, UserQuestionResult, WorkspaceTrustDetails,
-    WorkspaceTrustStatusResponse, HISTORY_LIMIT,
+    WorkspaceTrustStatusResponse, method, notification,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[test]
 fn method_names_pin_the_wire_contract() {

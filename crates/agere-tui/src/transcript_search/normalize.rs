@@ -1,7 +1,7 @@
 //! Exact substring matching over Unicode-normalized text with grapheme-aligned span mapping back to the original string.
 
-use unicode_normalization::char::is_combining_mark;
 use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 use unicode_segmentation::UnicodeSegmentation;
 
 /// A normalized string paired with the original byte span of the grapheme cluster that produced each normalized byte.

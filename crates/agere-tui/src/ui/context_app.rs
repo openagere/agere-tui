@@ -2,13 +2,13 @@
 //! (two rows, `▌` half cells for twice the resolution, the buffer hatched on the
 //! track, `▼ auto-compact` over the threshold), then a left-aligned legend.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
-use ratatui::Frame;
 
-use super::context_bar::{self, percent, Segment};
+use super::context_bar::{self, Segment, percent};
 use super::theme::{self, on_bg};
 use super::{bottom_app, hint_line};
 use crate::app::App;

@@ -1,7 +1,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
-use super::{resolve, Flow};
+use super::{Flow, resolve};
 use crate::selection::Granularity;
 
 const AREA: Rect = Rect::new(0, 0, 20, 2);

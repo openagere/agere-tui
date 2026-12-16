@@ -1,6 +1,6 @@
 //! Session-artifact labels, latest-first list, count label and the artifacts modal's highlight state.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use agere_tui::app::App;
 use agere_tui::artifacts;

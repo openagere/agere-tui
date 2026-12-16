@@ -3,11 +3,11 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{schedule, Event};
+use super::{Event, schedule};
 use crate::app::App;
-use crate::server::{method, Client, RequestFailure, ScheduledLoop};
+use crate::server::{Client, RequestFailure, ScheduledLoop, method};
 use crate::telemetry::{bmap, enqueue, event};
 
 /// Send `method` in the background; false when there is no event loop to answer.

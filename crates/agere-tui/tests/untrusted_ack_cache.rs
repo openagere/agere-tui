@@ -3,6 +3,9 @@
 use agere_tui::startup::banners::untrusted_warning;
 use serde_json::json;
 
+#[path = "common/env.rs"]
+mod env;
+
 /// Each test owns this process's AGERE_HOME; the lock keeps threaded runs apart.
 static CACHE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
@@ -15,7 +18,7 @@ fn with_isolated_cache(name: &str, check: impl FnOnce()) {
     ));
     let _ = std::fs::remove_dir_all(&home);
     std::fs::create_dir_all(&home).unwrap();
-    std::env::set_var("AGERE_HOME", &home);
+    crate::env::set_var("AGERE_HOME", &home);
     check();
     let _ = std::fs::remove_dir_all(&home);
 }

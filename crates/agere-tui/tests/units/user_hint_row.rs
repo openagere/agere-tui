@@ -5,7 +5,7 @@ use agere_tui::clock;
 use agere_tui::todo_tracker::{TodoItem, TodoStatus};
 use agere_tui::ui::{self, notice};
 use agere_tui::user_hints::catalog::TipContext;
-use agere_tui::user_hints::{Mode, UserHints, COMPLETION_MIN_TURN, WORKING_DELAY};
+use agere_tui::user_hints::{COMPLETION_MIN_TURN, Mode, UserHints, WORKING_DELAY};
 
 use crate::support::wired::generating;
 use crate::support::{render, rows};

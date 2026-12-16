@@ -1,7 +1,7 @@
 //! Subagent completion notifications attach to the matching effect.
 
 use agere_tui::transcript::Transcript;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn add(transcript: &mut Transcript, entry: Value) {
     transcript.add(&json!({"entry": entry}));

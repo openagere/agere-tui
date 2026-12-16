@@ -48,9 +48,14 @@ fn rewrites_a_pasted_absolute_image_path() {
     let dir = TestDir::new();
     let image = dir.image("shot.png");
 
+    let expected = if cfg!(windows) {
+        quoted(&image)
+    } else {
+        format!("@{}", image.display())
+    };
     assert_eq!(
         maybe_prepend_at_for_image_path(&image.display().to_string()),
-        format!("@{}", image.display())
+        expected
     );
 }
 

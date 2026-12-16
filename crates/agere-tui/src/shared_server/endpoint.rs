@@ -9,7 +9,7 @@ use std::time::Duration;
 use serde::Deserialize;
 use tokio::io::{AsyncRead, AsyncWrite};
 
-use super::hello::{self, HelloAnswer, HelloFailure, HelloRequest, HELLO_TIMEOUT};
+use super::hello::{self, HELLO_TIMEOUT, HelloAnswer, HelloFailure, HelloRequest};
 
 /// Where one rendezvous key's server is found.
 #[derive(Clone, Debug, PartialEq, Eq)]

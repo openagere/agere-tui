@@ -1,7 +1,7 @@
 //! The PR window: number/title/state rows, highlight by id, keys, state colors and session switches.
 
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use agere_tui::app::{App, Status};
 use agere_tui::artifacts;

@@ -4,9 +4,9 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use super::actions::{plural, status};
-use super::model::{space, Estimate, Space};
+use super::model::{Estimate, Space, space};
 use super::outcome::{apply_answer, kept_row};
-use super::{report, request, warn, View};
+use super::{View, report, request, warn};
 use crate::app::App;
 use crate::server::{
     Client, StorageLeftoverKept, StorageLeftoversCleanParams, StorageLeftoversCleanResponse,

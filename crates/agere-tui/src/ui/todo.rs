@@ -1,10 +1,10 @@
 //! The docked right plan panel Cmd/Alt+\ toggles from the prompt.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Padding, Paragraph};
-use ratatui::Frame;
 
 use super::super::mouse::{self, MouseTarget};
 use super::theme;

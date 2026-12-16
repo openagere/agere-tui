@@ -9,7 +9,7 @@ use super::config::{agent_config, start_params};
 use super::drive::WorkEnd;
 use crate::cli::{HeadlessOptions, HeadlessSession};
 use crate::run_export::RunOutcome;
-use crate::server::{method, Client, RpcError};
+use crate::server::{Client, RpcError, method};
 use crate::startup::{continue_params, resume_params};
 
 /// The headless run's session history page, as on `session/start`.

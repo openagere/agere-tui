@@ -48,7 +48,7 @@ fn status_rows(app: &MCPApp, source: &MCPSourceSummary) -> Option<Vec<Row>> {
                 before: "Set up credentials in the Agere dashboard, then press ".to_owned(),
                 key: "r".to_owned(),
                 after: " to refresh.".to_owned(),
-            }])
+            }]);
         }
         _ => {}
     }

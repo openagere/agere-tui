@@ -5,8 +5,8 @@
 //! `eventId`. The notification stream keeps draining meanwhile, and a read that does not answer
 //! in time counts as a failed one.
 
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -14,7 +14,7 @@ use serde_json::json;
 
 use crate::app::{App, Status};
 use crate::server::{
-    method, notification, Client, Notification, PublicSessionState, PublicTurn, HISTORY_LIMIT,
+    Client, HISTORY_LIMIT, Notification, PublicSessionState, PublicTurn, method, notification,
 };
 use crate::session_state::{self, Adopt};
 
@@ -210,11 +210,11 @@ enum Verdict {
 pub fn intercept(app: &mut App, client: &Arc<Client>, event: &Notification) -> bool {
     // The user moved to another session during the read: read that one now rather than hold its
     // events until the first read answers or times out.
-    if let Gate::Reading { session_id, .. } = &app.session.resync {
-        if app.session.session_id.as_deref() != Some(session_id.as_str()) {
-            tracing::debug!("session changed during the resync read; reading the current one");
-            catch_up(app, client);
-        }
+    if let Gate::Reading { session_id, .. } = &app.session.resync
+        && app.session.session_id.as_deref() != Some(session_id.as_str())
+    {
+        tracing::debug!("session changed during the resync read; reading the current one");
+        catch_up(app, client);
     }
     match verdict(app, event) {
         Verdict::Apply => false,
@@ -245,10 +245,10 @@ pub fn intercept(app: &mut App, client: &Arc<Client>, event: &Notification) -> b
 
 fn verdict(app: &mut App, event: &Notification) -> Verdict {
     // Caught up with a session the user has left: the cut-off is that session's only.
-    if let Gate::Caught { session_id, .. } = &app.session.resync {
-        if app.session.session_id.as_deref() != Some(session_id.as_str()) {
-            app.session.resync = Gate::Idle;
-        }
+    if let Gate::Caught { session_id, .. } = &app.session.resync
+        && app.session.session_id.as_deref() != Some(session_id.as_str())
+    {
+        app.session.resync = Gate::Idle;
     }
     let method = event.method.as_str();
     // A compatibility notice the read's `retrying` covers; its last value may be stale.
@@ -401,7 +401,9 @@ pub fn apply_event(app: &mut App, client: &Arc<Client>, event: Event) {
             } else if attempt < MAX_READS {
                 read_runtime(app, client, session_id, attempt + 1);
             } else {
-                tracing::warn!("runtime read after connection/resync failed twice; config changes made during the pause are not shown");
+                tracing::warn!(
+                    "runtime read after connection/resync failed twice; config changes made during the pause are not shown"
+                );
             }
         }
     }

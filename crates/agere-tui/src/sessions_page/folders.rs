@@ -1,6 +1,6 @@
 //! The folders column: which folder the sessions column lists, and which column has the keys.
 
-use super::{preview, Column};
+use super::{Column, preview};
 use crate::app::App;
 
 /// From this page width the folders column shows beside the list.

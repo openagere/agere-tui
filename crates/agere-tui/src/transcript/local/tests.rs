@@ -1,4 +1,4 @@
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::{add_message, add_pending_prompt, drop_unconfirmed_prompts, promote_prompts};
 use crate::server::{HistoryEntry, MessageContent, PublicSessionState};

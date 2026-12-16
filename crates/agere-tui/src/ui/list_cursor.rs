@@ -1,8 +1,8 @@
 //! List cursor convention: the focused row is a bold block-cursor bar; a green `›` marks the current value.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
-use ratatui::Frame;
 
 use super::theme;
 
@@ -66,11 +66,7 @@ pub(crate) fn current_color() -> Color {
 
 /// The `›`/blank marker for a row.
 pub(crate) fn marker(current: bool) -> &'static str {
-    if current {
-        CURRENT
-    } else {
-        BLANK
-    }
+    if current { CURRENT } else { BLANK }
 }
 
 /// A marked row's prologue: the bar across `row` when highlighted and the marker at its start; returns its `(text, name, dim)` styles, the name bold on the current row.

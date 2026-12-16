@@ -2,7 +2,7 @@
 
 use std::io;
 
-use super::{unreached, Attempt};
+use super::{Attempt, unreached};
 use crate::shared_server::hello::HelloFailure;
 use crate::shared_server::report::endpoint_closed;
 

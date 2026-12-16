@@ -1,17 +1,17 @@
 //! Browser sign-in step tracker, URL copy help, and centered wizard hints.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
-use ratatui::Frame;
 
-use super::panel::{render, Hint, Row, Subtitle};
+use super::panel::{Hint, Row, Subtitle, render};
 use crate::app::App;
-use crate::setup::wizard::sign_in::{
-    max_detail_lines, step_detail_lines, BrowserSignInState, SignInStep, SignInVariant, STEP_TITLES,
-};
 use crate::setup::wizard::OnboardingState;
+use crate::setup::wizard::sign_in::{
+    BrowserSignInState, STEP_TITLES, SignInStep, SignInVariant, max_detail_lines, step_detail_lines,
+};
 use crate::ui::theme;
 
 /// The sign-in URL fallback prefix that precedes the raw URL once the copy key revealed it.

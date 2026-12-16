@@ -2,7 +2,7 @@
 
 use agere_tui::app::App;
 use agere_tui::input_modes::InputMode;
-use agere_tui::reverse_search::{match_ranges, matching, Status, VOICE_MOVED};
+use agere_tui::reverse_search::{Status, VOICE_MOVED, match_ranges, matching};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::support::{ctrl, press, send_key, type_text};

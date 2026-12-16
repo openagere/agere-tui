@@ -4,7 +4,7 @@ use agere_tui::older_history::parse_page;
 use agere_tui::server::PublicSessionState;
 use agere_tui::transcript::{HistoryCursor, Transcript};
 use agere_tui::utils::transcript_cache::{EntryGeometry, TranscriptCache};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn message(index: usize) -> Value {
     json!({"id": format!("message-{index}"), "type": "message", "role": "assistant",

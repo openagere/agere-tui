@@ -119,23 +119,23 @@ impl Session {
     /// the subfolder (`feature › agere`).
     pub fn location(&self) -> Option<String> {
         let mut parts: Vec<String> = Vec::new();
-        if let (Some(root), Some(checkout)) = (&self.repository_root, &self.checkout_root) {
-            if checkout != root {
-                parts.push(name_of(checkout));
-            }
+        if let (Some(root), Some(checkout)) = (&self.repository_root, &self.checkout_root)
+            && checkout != root
+        {
+            parts.push(name_of(checkout));
         }
         let base = self
             .checkout_root
             .as_ref()
             .or(self.repository_root.as_ref());
-        if let (Some(base), Some(cwd)) = (base, &self.cwd) {
-            if let Ok(inner) = std::path::Path::new(cwd).strip_prefix(base) {
-                parts.extend(
-                    inner
-                        .components()
-                        .map(|part| part.as_os_str().to_string_lossy().into_owned()),
-                );
-            }
+        if let (Some(base), Some(cwd)) = (base, &self.cwd)
+            && let Ok(inner) = std::path::Path::new(cwd).strip_prefix(base)
+        {
+            parts.extend(
+                inner
+                    .components()
+                    .map(|part| part.as_os_str().to_string_lossy().into_owned()),
+            );
         }
         if self.branch().is_some() && parts.first().map(String::as_str) == self.branch() {
             parts.remove(0);

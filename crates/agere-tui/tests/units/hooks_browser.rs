@@ -4,7 +4,7 @@ use agere_tui::app::App;
 use agere_tui::chat_input::Action;
 use agere_tui::hooks::form::{Form, FormField};
 use agere_tui::hooks::rows::{self, Row};
-use agere_tui::hooks::{apply_event, Change, Event};
+use agere_tui::hooks::{Change, Event, apply_event};
 use agere_tui::server::{HookEntry, HookFile, HooksList};
 
 fn hook(name: &str, kind: &str) -> HookEntry {
@@ -297,7 +297,7 @@ fn a_reread_after_the_browser_closed_leaves_it_closed() {
 
 #[test]
 fn the_events_are_the_loaders() {
-    use agere_tui::hooks::kinds::{strict_kinds, KINDS};
+    use agere_tui::hooks::kinds::{KINDS, strict_kinds};
     use std::collections::BTreeSet;
     // The fixture is checked out with CRLF on Windows; the section markers use LF.
     let models = include_str!("../fixtures/hooks/models.py").replace("\r\n", "\n");

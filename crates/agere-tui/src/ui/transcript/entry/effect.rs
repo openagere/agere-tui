@@ -6,10 +6,10 @@ use unicode_width::UnicodeWidthStr;
 
 use super::super::super::{pulse, theme};
 use super::super::diff;
-use super::bordered::{prefix, BORDER_WIDTH};
+use super::bordered::{BORDER_WIDTH, prefix};
 use super::effect_body::{push_edit_diff, push_effect_body, push_todo_body};
 use super::expand_marker;
-use crate::selection::{fold, Fold};
+use crate::selection::{Fold, fold};
 use crate::server::BodyLine;
 use crate::ui::markdown::LinkedLines;
 use crate::utils::{clean::clean_output, text};
@@ -151,7 +151,7 @@ pub(super) fn push_effect(
             spans
         };
         let mut rows = rows.into_iter().enumerate();
-        spans.extend(row_spans(0, rows.next().unwrap_or_default().1 .0));
+        spans.extend(row_spans(0, rows.next().unwrap_or_default().1.0));
         hanging = rows
             .map(|(index, (row, gap))| {
                 // The gutter cells are prefixed once the body below is known.

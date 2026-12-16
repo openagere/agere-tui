@@ -19,7 +19,7 @@ use serde_json::Value;
 use crate::cli::{StartModel, StartupResume};
 use crate::server::signal::ShutdownSignal;
 use crate::server::{AgentConfig, ChildHandle, Client, Launch, Notification, WorktreeInput};
-use crate::startup::{handshake, StartupEvent};
+use crate::startup::{StartupEvent, handshake};
 
 /// The settle is normally seconds (a fetch capped at 10s plus the checkout);
 /// the bound only exists so a server that never announces cannot hang the
@@ -62,11 +62,7 @@ pub fn settle_cwd(params: &Value) -> Option<String> {
             _ => {}
         }
     }
-    if moved {
-        cwd
-    } else {
-        None
-    }
+    if moved { cwd } else { None }
 }
 
 /// The worktree the settle announced (`/worktree` replace), as tracked info.

@@ -4,16 +4,16 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 use std::time::Duration;
 
-use anyhow::{bail, Context, Result};
-use serde_json::{json, Value};
+use anyhow::{Context, Result, bail};
+use serde_json::{Value, json};
 
 use crate::external_url;
 pub mod add_args;
 
-use crate::server::deadline::{within, REQUEST_TIMEOUT};
+use crate::server::deadline::{REQUEST_TIMEOUT, within};
 use crate::server::{
-    method, notification, signal, Client, ClientCapabilities, ClientInfo, InitializeParams, Launch,
-    RpcError,
+    Client, ClientCapabilities, ClientInfo, InitializeParams, Launch, RpcError, method,
+    notification, signal,
 };
 use add_args::McpAddArgs;
 
@@ -52,13 +52,12 @@ async fn run_command(command: &McpCommand, launch: Launch) -> Result<()> {
             biased;
             _ = shutdown.wait() => break Err(anyhow::anyhow!("interrupted")),
             Some(event) = notifications.recv() => {
-                if event.method == notification::MCP_AUTH_URL {
-                    if let Some(url) = event.params.get("url").and_then(Value::as_str) {
+                if event.method == notification::MCP_AUTH_URL
+                    && let Some(url) = event.params.get("url").and_then(Value::as_str) {
                         println!("Open this URL in your browser:\n\n  {url}");
                         io::stdout().flush()?;
                         external_url::open(url);
                     }
-                }
             }
             result = &mut operation => break result,
         }

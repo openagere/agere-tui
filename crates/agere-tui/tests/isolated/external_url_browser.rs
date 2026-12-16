@@ -28,9 +28,9 @@ fn setup(browser: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     fake_tool(dir.path(), "browser");
     fake_tool(dir.path(), "xdg-open");
-    std::env::remove_var("AGERE_E2E_ACTION_LOG");
-    std::env::set_var("PATH", dir.path());
-    std::env::set_var("BROWSER", browser);
+    crate::env::remove_var("AGERE_E2E_ACTION_LOG");
+    crate::env::set_var("PATH", dir.path());
+    crate::env::set_var("BROWSER", browser);
     dir
 }
 

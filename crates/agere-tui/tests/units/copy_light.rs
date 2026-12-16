@@ -4,9 +4,9 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 
+use agere_tui::ui::copy_light::CopyLight;
 use agere_tui::ui::copy_light::gradient::Gradient;
 use agere_tui::ui::copy_light::wave::{self, Light};
-use agere_tui::ui::copy_light::CopyLight;
 
 const SELECTION: [u8; 3] = [0x09, 0x44, 0x72];
 const ACCENT: [u8; 3] = [0xFA, 0x50, 0x0F];

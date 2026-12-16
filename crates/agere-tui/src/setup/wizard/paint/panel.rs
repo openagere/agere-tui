@@ -13,9 +13,9 @@
 //! paints them with the shared per-type painters. No screen holds row offsets
 //! of its own.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::browser_sign_in;
 use super::device_sign_in;

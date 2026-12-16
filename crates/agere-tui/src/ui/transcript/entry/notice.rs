@@ -6,7 +6,7 @@ use unicode_width::UnicodeWidthStr;
 
 use super::bordered::inset_prefix;
 use crate::goal::format::{self, NoticeTone};
-use crate::selection::{fold, Fold};
+use crate::selection::{Fold, fold};
 use crate::server::{NoticeDetail, NoticeEntry};
 use crate::ui::markdown::{self, LinkedLines, Sc};
 use crate::ui::theme;
@@ -29,7 +29,7 @@ pub(super) fn push_notice(
         match detail.kind.as_deref() {
             Some("hook_completed") => return push_hook_message(lines, detail, width, grouped),
             Some("goal") if !local => {
-                return push_goal(lines, detail, &notice.message, width, selected)
+                return push_goal(lines, detail, &notice.message, width, selected);
             }
             _ => {}
         }

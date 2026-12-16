@@ -4,7 +4,7 @@ use std::io::Write;
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use crate::terminal_probe::{direct_terminal, replace_palette, Palette, PALETTE_QUERY};
+use crate::terminal_probe::{PALETTE_QUERY, Palette, direct_terminal, replace_palette};
 use crate::ui::theme::color_system::truecolor;
 
 const TIMEOUT: Duration = Duration::from_millis(500);

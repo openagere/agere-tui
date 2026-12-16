@@ -2,8 +2,8 @@
 
 use agere_tui::app::App;
 use agere_tui::ui::theme;
-use ratatui::backend::TestBackend;
 use ratatui::Terminal;
+use ratatui::backend::TestBackend;
 
 use crate::support::{message, session_state};
 

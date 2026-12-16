@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, RwLock};
 
-use super::{apply, Loaded, Plugin, ReadState};
+use super::{Loaded, Plugin, ReadState, apply};
 use crate::app::App;
 use crate::utils::file_index::FileIndex;
 

@@ -1,8 +1,8 @@
 //! The pre-boot welcome screen says the boot is converging, not "Press Enter".
 
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 
 use agere_tui::app::App;
 use agere_tui::setup::wizard::paint;

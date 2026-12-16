@@ -3,7 +3,7 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::{chat_input, keymap};
 
 /// Ignore excess input beyond this UTF-8 byte bound.

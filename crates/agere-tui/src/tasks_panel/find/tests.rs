@@ -1,6 +1,6 @@
 //! Matches in a task's output, and stepping between them like a pager.
 
-use super::{find, Find};
+use super::{Find, find};
 use crate::tasks_panel::Output;
 
 fn lines(lines: &[&str]) -> Vec<String> {

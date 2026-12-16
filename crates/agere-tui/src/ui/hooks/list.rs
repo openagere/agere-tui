@@ -5,7 +5,7 @@ use ratatui::style::Modifier;
 use crate::hooks::rows::{self, Row};
 use crate::hooks::{Confirm, State};
 use crate::server::{HookEntry, HookFile};
-use crate::ui::visual_lines::{option_lines, text, wrap_folded, wrap_indented, VisualLine};
+use crate::ui::visual_lines::{VisualLine, option_lines, text, wrap_folded, wrap_indented};
 use crate::ui::{list_cursor, theme};
 use crate::utils::paths::collapse_home;
 use crate::utils::text::ellipsize;

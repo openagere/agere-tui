@@ -127,11 +127,12 @@ fn sync_files_applies_an_index_update_that_landed_after_the_keys() {
 
     completion_manager::sync_files(&mut app);
 
-    assert!(app
-        .completion
-        .entries
-        .iter()
-        .any(|entry| entry.label == "@Cargo.toml"));
+    assert!(
+        app.completion
+            .entries
+            .iter()
+            .any(|entry| entry.label == "@Cargo.toml")
+    );
     assert!(!app.completion.files.changes.has_changed().unwrap());
     app.completion.files.stop();
     let _ = std::fs::remove_dir_all(&root);

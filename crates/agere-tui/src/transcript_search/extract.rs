@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crate::server::{AgentResultOutcome, CheckpointEntry, EffectEntry, HistoryEntry, NoticeEntry};
 use crate::transcript::grouping;
-use crate::transcript::{split_loop_prompt, TranscriptEntry};
+use crate::transcript::{TranscriptEntry, split_loop_prompt};
 use crate::ui::markdown;
 use crate::ui::transcript::{occurrences, unified_diff};
 use crate::utils::clean::clean_output;
@@ -161,13 +161,13 @@ fn seg(text: String, strip_markdown: bool, in_body: bool) -> RawSegment {
 
 fn checkpoint_text(checkpoint: &CheckpointEntry) -> Option<String> {
     let cwd = |key| checkpoint.details.get(key).and_then(|value| value.as_str());
-    if checkpoint.kind == grouping::RELOCATION {
-        if let Some(to) = cwd("cwd") {
-            return Some(markdown::plain(&crate::commands::cd::moved_text(
-                cwd("previousCwd"),
-                to,
-            )));
-        }
+    if checkpoint.kind == grouping::RELOCATION
+        && let Some(to) = cwd("cwd")
+    {
+        return Some(markdown::plain(&crate::commands::cd::moved_text(
+            cwd("previousCwd"),
+            to,
+        )));
     }
     checkpoint.message.clone()
 }

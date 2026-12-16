@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use base64::{engine::general_purpose::STANDARD, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use sha2::{Digest, Sha256};
 
 /// Maximum wire length of one OSC 7577 escape sequence in bytes.

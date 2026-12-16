@@ -40,7 +40,7 @@ impl Machine {
             .tempdir_in("/tmp")
             .unwrap();
         // This process computes the rendezvous the CLI will: same home, build and user.
-        std::env::set_var("AGERE_HOME", home.path());
+        crate::env::set_var("AGERE_HOME", home.path());
         let agere_home = resolved_agere_home().unwrap();
         // SAFETY: no preconditions.
         let euid = unsafe { libc::geteuid() };

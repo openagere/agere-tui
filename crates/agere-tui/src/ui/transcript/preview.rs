@@ -2,15 +2,15 @@
 
 use std::collections::HashSet;
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
-use super::document::{push_rows, Painted};
+use super::Outline;
+use super::document::{Painted, push_rows};
 use super::entry::{self, ExpansionView, QueueView};
 use super::layout::{self, DetailsContext};
 use super::sticky;
-use super::viewport::{document_height, render, Hitmaps, Viewport};
-use super::Outline;
+use super::viewport::{Hitmaps, Viewport, document_height, render};
 use crate::selection::{Fold, RowChrome, RowSpan};
 use crate::transcript::Transcript;
 use crate::ui::{markdown, theme};

@@ -5,9 +5,9 @@ use std::sync::Arc;
 
 use super::actions::{plural, status, title_of};
 use super::leftovers::kept_text;
-use super::model::{space, Estimate, Space};
+use super::model::{Estimate, Space, space};
 use super::outcome::{apply_answer, kept_row};
-use super::{report, request, View};
+use super::{View, report, request};
 use crate::app::App;
 use crate::server::{Client, StorageSessionsDeleteResponse, StorageSnapshot};
 

@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 
 use agere_tui::app::{App, Status};
-use agere_tui::sessions_page::model::{build, Line, Query, Sort};
+use agere_tui::sessions_page::model::{Line, Query, Sort, build};
 use agere_tui::sessions_page::row::Session;
-use agere_tui::sessions_page::{self, keys, Column, Trigger};
+use agere_tui::sessions_page::{self, Column, Trigger, keys};
 use crossterm::event::{KeyCode, KeyEvent};
 
 use crate::support::stub;
@@ -59,10 +59,11 @@ fn all_lists_every_session_by_activity_without_headers() {
     let toggled = HashSet::new();
     let view = build(&sessions, &[], &flat(&toggled, None));
     assert_eq!(ids(&view, &sessions), ["b1", "a2", "a1"]);
-    assert!(view
-        .lines
-        .iter()
-        .all(|line| matches!(line, Line::Row { .. })));
+    assert!(
+        view.lines
+            .iter()
+            .all(|line| matches!(line, Line::Row { .. }))
+    );
     let folders: Vec<_> = view
         .folders
         .iter()

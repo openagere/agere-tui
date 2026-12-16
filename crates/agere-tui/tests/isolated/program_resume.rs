@@ -12,7 +12,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use agere_tui::program_resume::compute_mac;
-use base64::{engine::general_purpose::STANDARD, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 
 const TEST_TOKEN: &str = "dummy-token-replace-me";
 

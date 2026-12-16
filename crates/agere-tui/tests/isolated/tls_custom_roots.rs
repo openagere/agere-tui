@@ -33,13 +33,13 @@ struct RestoreEnv(&'static str, Option<std::ffi::OsString>);
 impl RestoreEnv {
     fn set(name: &'static str, value: &str) -> Self {
         let previous = std::env::var_os(name);
-        std::env::set_var(name, value);
+        crate::env::set_var(name, value);
         Self(name, previous)
     }
 
     fn unset(name: &'static str) -> Self {
         let previous = std::env::var_os(name);
-        std::env::remove_var(name);
+        crate::env::remove_var(name);
         Self(name, previous)
     }
 }
@@ -47,8 +47,8 @@ impl RestoreEnv {
 impl Drop for RestoreEnv {
     fn drop(&mut self) {
         match self.1.take() {
-            Some(value) => std::env::set_var(self.0, value),
-            None => std::env::remove_var(self.0),
+            Some(value) => crate::env::set_var(self.0, value),
+            None => crate::env::remove_var(self.0),
         }
     }
 }

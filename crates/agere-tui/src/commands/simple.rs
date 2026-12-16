@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use crate::server::method;
 use crate::server::Client;
+use crate::server::method;
 use serde_json::Value;
 
-use super::event::{dispatch, reload_result, CommandEvent};
+use super::event::{CommandEvent, dispatch, reload_result};
 use super::provider_auth::{self, literal};
-use super::submission::{new_message_id, NOTICE_TIMEOUT_SECS};
+use super::submission::{NOTICE_TIMEOUT_SECS, new_message_id};
 use crate::app::{App, Severity};
 use crate::post_ready::{self, AccountReads};
 use crate::transcript::local;
@@ -120,12 +120,21 @@ pub(super) fn read_log(app: &mut App, client: &Arc<Client>) {
             Ok(value) if value.pointer("/log/enabled") == Some(&serde_json::Value::Bool(false)) => {
                 CommandEvent::Error("Session logging is disabled in configuration.".to_owned())
             }
-            Ok(value) if value.pointer("/log/persisted") != Some(&serde_json::Value::Bool(true)) => {
+            Ok(value)
+                if value.pointer("/log/persisted") != Some(&serde_json::Value::Bool(true)) =>
+            {
                 CommandEvent::Error("The current session has not been persisted yet.".to_owned())
             }
-            Ok(value) => match value.pointer("/log/path").and_then(serde_json::Value::as_str) {
-                Some(path) => CommandEvent::Result(format!("## Current Log Directory\n\n`{path}`\n\nYou can send this directory to share your interaction.")),
-                None => CommandEvent::Error("The current session has not been persisted yet.".to_owned()),
+            Ok(value) => match value
+                .pointer("/log/path")
+                .and_then(serde_json::Value::as_str)
+            {
+                Some(path) => CommandEvent::Result(format!(
+                    "## Current Log Directory\n\n`{path}`\n\nYou can send this directory to share your interaction."
+                )),
+                None => CommandEvent::Error(
+                    "The current session has not been persisted yet.".to_owned(),
+                ),
             },
             Err(error) => CommandEvent::Error(format!("Failed to read session log: {error}")),
         };

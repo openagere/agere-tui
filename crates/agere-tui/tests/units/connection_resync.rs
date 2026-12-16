@@ -5,11 +5,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use agere_tui::app::{App, Status};
-use agere_tui::commands::{compact_queue, CommandEvent};
+use agere_tui::commands::{CommandEvent, compact_queue};
 use agere_tui::event_handler::apply_notification;
 use agere_tui::server::{Client, Notification};
 use agere_tui::ui_event::UiEvent;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::io::{
     AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines, ReadHalf, WriteHalf,
 };
@@ -131,10 +131,10 @@ impl Harness {
     async fn pump(&mut self) {
         for _ in 0..20 {
             tokio::time::sleep(Duration::from_millis(20)).await;
-            if let Some(held) = self.held.take() {
-                if !apply_notification(&mut self.app, &self.client, &held) {
-                    self.held = Some(held);
-                }
+            if let Some(held) = self.held.take()
+                && !apply_notification(&mut self.app, &self.client, &held)
+            {
+                self.held = Some(held);
             }
             while self.held.is_none() {
                 let Ok(notification) = self.notifications.try_recv() else {
@@ -1180,10 +1180,11 @@ async fn a_config_warning_from_the_runtime_read_is_shown() {
         json!({"runtime": {"config": {"validationWarnings": ["Model 'toto' is not available."]}}});
     cli.answer(&runtime, answer).await;
     cli.pump().await;
-    assert!(cli
-        .app
-        .shown_config_warnings
-        .contains("Model 'toto' is not available."));
+    assert!(
+        cli.app
+            .shown_config_warnings
+            .contains("Model 'toto' is not available.")
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]

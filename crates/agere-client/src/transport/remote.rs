@@ -12,7 +12,7 @@ pub(crate) fn parse_remote_endpoint(uri: &str) -> Option<Result<Endpoint, Transp
             Err(err) => {
                 return Some(Err(TransportError::InvalidEndpoint(format!(
                     "{uri}: {err}"
-                ))))
+                ))));
             }
         };
         let Some(host) = parsed.host_str().filter(|h| !h.is_empty()) else {
@@ -69,13 +69,13 @@ mod ws {
     use futures::stream::{SplitSink, SplitStream};
     use futures::{SinkExt, StreamExt};
     use tokio::net::TcpStream;
+    use tokio_tungstenite::tungstenite::Message;
     use tokio_tungstenite::tungstenite::client::IntoClientRequest;
     use tokio_tungstenite::tungstenite::http::HeaderValue;
-    use tokio_tungstenite::tungstenite::Message;
-    use tokio_tungstenite::{connect_async, MaybeTlsStream, WebSocketStream};
+    use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async};
 
     use super::super::channel::{
-        check_frame_len, Transport, TransportError, TransportRead, TransportWrite,
+        Transport, TransportError, TransportRead, TransportWrite, check_frame_len,
     };
 
     type WsStream = WebSocketStream<MaybeTlsStream<TcpStream>>;

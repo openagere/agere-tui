@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 
 use ignore::{IncrementalIgnore, WalkBuilder};
-use notify::{event::ModifyKind, Event, EventKind};
+use notify::{Event, EventKind, event::ModifyKind};
 use tokio::sync::watch;
 
 use crate::utils::file_match;
@@ -21,7 +21,7 @@ mod metrics;
 
 pub use git::{git_ls_files, rebuild_index};
 pub use lifecycle::{
-    apply, env_opt_out, reconcile, watch_events, FileIndexAction, FileIndexHandle,
+    FileIndexAction, FileIndexHandle, apply, env_opt_out, reconcile, watch_events,
 };
 pub use metrics::BatchStats;
 

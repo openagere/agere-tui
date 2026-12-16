@@ -86,15 +86,17 @@ pub fn classify_osc11_response(response: &[u8]) -> Option<bool> {
 
 /// Complete OSC payloads only: an ESC starting another report is not a string terminator.
 pub(crate) fn osc_payloads(mut response: &[u8]) -> impl Iterator<Item = &[u8]> {
-    std::iter::from_fn(move || loop {
-        let start = response.windows(2).position(|w| w == b"\x1b]")?;
-        let payload = &response[start + 2..];
-        let end = payload
-            .iter()
-            .position(|&byte| matches!(byte, 0x07 | 0x1b))?;
-        response = &payload[end..];
-        if response.starts_with(b"\x07") || response.starts_with(b"\x1b\\") {
-            return Some(&payload[..end]);
+    std::iter::from_fn(move || {
+        loop {
+            let start = response.windows(2).position(|w| w == b"\x1b]")?;
+            let payload = &response[start + 2..];
+            let end = payload
+                .iter()
+                .position(|&byte| matches!(byte, 0x07 | 0x1b))?;
+            response = &payload[end..];
+            if response.starts_with(b"\x07") || response.starts_with(b"\x1b\\") {
+                return Some(&payload[..end]);
+            }
         }
     })
 }

@@ -14,8 +14,8 @@ fn log_path() -> PathBuf {
 
 #[tokio::test]
 async fn writes_child_stderr_to_the_log_file() {
-    std::env::remove_var("LOG_LEVEL");
-    std::env::remove_var("DEBUG_MODE");
+    crate::env::remove_var("LOG_LEVEL");
+    crate::env::remove_var("DEBUG_MODE");
 
     let path = log_path();
     let _ = std::fs::remove_file(&path);

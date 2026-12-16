@@ -1,14 +1,17 @@
 //! Unit tests for CLI invocation detection, resume argv reconstruction, and quit reasons.
 
+#[cfg(unix)]
 use std::ffi::OsStr;
+#[cfg(unix)]
 use std::path::Path;
 
 use agere_tui::cli::StartModel;
 use agere_tui::event_loop::QuitReason;
-use agere_tui::invocation::{build_resume_argv, Invocation, ResumeSpec};
-use agere_tui::server::signal::SignalKind;
+use agere_tui::invocation::{Invocation, ResumeSpec, build_resume_argv};
 use agere_tui::server::AgentConfig;
+use agere_tui::server::signal::SignalKind;
 
+#[cfg(unix)]
 #[test]
 fn resolve_prefers_launcher_env_then_argv0_then_current_exe() {
     let cwd = Path::new("/workspace/project");

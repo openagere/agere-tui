@@ -1,7 +1,7 @@
 //! Where a `callback/call` is answered, and the `callback/result` outputs.
 
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::{ApprovalDecisionType, UserQuestionResult};
 

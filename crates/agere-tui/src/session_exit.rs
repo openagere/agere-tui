@@ -5,10 +5,10 @@ use std::io::Write;
 use std::sync::Arc;
 use std::time::Duration;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::App;
-use crate::server::{method, Client, TokenUsage};
+use crate::server::{Client, TokenUsage, method};
 use crate::sessions_page;
 use crate::utils::text::thousands;
 

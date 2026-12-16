@@ -1,10 +1,10 @@
 //! Chat input: the editable prompt with a `>` marker and top/bottom borders.
 
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Position, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Paragraph};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::composer_layout::{ComposerLayout, Row};

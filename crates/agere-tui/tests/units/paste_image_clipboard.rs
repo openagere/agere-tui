@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use agere_tui::app::App;
 use agere_tui::input::handle_paste;
 use agere_tui::paste_image::{
-    apply_event, clip_event, encoded_script, is_paste_image_key, linux_contents, linux_tool,
-    pastes_text_on, powershell_clip, uri_list, wsl_path, Clip, Event, LinuxContent, LinuxTool,
-    PNG_MAGIC,
+    Clip, Event, LinuxContent, LinuxTool, PNG_MAGIC, apply_event, clip_event, encoded_script,
+    is_paste_image_key, linux_contents, linux_tool, pastes_text_on, powershell_clip, uri_list,
+    wsl_path,
 };
 use agere_tui::paste_path::local_image_paths;
 use agere_tui::terminal_detect::EnvSource;

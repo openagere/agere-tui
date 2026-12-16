@@ -24,7 +24,7 @@ pub fn format_local_seconds(ms: u64) -> String {
 
 #[cfg(unix)]
 fn local_tm(ms: u64) -> Option<libc::tm> {
-    extern "C" {
+    unsafe extern "C" {
         fn tzset();
     }
     let seconds = (ms / 1_000) as libc::time_t;

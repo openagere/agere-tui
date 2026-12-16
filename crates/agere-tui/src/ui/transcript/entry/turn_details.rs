@@ -3,7 +3,7 @@
 use ratatui::text::{Line, Span};
 
 use super::bordered::prefix;
-use super::{expand_marker, RenderedEntry};
+use super::{RenderedEntry, expand_marker};
 use crate::transcript::TurnDetails;
 use crate::ui::markdown::{self, LinkedLines};
 use crate::ui::theme;

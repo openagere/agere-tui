@@ -3,14 +3,14 @@
 use agere_tui::app::{App, Status};
 use agere_tui::commands::submission;
 use agere_tui::message_queue::{self as mq, QueueItem};
-use agere_tui::server::{notification, HistoryEntry, MessageContent};
+use agere_tui::server::{HistoryEntry, MessageContent, notification};
 use agere_tui::ui_event::UiEvent;
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::common::entries::user;
-use crate::support::wired::{generating, Wired};
+use crate::support::wired::{Wired, generating};
 use crate::support::{message, press, queued, queued_texts, redraw, rows, stub};
 
 const SENT_ID: &str = "u-block";
@@ -85,12 +85,11 @@ fn user_texts(app: &App) -> Vec<String> {
 fn command_errors(app: &App) -> Vec<String> {
     let mut errors = Vec::new();
     for line in app.view.transcript.lines() {
-        if let HistoryEntry::Message(message) = line.entry {
-            if let (true, Some(MessageContent::Text { text })) =
+        if let HistoryEntry::Message(message) = line.entry
+            && let (true, Some(MessageContent::Text { text })) =
                 (message.role == "command_error", message.content.first())
-            {
-                errors.push(text.clone());
-            }
+        {
+            errors.push(text.clone());
         }
     }
     errors

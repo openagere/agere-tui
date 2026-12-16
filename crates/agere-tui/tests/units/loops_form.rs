@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use agere_tui::app::{App, Status};
 use agere_tui::loops::{self, FormField};
-use agere_tui::server::{notification, Client};
+use agere_tui::server::{Client, notification};
 use agere_tui::ui;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use serde_json::json;

@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use super::effect_output::{lines, BodyLine};
+use super::effect_output::{BodyLine, lines};
 use crate::utils::clean::clean_output;
 use crate::utils::text::single_line;
 

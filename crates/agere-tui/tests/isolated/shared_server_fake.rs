@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use agere_tui::server::Launch;
 use agere_tui::shared_server::{rendezvous_for, resolved_agere_home};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// What the fake does: `serve`, `slow_start`, `refuse`, `refuse_silent`, `hang`, `mismatch`,
 /// `drain_once`, `drain_always`, `init_error`.

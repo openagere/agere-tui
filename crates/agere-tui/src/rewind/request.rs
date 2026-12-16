@@ -5,10 +5,10 @@ use std::sync::Arc;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::summary::Refused;
 use super::Event;
+use super::summary::Refused;
 use crate::app::App;
-use crate::server::{method, Client, PublicSessionState, RpcError};
+use crate::server::{Client, PublicSessionState, RpcError, method};
 
 /// Ask whether rewinding to `messages[index]` would restore files; the panel
 /// opens on the answer.

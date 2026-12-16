@@ -4,7 +4,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
-use super::{is_blank_line, prepare, LinkedLines, BANNER};
+use super::{BANNER, LinkedLines, is_blank_line, prepare};
 use crate::ui::theme;
 
 /// A markdown body under a heavy `color` gutter (the VS Code extension promo).

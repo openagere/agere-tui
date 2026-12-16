@@ -5,7 +5,7 @@ use agere_tui::app::App;
 #[test]
 fn a_saved_use_is_what_the_next_session_loads() {
     let home = tempfile::tempdir().unwrap();
-    std::env::set_var("AGERE_HOME", home.path());
+    crate::env::set_var("AGERE_HOME", home.path());
 
     let mut app = App::default();
     agere_tui::rail::load_use(&mut app);

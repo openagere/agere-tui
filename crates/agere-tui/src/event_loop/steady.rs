@@ -26,7 +26,7 @@ use super::deadlines::{approval_pause_deadline, next_loop_deadline, typing_pause
 use super::external_editor::open_external_editor;
 use super::handoff::TerminalHandoff;
 use super::helpers::{apply_command, frame_settled, redraw_frame};
-use super::keys::{handle_input_batch, next_input, LoopState};
+use super::keys::{LoopState, handle_input_batch, next_input};
 use super::notifications::{absorb_notification, surface_server_close};
 use super::suspend::suspend_once;
 use super::{EventLoop, LoopExit, QuitReason, REDRAW_INTERVAL};
@@ -89,17 +89,14 @@ impl EventLoop {
             ) {
                 state.redraw_pending = true;
             }
-            if self.app.approval.has_capacity() && crate::question_app::has_capacity(&self.app) {
-                if let Some(notification) = deferred_notification.take() {
-                    if !event_handler::apply_notification(
-                        &mut self.app,
-                        &self.client,
-                        &notification,
-                    ) {
-                        deferred_notification = Some(notification);
-                    }
-                    state.redraw_pending = true;
+            if self.app.approval.has_capacity()
+                && crate::question_app::has_capacity(&self.app)
+                && let Some(notification) = deferred_notification.take()
+            {
+                if !event_handler::apply_notification(&mut self.app, &self.client, &notification) {
+                    deferred_notification = Some(notification);
                 }
+                state.redraw_pending = true;
             }
             tokio::select! {
                 biased;

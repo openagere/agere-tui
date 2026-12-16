@@ -18,10 +18,12 @@ fn app(goal: &str, prs: u64, child: SessionStatus, letters: bool) -> App {
         }))
         .unwrap(),
     );
-    app.session.background_tasks = vec![serde_json::from_value(json!({
-        "processId": "p", "command": "watch", "status": "running",
-    }))
-    .unwrap()];
+    app.session.background_tasks = vec![
+        serde_json::from_value(json!({
+            "processId": "p", "command": "watch", "status": "running",
+        }))
+        .unwrap(),
+    ];
     app.todo_tracker.record(vec![TodoItem {
         id: "1".into(),
         content: "Ship".into(),
@@ -91,9 +93,11 @@ fn a_dimmed_ctrl_x_hint_leads_the_rail_until_focus_or_a_narrow_row() {
     let line = row(&buffer, 0);
     assert!(line.contains("Ctrl+X to navigate · ▶ goal"), "{line:?}");
     let start = line.find('C').expect("hint") as u16;
-    assert!(buffer[(start, 0)]
-        .modifier
-        .contains(ratatui::style::Modifier::DIM));
+    assert!(
+        buffer[(start, 0)]
+            .modifier
+            .contains(ratatui::style::Modifier::DIM)
+    );
 
     let narrow = row(&rail(&mut app, 24), 0);
     assert!(

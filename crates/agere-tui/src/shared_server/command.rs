@@ -5,7 +5,7 @@ pub use platform::{run_status, run_stop};
 /// D15: `agere status` and `agere stop` are commands while the shared app server is requested, or
 /// while one is still registered (turned off since); otherwise the word stays a prompt.
 pub fn commands_apply() -> bool {
-    use crate::utils::startup_cache::{shared_app_server_requested, SharedAppServerFlag};
+    use crate::utils::startup_cache::{SharedAppServerFlag, shared_app_server_requested};
 
     // Runs before `~/.agere/.env` is loaded, so a flag set there is read from the file.
     struct EnvWithDotenv;
@@ -38,10 +38,10 @@ pub fn session_options_refusal(
             None => arg.get_id().to_string(),
         })
         .collect();
-    if let Some(first) = sub.get_many::<String>("rest").into_iter().flatten().next() {
-        if !given.contains(first) {
-            given.push(first.clone());
-        }
+    if let Some(first) = sub.get_many::<String>("rest").into_iter().flatten().next()
+        && !given.contains(first)
+    {
+        given.push(first.clone());
     }
     if given.is_empty() {
         return None;
@@ -57,7 +57,7 @@ mod platform {
 
     use crate::shared_server::hello::SharedSession;
     use crate::shared_server::status::Scope;
-    use crate::shared_server::stop::{stop, StopOptions, StopTimings};
+    use crate::shared_server::stop::{StopOptions, StopTimings, stop};
 
     /// Show the shared app servers and their sessions.
     pub async fn run_status() -> ExitCode {

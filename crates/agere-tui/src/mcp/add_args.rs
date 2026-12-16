@@ -73,7 +73,7 @@ pub fn parse_add_args(raw_args: &str) -> Result<AddArgs, String> {
                 index += 2;
             }
             token if token.starts_with("--") => {
-                return Err(format!("Unknown /mcp add option: {token}"))
+                return Err(format!("Unknown /mcp add option: {token}"));
             }
             token => {
                 if url.is_some() {

@@ -11,17 +11,20 @@ use std::time::Duration;
 use agere_tui::server::Launch;
 use agere_tui::shared_server::endpoint::{self, owner_only_dir_sddl, published_path};
 use agere_tui::shared_server::hello::{HelloFailure, HelloRequest, Intent, SharedSession};
-use agere_tui::shared_server::registry::{registry_dir, Host};
+use agere_tui::shared_server::registry::{Host, registry_dir};
 use agere_tui::shared_server::report::endpoint_closed;
 use agere_tui::shared_server::run_dir::{try_spawn_lock, windows_run_dir};
 use agere_tui::shared_server::spawn::command_args;
-use agere_tui::shared_server::status::{status, Scope};
-use agere_tui::shared_server::stop::{stop, StopOptions, StopTimings};
+use agere_tui::shared_server::status::{Scope, status};
+use agere_tui::shared_server::stop::{StopOptions, StopTimings, stop};
 use agere_tui::shared_server::{
-    connect, rendezvous_for, resolved_agere_home, win, FallbackReason, Outcome, SharedEndpoint,
+    FallbackReason, Outcome, SharedEndpoint, connect, rendezvous_for, resolved_agere_home, win,
 };
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
+
+#[path = "common/env.rs"]
+mod env;
 
 // The cross-OS client units, so they also run on Windows.
 #[path = "units/shared_server_windows_client.rs"]
@@ -298,12 +301,12 @@ async fn the_election_starts_the_real_server_and_connects_over_its_pipe() {
     let sid = win::current_user_sid().unwrap();
     win::create_directory(&home, &owner_only_dir_sddl(&sid)).unwrap();
     // This test is the only one of this binary that touches the environment.
-    std::env::set_var("AGERE_HOME", &home);
-    std::env::set_var("AGERE_TEST_DISABLE_KEYRING", "1");
-    std::env::set_var("AGERE_SHARED_APP_SERVER_TEST_ALLOW_ELEVATED", "1");
+    crate::env::set_var("AGERE_HOME", &home);
+    crate::env::set_var("AGERE_TEST_DISABLE_KEYRING", "1");
+    crate::env::set_var("AGERE_SHARED_APP_SERVER_TEST_ALLOW_ELEVATED", "1");
     // The server takes `connect`, `status` and `stop` from this build's `agere-tui.exe` only;
     // here this test binary is the CLI (taken from a source checkout's build only).
-    std::env::set_var(
+    crate::env::set_var(
         "AGERE_SHARED_APP_SERVER_TEST_CLI",
         std::env::current_exe().unwrap(),
     );

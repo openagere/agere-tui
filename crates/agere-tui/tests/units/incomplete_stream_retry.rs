@@ -4,7 +4,7 @@ use agere_tui::app::{App, Status};
 use agere_tui::commands::retry::MAX_INCOMPLETE_STREAM_RETRIES;
 use agere_tui::event_handler::apply_notification;
 use agere_tui::message_queue::QueueItem;
-use agere_tui::server::{notification, Notification};
+use agere_tui::server::{Notification, notification};
 use serde_json::json;
 
 use crate::support::wired::Wired;

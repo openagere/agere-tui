@@ -4,10 +4,10 @@ use std::time::Duration;
 
 use agere_tui::app::{App, Status};
 use agere_tui::code_preview;
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::ui_event::UiEvent;
 use crossterm::event::MouseEventKind;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::support::{down, drag, message, mouse, render, send_mouse, session_state, up};
@@ -176,6 +176,7 @@ async fn a_missing_file_reports_an_error_and_no_opened() {
     assert!(preview.recorded().is_empty());
 }
 
+#[cfg(unix)]
 #[tokio::test]
 async fn an_editor_link_closed_by_a_click_outside_names_its_scheme() {
     let mut preview = Preview::new(80, |cwd| format!("[f.py](vscode://file{cwd}/f.py:2)"));

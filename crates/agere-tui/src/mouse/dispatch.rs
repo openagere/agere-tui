@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crossterm::event::{MouseButton, MouseEvent, MouseEventKind};
 use tokio::sync::mpsc;
 
-use super::{option_gesture, MouseTarget};
+use super::{MouseTarget, option_gesture};
 use crate::app::App;
 use crate::config;
 use crate::option_list::{Click, MultiAction, OptionList, OptionView, SingleAction};
@@ -95,10 +95,10 @@ pub(super) fn dispatch(
             }
         }),
         MouseTarget::LoopsForm => bottom_app_event(app, event, |app, event| {
-            if event.kind == MouseEventKind::Down(MouseButton::Left) {
-                if let Some(form) = app.loops.form.as_mut() {
-                    form.press((event.column, event.row));
-                }
+            if event.kind == MouseEventKind::Down(MouseButton::Left)
+                && let Some(form) = app.loops.form.as_mut()
+            {
+                form.press((event.column, event.row));
             }
         }),
         MouseTarget::LogLevelPicker => {

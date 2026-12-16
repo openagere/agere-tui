@@ -8,7 +8,7 @@ use agere_tui::clock;
 use agere_tui::event_loop;
 use agere_tui::focus::Focus;
 use agere_tui::message_queue::{Prompt, QueueItem};
-use agere_tui::oidc_migration::{self, cache, Event, Phase, SignInView};
+use agere_tui::oidc_migration::{self, Event, Phase, SignInView, cache};
 use agere_tui::server::{CliAuthMechanism, Client};
 use agere_tui::setup::auth::sign_in_flow::{SignInEvent, SignInStatus, StoredApiKeyRemoval};
 use agere_tui::telemetry;
@@ -513,9 +513,9 @@ fn apply_event_reports_shell_api_key_preserved_as_information() {
 
 #[test]
 fn account_is_payg_and_prompt_copy_distinguishes_chat_vs_payg() {
+    use ratatui::Terminal;
     use ratatui::backend::TestBackend;
     use ratatui::layout::Rect;
-    use ratatui::Terminal;
 
     assert!(oidc_migration::account_is_payg(
         &json!({"plan": {"kind": "api", "name": "PAYG"}})

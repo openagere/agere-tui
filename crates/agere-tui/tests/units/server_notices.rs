@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use agere_tui::app::{App, Status};
 use agere_tui::event_handler;
-use agere_tui::server::{notification, Client, HistoryEntry, Notification};
+use agere_tui::server::{Client, HistoryEntry, Notification, notification};
 use serde_json::json;
 
 fn notif(method: &str, params: serde_json::Value) -> Notification {

@@ -1,7 +1,7 @@
 //! Key-to-Action mapping, word/line editing mechanics, and paste filtering.
 
 use agere_tui::app::App;
-use agere_tui::chat_input::{apply, selection_range, Action};
+use agere_tui::chat_input::{Action, apply, selection_range};
 use agere_tui::keymap::action_for;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 

@@ -5,11 +5,11 @@ use std::sync::Arc;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
+use super::RenderedEntry;
 use super::startup;
 use super::status::{push_command_error, push_command_status, push_compact_status};
-use super::user::{push_user, UserView};
-use super::RenderedEntry;
-use crate::selection::{fold, Fold};
+use super::user::{UserView, push_user};
+use crate::selection::{Fold, fold};
 use crate::server::MessageEntry;
 use crate::transcript::TranscriptEntry;
 use crate::ui::markdown::{self, LinkedLines};

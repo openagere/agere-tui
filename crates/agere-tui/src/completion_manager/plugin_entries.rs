@@ -190,11 +190,10 @@ fn refresh_keeping_highlight(app: &mut App) {
     if let Some(at) = entries
         .iter()
         .position(|entry| entry.label == label && entry.origin == origin)
+        && at != app.completion.selected
     {
-        if at != app.completion.selected {
-            app.completion.selected = at;
-            app.completion.reveal = true;
-        }
+        app.completion.selected = at;
+        app.completion.reveal = true;
     }
 }
 

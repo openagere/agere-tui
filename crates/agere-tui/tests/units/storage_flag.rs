@@ -1,6 +1,6 @@
 //! The `agere_storage_usage` flag: `/storage` is offered, and runs when typed, only while the runtime config turns it on.
 
-use agere_tui::commands::{builtin, entries, parse, runs, Feature};
+use agere_tui::commands::{Feature, builtin, entries, parse, runs};
 use serde_json::json;
 
 #[test]

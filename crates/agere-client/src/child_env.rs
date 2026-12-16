@@ -10,7 +10,8 @@ static PRIVATE_KEYS: Mutex<Vec<String>> = Mutex::new(Vec::new());
 pub fn take_private_var(key: &str) -> Option<String> {
     register_private_key(key);
     let value = std::env::var(key).ok();
-    std::env::remove_var(key);
+    // SAFETY: startup runs single-threaded, before any thread or child process spawns (see the doc above).
+    unsafe { std::env::remove_var(key) };
     value
 }
 

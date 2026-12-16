@@ -7,7 +7,7 @@ use agere_tui::skills_browser::list::Row;
 use agere_tui::skills_browser::{self, Tab};
 use crossterm::event::{KeyCode, MouseButton, MouseEventKind};
 use ratatui::layout::Rect;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::skills_browser_support;
 use crate::skills_browser_support::{

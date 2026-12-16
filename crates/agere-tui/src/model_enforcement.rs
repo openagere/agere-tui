@@ -1,9 +1,9 @@
 //! Admin-enforced `active_model`: a `/model` pick could not change it, so it is not written.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::config_write;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// Why a pick of an admin-pinned model is refused.
 pub const ENFORCED_MESSAGE: &str =

@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use ratatui::layout::Rect;
 
-use super::region::RowSpan;
 use super::Granularity;
+use super::region::RowSpan;
 use crate::app::App;
 use crate::utils::input_edit::is_word;
 

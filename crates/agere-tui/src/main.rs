@@ -11,7 +11,7 @@ use agere_tui::headless;
 use agere_tui::headless_prompt;
 use agere_tui::observability::logging;
 use agere_tui::run_export::RunOutcome;
-use agere_tui::startup::{launch_from_env, StartupEvent, StartupRecorder};
+use agere_tui::startup::{StartupEvent, StartupRecorder, launch_from_env};
 use agere_tui::worktree_gate;
 use agere_tui::{agents, event_loop, observability, session_exit, setup, terminal, ui, utils};
 
@@ -118,10 +118,10 @@ async fn run(
     };
     // Validate `--add-dir` paths before the run starts: a path that is not
     // a directory is a usage error.
-    if let Some(run) = &headless {
-        if let Err(message) = cli.validate_add_dirs() {
-            return Ok(run.fail(RunOutcome::UsageError, &message).into());
-        }
+    if let Some(run) = &headless
+        && let Err(message) = cli.validate_add_dirs()
+    {
+        return Ok(run.fail(RunOutcome::UsageError, &message).into());
     }
     let cwd_text = workdir_to_string(&cwd)?;
     let mut launch = launch_from_env(invocation_cwd.as_deref().unwrap_or(&cwd));
@@ -621,10 +621,10 @@ async fn run(
         match setup::rounds::run_rounds(run, replay.take(), &history_flush, &mut timings).await? {
             setup::rounds::RoundsOutcome::Finished { result, summary } => (result, summary),
             setup::rounds::RoundsOutcome::ExitSuccess => {
-                return Ok(std::process::ExitCode::SUCCESS)
+                return Ok(std::process::ExitCode::SUCCESS);
             }
             setup::rounds::RoundsOutcome::ExitFailure => {
-                return Ok(std::process::ExitCode::from(1))
+                return Ok(std::process::ExitCode::from(1));
             }
         };
 

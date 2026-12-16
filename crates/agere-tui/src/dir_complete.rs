@@ -8,7 +8,7 @@ use crate::utils::fuzzy;
 
 mod listings;
 
-pub use listings::{DirListings, Listing, Plan, ReadKey, MAX_CACHED, MAX_IN_FLIGHT};
+pub use listings::{DirListings, Listing, MAX_CACHED, MAX_IN_FLIGHT, Plan, ReadKey};
 
 /// Entries kept per read, so `/nix/store` or `/usr/lib` stay cheap to filter;
 /// a directory past it is read again filtered by the typed prefix.

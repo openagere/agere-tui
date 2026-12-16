@@ -1,10 +1,10 @@
 //! Protocol limits and reports through the real application handlers.
 
 use agere_tui::app::{App, Status};
-use agere_tui::program_status::{encode_report, BlockedKind, ProgramState};
+use agere_tui::program_status::{BlockedKind, ProgramState, encode_report};
 use agere_tui::server::notification;
 use agere_tui::terminal_notifier::{NotificationContext, TerminalNotifier};
-use base64::{engine::general_purpose::STANDARD, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::json;
 
 use crate::common::entries::{assistant, effect, msg, notice, unknown, user};

@@ -1,8 +1,8 @@
 //! Shared `config/write` request with rejected/failed mutation handling.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// The session-only config layer, as the server names it.
 pub const OVERRIDES_LAYER: &str = "overrides";

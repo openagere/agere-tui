@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::server::Client;
 
 use super::rows::{self, Row, SourceAction};
-use super::{reconcile_selection, Event};
+use super::{Event, reconcile_selection};
 use crate::app::App;
 use crate::option_list::Click;
 use crate::search_field::{self, Press};

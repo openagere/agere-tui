@@ -1,10 +1,10 @@
 //! Async JSON-RPC client over the Agere app-server stdio transport.
 
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use anyhow::{anyhow, bail, Result};
+use anyhow::{Result, anyhow, bail};
 use serde_json::Value;
 use tokio::sync::{mpsc, oneshot, watch};
 
@@ -18,8 +18,8 @@ mod replay;
 mod stub;
 mod wire;
 
-pub use wire::write_lines;
 pub use wire::Writer;
+pub use wire::write_lines;
 
 /// Maximum notifications buffered (channel capacity). A full channel backpressures the reader.
 pub(crate) const MAX_PENDING_NOTIFICATIONS: usize = 512;

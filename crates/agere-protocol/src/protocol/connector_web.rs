@@ -1,6 +1,6 @@
 //! Unified `connector_web_search.*` calls, read as the built-in web search and fetch.
 
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use super::effect::Header;
 use crate::utils::clean::clean_output;

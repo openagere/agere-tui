@@ -1,6 +1,6 @@
 //! Aligned equations, matrices and cases, bounded in rows and columns.
 
-use super::{display_width, Layout, MathMode, MathParser, SequenceEnd, MAX_COLUMNS, MAX_ROWS};
+use super::{Layout, MAX_COLUMNS, MAX_ROWS, MathMode, MathParser, SequenceEnd, display_width};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Align {

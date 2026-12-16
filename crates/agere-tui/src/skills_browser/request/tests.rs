@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use super::{catalog, send, Failure};
+use super::{Failure, catalog, send};
 use crate::server::{Client, SkillChange};
 
 #[tokio::test]

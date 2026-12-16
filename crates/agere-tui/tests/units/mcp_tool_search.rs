@@ -75,9 +75,11 @@ fn source_search_does_not_filter_tools_nor_tool_search_sources() {
     app.search.query.clear();
     app.viewing_name = None;
     app.tool_search.query = "zzz".to_owned();
-    assert!(rows::rows(&app)
-        .iter()
-        .any(|row| matches!(row, Row::Source(source) if source.name == "github")));
+    assert!(
+        rows::rows(&app)
+            .iter()
+            .any(|row| matches!(row, Row::Source(source) if source.name == "github"))
+    );
 }
 
 #[test]

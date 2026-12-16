@@ -4,9 +4,9 @@ use agere_protocol::{
     CatalogDescriptor, CatalogItem, FormField, FormSchema, SharingMode, SharingRole,
 };
 use agere_tui_core::geom::Point;
-use agere_tui_core::{reduce, Action, Store};
-use ratatui::backend::TestBackend;
+use agere_tui_core::{Action, Store, reduce};
 use ratatui::Terminal;
+use ratatui::backend::TestBackend;
 
 use super::Renderer;
 

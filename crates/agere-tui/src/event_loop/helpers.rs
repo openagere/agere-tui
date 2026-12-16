@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use crate::app::{App, Status};
-use crate::commands::{clear, simple, CommandEvent};
+use crate::commands::{CommandEvent, clear, simple};
 use crate::completion_manager;
 use crate::event_handler;
 use crate::post_ready::{self, AccountReads};

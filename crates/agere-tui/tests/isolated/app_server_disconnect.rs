@@ -4,7 +4,7 @@ use std::io::BufRead;
 use std::time::Duration;
 
 use crate::common::self_exec::{reply, self_launch};
-use agere_tui::server::{notification, Client, Launch};
+use agere_tui::server::{Client, Launch, notification};
 use serde_json::json;
 
 #[test]

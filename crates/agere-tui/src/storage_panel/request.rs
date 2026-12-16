@@ -10,8 +10,9 @@ use super::{Action, Event, UNSUPPORTED};
 use crate::app::App;
 use crate::server::request_error::describe;
 use crate::server::{
-    method, Client, RequestFailure, SessionArchiveParams, StorageLeftoversCleanParams,
+    Client, RequestFailure, SessionArchiveParams, StorageLeftoversCleanParams,
     StorageRefreshParams, StorageRefreshResponse, StorageSessionsDeleteParams, StorageUsage,
+    method,
 };
 
 /// `storage/usage/read`; an older server answers "method not found".

@@ -18,16 +18,16 @@ fn fake_tmux(dir: &Path, body: &str) -> std::path::PathBuf {
     .expect("write fake tmux");
     std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755))
         .expect("make fake tmux executable");
-    std::env::set_var("PATH", dir);
+    crate::env::set_var("PATH", dir);
     log
 }
 
 #[test]
 fn tmux_mouse_off_overrides_the_capture_setting() {
     let dir = tempfile::tempdir().expect("fake tmux dir");
-    std::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
-    std::env::set_var("TMUX_PANE", "%3");
-    std::env::set_var("TERM_PROGRAM", "tmux");
+    crate::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
+    crate::env::set_var("TMUX_PANE", "%3");
+    crate::env::set_var("TERM_PROGRAM", "tmux");
     let answer_file = dir.path().join("mouse");
     let log = fake_tmux(dir.path(), &format!("/bin/cat '{}'", answer_file.display()));
     // macOS scans a new executable on its first run, which can exceed the probe timeout under load.
@@ -72,8 +72,8 @@ fn tmux_mouse_off_overrides_the_capture_setting() {
 fn outside_tmux_the_setting_decides_without_running_tmux() {
     let dir = tempfile::tempdir().expect("fake tmux dir");
     let log = fake_tmux(dir.path(), "echo off");
-    std::env::remove_var("TMUX");
-    std::env::remove_var("TMUX_PANE");
+    crate::env::remove_var("TMUX");
+    crate::env::remove_var("TMUX_PANE");
 
     tmux::refresh();
 
@@ -87,9 +87,9 @@ fn outside_tmux_the_setting_decides_without_running_tmux() {
 fn a_terminal_started_from_a_tmux_pane_is_not_inside_tmux() {
     let dir = tempfile::tempdir().expect("fake tmux dir");
     let log = fake_tmux(dir.path(), "echo off");
-    std::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
-    std::env::set_var("TMUX_PANE", "%3");
-    std::env::set_var("TERM_PROGRAM", "vscode");
+    crate::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
+    crate::env::set_var("TMUX_PANE", "%3");
+    crate::env::set_var("TERM_PROGRAM", "vscode");
 
     tmux::refresh();
 

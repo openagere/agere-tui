@@ -1,15 +1,15 @@
 //! The narrator's speaking half: TTS, playback and read-aloud telemetry.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::task::AbortHandle;
 
 use crate::app::App;
-use crate::audio_player::{self, wav, AudioError};
-use crate::credentials::{resolve_local_api_key, RequestCredential};
+use crate::audio_player::{self, AudioError, wav};
+use crate::credentials::{RequestCredential, resolve_local_api_key};
 use crate::telemetry::{self, bmap, event};
 use crate::tts::{self, SpeechConfig};
 use crate::turn_summary::{Event, NarratorState};

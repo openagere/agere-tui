@@ -1,15 +1,15 @@
 //! `/goal` bottom app: the detail panel and the replace/clear confirmation.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::theme::{self, on_bg};
 use super::{footer_gauge, goal_row, hint_line, list_cursor, popup_box};
 use crate::app::App;
-use crate::goal::{format, Confirm, Panel};
-use crate::hints::{self, action, Hint};
+use crate::goal::{Confirm, Panel, format};
+use crate::hints::{self, Hint, action};
 use crate::mouse::MouseTarget;
 use crate::server::{GoalStatus, PublicGoal};
 

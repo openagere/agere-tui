@@ -1,9 +1,9 @@
 //! The bordered box most bottom apps draw: cleared, filled, framed and titled.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::widgets::{Block, Borders, Clear};
-use ratatui::Frame;
 
 use super::theme::on_bg;
 

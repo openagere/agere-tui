@@ -1,16 +1,16 @@
 //! `/plugins` browser bottom-app: title, search field, plugin option list, shortcut hint.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::browser_box::{self, draw_frame};
 use super::theme;
-use super::visual_lines::{option_lines, text, wrap_folded, wrap_indented, Sc, VisualLine};
+use super::visual_lines::{Sc, VisualLine, option_lines, text, wrap_folded, wrap_indented};
 use crate::app::App;
 use crate::mouse::MouseTarget;
 use crate::plugins::rows::{self, Row};
-use crate::plugins::text::{entry_facts, DetailLine, LABEL_WIDTH};
+use crate::plugins::text::{DetailLine, LABEL_WIDTH, entry_facts};
 use crate::server::PluginCatalogEntry;
 
 /// Draw the whole screen with the browser replacing the input box.

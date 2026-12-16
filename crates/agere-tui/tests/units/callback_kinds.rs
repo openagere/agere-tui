@@ -4,13 +4,13 @@ use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 
 use agere_tui::app::{App, Severity, Status};
-use agere_tui::approval::{self, Event as ApprovalEvent, KeyAction, State, MAX_PENDING_APPROVALS};
+use agere_tui::approval::{self, Event as ApprovalEvent, KeyAction, MAX_PENDING_APPROVALS, State};
 use agere_tui::server::{
-    callback, server_method, ActiveSession, ApprovalCallback, ApprovalDecisionType, Pending,
-    CALLBACK_KINDS,
+    ActiveSession, ApprovalCallback, ApprovalDecisionType, CALLBACK_KINDS, Pending, callback,
+    server_method,
 };
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::support::{ctrl, key, stub, with_status};
@@ -77,9 +77,11 @@ fn approval_queue_deduplicates_and_has_a_declared_bound() {
         state.enqueue(approval_callback("approval-0")),
         Ok(false)
     ));
-    assert!(state
-        .enqueue(approval_callback("approval-overflow"))
-        .is_err());
+    assert!(
+        state
+            .enqueue(approval_callback("approval-overflow"))
+            .is_err()
+    );
     assert!(!state.has_capacity());
 }
 

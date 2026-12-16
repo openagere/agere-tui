@@ -10,14 +10,14 @@ mod save;
 use std::sync::Arc;
 
 use ratatui::layout::Rect;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::App;
 use crate::commands::submission::new_message_id;
 use crate::option_list::{MultiAction, OptionList};
 use crate::search_field::Search;
 use crate::server::request_error::describe;
-use crate::server::{method, Client, HooksList};
+use crate::server::{Client, HooksList, method};
 use crate::transcript::local;
 pub use confirm::Confirm;
 pub use form::Form;

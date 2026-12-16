@@ -82,47 +82,52 @@ fn revealing_manual_shell_and_question_keeps_them_open_instead_of_collapsing() {
     });
     let mut app = conversation(vec![shell, question], false);
     // Both entries open unfolded by default (`is_open == true` when absent from `expanded`).
-    assert!(app
-        .view
-        .transcript
-        .entry(0)
-        .unwrap()
-        .is_open(&app.view.expanded));
-    assert!(app
-        .view
-        .transcript
-        .entry(1)
-        .unwrap()
-        .is_open(&app.view.expanded));
+    assert!(
+        app.view
+            .transcript
+            .entry(0)
+            .unwrap()
+            .is_open(&app.view.expanded)
+    );
+    assert!(
+        app.view
+            .transcript
+            .entry(1)
+            .unwrap()
+            .is_open(&app.view.expanded)
+    );
 
     // Manually fold the shell entry (inserting its id flips `is_open` to false).
     app.view.expanded.insert("sh1".into());
-    assert!(!app
-        .view
-        .transcript
-        .entry(0)
-        .unwrap()
-        .is_open(&app.view.expanded));
+    assert!(
+        !app.view
+            .transcript
+            .entry(0)
+            .unwrap()
+            .is_open(&app.view.expanded)
+    );
 
     // Searching reveals the question body (keeping it open) and stepping to shell body unfolds it too.
     transcript_search::command(&mut app, "needle");
     assert!(app.transcript_search.hits.len() >= 2);
     assert!(app.transcript_search.hits.last().unwrap().in_body);
-    assert!(app
-        .view
-        .transcript
-        .entry(1)
-        .unwrap()
-        .is_open(&app.view.expanded));
+    assert!(
+        app.view
+            .transcript
+            .entry(1)
+            .unwrap()
+            .is_open(&app.view.expanded)
+    );
     while transcript_search::current_hit(&app).is_some_and(|h| h.entry_id.as_ref() != "sh1") {
         press(&mut app, KeyCode::Up);
     }
-    assert!(app
-        .view
-        .transcript
-        .entry(0)
-        .unwrap()
-        .is_open(&app.view.expanded));
+    assert!(
+        app.view
+            .transcript
+            .entry(0)
+            .unwrap()
+            .is_open(&app.view.expanded)
+    );
 }
 
 #[test]

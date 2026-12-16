@@ -1,6 +1,6 @@
 //! `/raw [on|off]`: show agent messages as their Markdown source, for terminal-friendly copying.
 
-use super::submission::{new_message_id, NOTICE_TIMEOUT_SECS};
+use super::submission::{NOTICE_TIMEOUT_SECS, new_message_id};
 use crate::app::{App, Severity};
 use crate::transcript::local;
 use crate::ui;

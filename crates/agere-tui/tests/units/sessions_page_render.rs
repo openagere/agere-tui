@@ -4,9 +4,9 @@
 use agere_tui::app::{App, Status};
 use agere_tui::sessions_page::row::{Session, Tokens, Worktree};
 use agere_tui::sessions_page::{self, Trigger};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
-use ratatui::Terminal;
 
 use crate::support::stub;
 

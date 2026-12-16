@@ -2,7 +2,7 @@ use serde_json::json;
 use tokio::sync::mpsc;
 
 use super::*;
-use crate::telemetry::{TelemetryEvent, TELEMETRY_CHANNEL_CAP};
+use crate::telemetry::{TELEMETRY_CHANNEL_CAP, TelemetryEvent};
 use crate::turn_summary;
 
 struct Fixture {

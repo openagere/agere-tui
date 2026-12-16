@@ -8,7 +8,7 @@ use std::time::Duration;
 use crate::app::App;
 use crate::clock::UiInstant;
 use crate::ui::rng::Rng;
-use catalog::{TipContext, CATALOG_LEN};
+use catalog::{CATALOG_LEN, TipContext};
 
 /// Wait this long into a running turn before surfacing a working tip.
 pub const WORKING_DELAY: Duration = Duration::from_secs(30);
@@ -132,10 +132,10 @@ impl UserHints {
 
     /// Record a new turn start, dismissing any completion tip and arming the working timer.
     pub fn on_turn_started(&mut self, turn_id: Option<&str>, now: UiInstant) {
-        if let Some(id) = turn_id {
-            if self.active_turn_id.as_deref() == Some(id) {
-                return;
-            }
+        if let Some(id) = turn_id
+            && self.active_turn_id.as_deref() == Some(id)
+        {
+            return;
         }
         self.active_turn_id = turn_id.map(str::to_owned);
         self.last_completed_turn_id = None;
@@ -269,10 +269,10 @@ impl UserHints {
             Mode::Sequence => catalog::pick_sequence(ctx, &self.seen),
             Mode::Random => catalog::pick_random(&mut self.rng, ctx, &self.seen),
         };
-        if let Some(text) = picked {
-            if self.seen.contains(&text) {
-                self.seen.clear();
-            }
+        if let Some(text) = picked
+            && self.seen.contains(&text)
+        {
+            self.seen.clear();
         }
         picked
     }

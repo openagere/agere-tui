@@ -4,7 +4,7 @@ use agere_tui::app::{App, QueuedPrompt};
 use agere_tui::commands::clear::{
     apply_cleared, cleared, confirmed, failed, in_flight, new_conversation_text,
 };
-use agere_tui::commands::{submission, CommandEvent};
+use agere_tui::commands::{CommandEvent, submission};
 use agere_tui::server::{PublicSessionState, TokenUsage};
 
 use crate::support::messages;

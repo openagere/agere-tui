@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use super::{method, ConfigIssue};
+use super::{ConfigIssue, method};
 
 /// The registry skill a pin points at, the version it resolves to, and the alias it tracks if any.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]

@@ -2,7 +2,7 @@
 
 use agere_tui::app::{App, Status};
 use agere_tui::commands::{retry, submission};
-use agere_tui::server::{notification, HistoryEntry};
+use agere_tui::server::{HistoryEntry, notification};
 use serde_json::json;
 
 use crate::support::message;

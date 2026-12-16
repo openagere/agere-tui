@@ -4,12 +4,12 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::App;
-use crate::commands::{submission::new_message_id, CommandEvent};
+use crate::commands::{CommandEvent, submission::new_message_id};
 use crate::config_write;
-use crate::server::{method, Client, TelemetryRecordParams};
+use crate::server::{Client, TelemetryRecordParams, method};
 use crate::transcript::local;
 
 pub const LABELS: [&str; 2] = ["Voice mode", "Narrator (experimental)"];
@@ -87,10 +87,9 @@ fn close(app: &mut App, client: &Arc<Client>) {
             Ok(runtime) => {
                 if let Some(enabled) = crate::server::RuntimeSnapshot::config(&runtime)
                     .and_then(|c| c.voice_mode_enabled)
+                    && enabled != previous_enabled
                 {
-                    if enabled != previous_enabled {
-                        crate::work::spawn(record_toggle(client.clone(), session_id, enabled));
-                    }
+                    crate::work::spawn(record_toggle(client.clone(), session_id, enabled));
                 }
                 CommandEvent::VoiceSettings {
                     runtime,

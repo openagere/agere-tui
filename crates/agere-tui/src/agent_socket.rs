@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use crate::cli::Cli;
 use crate::run_export::RunOutcome;
-use crate::server::{notification, Notification, RpcError};
+use crate::server::{Notification, RpcError, notification};
 
 /// The `session/start` error field that names how a failed handshake ends the run.
 const OUTCOME_ERROR_FIELD: &str = "agentSocketOutcome";

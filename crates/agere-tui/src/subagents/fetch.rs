@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 use super::child::{Event, HISTORY_PAGE_LIMIT, HISTORY_RESUME_TAIL_MESSAGES};
 use super::transcripts::entry_id;

@@ -14,7 +14,7 @@ use tokio::sync::mpsc;
 #[tokio::test]
 async fn apply_ready_event_drives_flush_pending() {
     let home = tempfile::tempdir().unwrap();
-    std::env::set_var("AGERE_HOME", home.path());
+    crate::env::set_var("AGERE_HOME", home.path());
     let mut app = App::default();
     app.session.status = Status::Starting;
     app.pending_command = Some("/help".to_owned());

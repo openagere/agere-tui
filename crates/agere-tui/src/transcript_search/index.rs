@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use super::extract::extract_raw;
-use super::normalize::{find_matches_in_normalized, normalize, normalize_query, Normalized};
+use super::normalize::{Normalized, find_matches_in_normalized, normalize, normalize_query};
 use super::snippet::excerpt;
 use crate::transcript::Transcript;
 use crate::ui::markdown;

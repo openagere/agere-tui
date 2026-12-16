@@ -1,6 +1,6 @@
 //! Up/Down moves through the composer's visual rows.
 
-use super::{offset_in_row, wrap, ComposerLayout};
+use super::{ComposerLayout, offset_in_row, wrap};
 
 impl ComposerLayout<'_> {
     /// Up/Down target as `(offset, moved)` at the caret's column.

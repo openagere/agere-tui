@@ -5,9 +5,9 @@ use std::collections::HashSet;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
-use ratatui::{buffer::Buffer, Frame};
+use ratatui::{Frame, buffer::Buffer};
 
-use super::{entry, paint, search_highlight, table_cells, Outline};
+use super::{Outline, entry, paint, search_highlight, table_cells};
 
 mod hits;
 

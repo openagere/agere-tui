@@ -7,10 +7,10 @@ use unicode_width::UnicodeWidthStr;
 
 use super::super::super::markdown::{self, LinkKind, LinkedLines, Sc};
 use super::super::super::theme;
-use crate::collapsed_pastes::{is_open, Collapsed, MAX_OPENABLE};
+use crate::collapsed_pastes::{Collapsed, MAX_OPENABLE, is_open};
 use crate::selection::Fold;
 use crate::server::MessageEntry;
-use crate::transcript::{paste_key, split_loop_prompt, FiredLoop};
+use crate::transcript::{FiredLoop, paste_key, split_loop_prompt};
 use crate::utils::text;
 
 /// The marker before a prompt's first row.
@@ -194,10 +194,8 @@ fn push_loop_title(
     super::loop_prompt::push_loop_prompt(&mut header, title, fired, false, styles, content_width);
     let cut = cut || header.len() > max_rows;
     header.retain(|index, _| index < max_rows);
-    if cut {
-        if let Some(last) = header.lines_mut().last_mut() {
-            ellipsize_line(last, usize::from(width), styles.1);
-        }
+    if cut && let Some(last) = header.lines_mut().last_mut() {
+        ellipsize_line(last, usize::from(width), styles.1);
     }
     lines.append(header);
 }

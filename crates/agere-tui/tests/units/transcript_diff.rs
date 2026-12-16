@@ -2,7 +2,7 @@
 
 use agere_tui::server::FileEditEffectOutput;
 use agere_tui::ui::transcript::{
-    gutter_width, language, occurrences, render_edit_diff, unified_diff, DiffOccurrence, Hunk,
+    DiffOccurrence, Hunk, gutter_width, language, occurrences, render_edit_diff, unified_diff,
 };
 
 /// `(prefix, text)` rows of a hunk, as difflib `unified_diff` lines carry them.

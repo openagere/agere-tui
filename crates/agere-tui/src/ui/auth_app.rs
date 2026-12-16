@@ -1,8 +1,8 @@
 //! Shared box of the MCP OAuth and connector auth bottom-apps.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::popup_box;
 use super::theme::{self, on_bg};

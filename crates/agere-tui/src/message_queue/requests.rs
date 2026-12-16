@@ -5,11 +5,11 @@ use std::sync::Arc;
 use serde_json::json;
 
 use super::prompt::{entry, prepare, request};
-use super::{drop_item, merge_edit_images, replacement, Prompt, QueueEvent, QueueItem};
+use super::{Prompt, QueueEvent, QueueItem, drop_item, merge_edit_images, replacement};
 use crate::app::{App, Status};
 use crate::commands::submission::new_message_id;
 use crate::display_content;
-use crate::server::{method, Client, TurnEnqueueParams, TurnQueueRemoveParams};
+use crate::server::{Client, TurnEnqueueParams, TurnQueueRemoveParams, method};
 use crate::transcript::local;
 
 /// Mount a prompt as queued, then let the server decide when it becomes a turn.

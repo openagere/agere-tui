@@ -1,6 +1,6 @@
 //! An oversized frame fails only the request it answers; framing resumes after it.
 
-use agere_tui::server::frames::{dropped, Dropped, Frames, MAX_FRAME};
+use agere_tui::server::frames::{Dropped, Frames, MAX_FRAME, dropped};
 use agere_tui::server::{Pending, RequestFailure};
 use tokio::sync::{mpsc, oneshot};
 

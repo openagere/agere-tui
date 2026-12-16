@@ -1,7 +1,7 @@
 //! CRON presentation uses generic effect headers and plain-string result bodies.
 
 use agere_tui::server::EffectEntry;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn fixture(name: &str) -> Value {
     let fixtures: Value =

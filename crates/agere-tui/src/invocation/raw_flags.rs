@@ -83,15 +83,15 @@ pub(super) fn parse_raw_flags(raw_args: &[String]) -> Vec<RawFlag> {
                 i += 1;
             }
             flag => {
-                if let Some(next) = raw_args.get(i + 1) {
-                    if let Some(kind) = classify_value_flag(flag, next) {
-                        out.push(RawFlag {
-                            kind,
-                            tokens: vec![arg.clone(), next.clone()],
-                        });
-                        i += 2;
-                        continue;
-                    }
+                if let Some(next) = raw_args.get(i + 1)
+                    && let Some(kind) = classify_value_flag(flag, next)
+                {
+                    out.push(RawFlag {
+                        kind,
+                        tokens: vec![arg.clone(), next.clone()],
+                    });
+                    i += 2;
+                    continue;
                 }
                 i += 1;
             }

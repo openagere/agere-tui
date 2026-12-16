@@ -8,9 +8,9 @@ use agere_tui::setup::auth::browser_sign_in::SignInHandle;
 use agere_tui::setup::auth::oidc;
 use agere_tui::setup::auth::rpc::OidcFlow;
 use agere_tui::setup::auth::sign_in_flow::{SignInEvent, SignInStatus, StoredApiKeyRemoval};
-use agere_tui::setup::wizard::{actions, screens, submit, Action, OnboardingState, Screen};
+use agere_tui::setup::wizard::{Action, OnboardingState, Screen, actions, screens, submit};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::time::timeout;
 
 use crate::onboarding_common::{fake_server, sandbox};
@@ -242,9 +242,11 @@ async fn discovery_is_silent_then_opens_once_and_waits_immediately() {
     let sandbox = sandbox::sandbox();
     let (client, _child) = fake_server::spawn(&test_name!("server_waiting")).await;
     let mut handle = oidc::spawn(client.clone());
-    assert!(timeout(Duration::from_millis(300), handle.recv())
-        .await
-        .is_err());
+    assert!(
+        timeout(Duration::from_millis(300), handle.recv())
+            .await
+            .is_err()
+    );
     assert!(sandbox.recorded_opens().is_empty());
     assert!(matches!(
         handle.recv().await,
@@ -258,9 +260,11 @@ async fn discovery_is_silent_then_opens_once_and_waits_immediately() {
         handle.recv().await,
         Some(SignInEvent::StatusChanged(SignInStatus::Waiting))
     ));
-    assert!(timeout(Duration::from_millis(600), handle.recv())
-        .await
-        .is_err());
+    assert!(
+        timeout(Duration::from_millis(600), handle.recv())
+            .await
+            .is_err()
+    );
     assert_eq!(sandbox.recorded_opens().len(), 1);
     handle.abort();
     cancelled(&client).await;
@@ -656,14 +660,16 @@ async fn start_and_retry_sign_in_set_initial_device_flow_only_for_oidc_device_ta
     wizard.context.provider.browser_auth_base_url = None;
     wizard.context.provider.browser_auth_api_base_url = None;
     let mut sign_in_rx = None;
-    assert!(actions::handle_onboarding_action(
-        &mut wizard,
-        &mut sign_in_rx,
-        &client,
-        Action::StartBrowserSignIn,
-    )
-    .await
-    .is_none());
+    assert!(
+        actions::handle_onboarding_action(
+            &mut wizard,
+            &mut sign_in_rx,
+            &client,
+            Action::StartBrowserSignIn,
+        )
+        .await
+        .is_none()
+    );
     assert!(wizard.browser_sign_in.device_flow);
     if let Some(rx) = sign_in_rx.take() {
         rx.abort();

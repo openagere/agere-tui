@@ -52,9 +52,11 @@ fn not_found_code_survives_request_context() {
     let failure = RequestFailure::Rpc(incoming.error.expect("error"));
     let error = anyhow::Error::new(failure).context("session/turn/queue/replace failed");
 
-    assert!(error
-        .downcast_ref::<RequestFailure>()
-        .is_some_and(RequestFailure::is_not_found));
+    assert!(
+        error
+            .downcast_ref::<RequestFailure>()
+            .is_some_and(RequestFailure::is_not_found)
+    );
 
     let misleading: Incoming = serde_json::from_str(MISLEADING_NOT_FOUND).expect("frame parses");
     assert!(!RequestFailure::Rpc(misleading.error.expect("error")).is_not_found());

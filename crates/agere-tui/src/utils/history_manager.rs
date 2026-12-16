@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use crate::utils::history_persist::{self, Persister, MAX_ENTRIES};
+use crate::utils::history_persist::{self, MAX_ENTRIES, Persister};
 use crate::utils::paths;
 
 pub struct HistoryManager {

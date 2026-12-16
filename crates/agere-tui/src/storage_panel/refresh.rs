@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
-use super::{actions, bulk, model, review, suggestions, target, Confirm, ReviewKind, Target, View};
+use super::{Confirm, ReviewKind, Target, View, actions, bulk, model, review, suggestions, target};
 use crate::app::{App, Severity};
 use crate::server::{StorageUsage, StorageUsageUpdated};
 

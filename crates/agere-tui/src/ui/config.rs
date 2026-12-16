@@ -1,17 +1,17 @@
 //! `/config` settings screen: a centered modal listing config rows in Popular
 //! and Advanced sections.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear, Paragraph};
-use ratatui::Frame;
 
 use super::notice::Notice;
 use super::{config_edit, config_options, list_cursor, scrollbar, theme};
 use crate::app::App;
 use crate::config::{self, ConfigField};
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::search_field;
 
 pub(super) const NAME_W: usize = 38;

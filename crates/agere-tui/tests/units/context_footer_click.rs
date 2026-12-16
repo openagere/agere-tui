@@ -4,7 +4,7 @@
 use tokio::sync::mpsc;
 
 use agere_tui::app::{App, Status};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::ui::bottom_bar;
 
 use crate::support::{bottom_bar_row, click, column, mouse, send_mouse, stub};
@@ -80,10 +80,12 @@ async fn a_click_on_the_cwd_does_not_open_the_context_app() {
 #[tokio::test]
 async fn the_counter_stays_clickable_over_an_open_rail_window() {
     let (mut app, start) = footer();
-    app.session.background_tasks = vec![serde_json::from_value(serde_json::json!({
-        "processId": "p", "command": "watch", "status": "running",
-    }))
-    .unwrap()];
+    app.session.background_tasks = vec![
+        serde_json::from_value(serde_json::json!({
+            "processId": "p", "command": "watch", "status": "running",
+        }))
+        .unwrap(),
+    ];
     agere_tui::rail::open(&mut app, &stub(), agere_tui::rail::Item::Tasks);
     assert!(bottom_bar::tokens_at(&app, (start + 3, 0)));
 

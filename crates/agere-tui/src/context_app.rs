@@ -10,7 +10,7 @@ use crate::app::App;
 use crate::commands::CommandEvent;
 use crate::input::deliver;
 use crate::server::request_error::describe;
-use crate::server::{method, Client, ContextBreakdown, RequestFailure};
+use crate::server::{Client, ContextBreakdown, RequestFailure, method};
 
 /// The open `/context` app.
 #[derive(Default)]

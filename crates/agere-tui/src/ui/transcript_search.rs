@@ -1,16 +1,16 @@
 //! Conversation search rail window: search input row and scrollable match previews.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
 use super::{list_cursor, scrollbar, search_field, theme};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
-use crate::transcript_search::index::{ready_needle, MIN_QUERY_CHARS};
+use crate::hints::{self, Hint, action, key};
+use crate::transcript_search::index::{MIN_QUERY_CHARS, ready_needle};
 use crate::transcript_search::normalize::normalize_query;
 use crate::transcript_search::{self, Source};
 

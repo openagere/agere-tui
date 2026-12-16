@@ -111,9 +111,11 @@ async fn a_keyed_boot_never_calls_setup_status() {
             .any(|event| matches!(event, StartupEvent::Ready(_))),
         "the keyed boot reaches Ready"
     );
-    assert!(!seen
-        .iter()
-        .any(|event| matches!(event, StartupEvent::MissingApiKey { .. })));
+    assert!(
+        !seen
+            .iter()
+            .any(|event| matches!(event, StartupEvent::MissingApiKey { .. }))
+    );
 
     assert_eq!(count(&client, "initialize").await, 1);
     assert_eq!(

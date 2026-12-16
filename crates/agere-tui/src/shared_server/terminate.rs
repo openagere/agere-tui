@@ -6,7 +6,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::time::Duration;
 
-use super::registry::{lock_state, LockState, SharedServerEntry};
+use super::registry::{LockState, SharedServerEntry, lock_state};
 #[cfg(unix)]
 use super::registry::{open_lock, probe};
 use super::stop::StopTimings;

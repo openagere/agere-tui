@@ -13,7 +13,7 @@ use crate::setup::auth::sign_in_flow::{SignInEvent, SignInStatus, StoredApiKeyRe
 use crate::telemetry;
 use crate::transcript::local;
 
-use super::{cache, close, Event, Phase, SignInView};
+use super::{Event, Phase, SignInView, cache, close};
 
 const COMPLETED_NOTICE_SECS: u64 = 4;
 

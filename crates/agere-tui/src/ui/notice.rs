@@ -4,11 +4,11 @@ use std::time::Duration;
 
 use crate::clock::UiInstant;
 
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::Modifier;
 use ratatui::text::Line;
 use ratatui::widgets::Paragraph;
-use ratatui::Frame;
 
 use super::theme;
 use crate::app::{App, Severity};

@@ -6,7 +6,7 @@ use agere_tui::skills_browser::labels::{self, NO_MATCH};
 use agere_tui::skills_browser::list::Row;
 use agere_tui::skills_browser::page::Property;
 use agere_tui::skills_browser::pins::update;
-use agere_tui::skills_browser::{self, help, Event, Outcome};
+use agere_tui::skills_browser::{self, Event, Outcome, help};
 use crossterm::event::KeyCode;
 use serde_json::json;
 

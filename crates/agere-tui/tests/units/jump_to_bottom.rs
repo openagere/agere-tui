@@ -1,9 +1,9 @@
 //! The jump-to-bottom chip: its own style over any cell, hidden when no click can reach it, and naming its key only when that key works.
 
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Terminal;
 
 use agere_tui::app::App;
 use agere_tui::ui::jump_to_bottom;

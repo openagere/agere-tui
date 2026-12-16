@@ -87,7 +87,7 @@ async fn atp_hello_handshake_handles_accept_and_reject() {
 
 #[tokio::test]
 async fn connect_with_atp_hello_wires_client_after_handshake() {
-    use serde_json::{json, Value};
+    use serde_json::{Value, json};
 
     let (client_side, mut server) = InProcTransport::pair();
     let srv = crate::work::spawn(async move {

@@ -8,7 +8,7 @@ use super::model::{self, Body, LATEST};
 use super::page::{Page, Property};
 use super::picker;
 use super::pins::{effective_choice, page_pin, scope_pin};
-use super::{request, Event, Kind, Screen, State};
+use super::{Event, Kind, Screen, State, request};
 use crate::app::App;
 use crate::commands::spawn_session;
 use crate::server::{Client, InstalledSkill, SkillScope};
@@ -111,10 +111,10 @@ pub fn view(state: &State) -> Option<Body> {
 impl State {
     /// The body pane's lines at `width`, wrapped once per change: every change to the browser ends in `sync`, which drops them.
     pub(crate) fn body_lines(&mut self, width: usize) -> Rc<Vec<VisualLine>> {
-        if let Some((wrapped, lines)) = &self.body_lines {
-            if *wrapped == width {
-                return Rc::clone(lines);
-            }
+        if let Some((wrapped, lines)) = &self.body_lines
+            && *wrapped == width
+        {
+            return Rc::clone(lines);
         }
         let lines = Rc::new(match view(self) {
             Some(body) => wrap_body(&body, width),

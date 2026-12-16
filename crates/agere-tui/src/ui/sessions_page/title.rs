@@ -1,13 +1,13 @@
 //! The page title with how the list is loading on its right, and the filters row under the search.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::super::{hint_line, theme};
 use crate::app::App;
-use crate::hints::{action, Hint};
+use crate::hints::{Hint, action};
 use crate::sessions_page::Sort;
 
 /// The title's note when the list stops at `MAX_SESSIONS`.

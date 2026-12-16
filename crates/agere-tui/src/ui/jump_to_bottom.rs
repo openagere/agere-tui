@@ -1,8 +1,8 @@
 //! The jump-to-bottom chip shown over a scrolled-up transcript, with the key that jumps there when one does.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::{hint_line, theme};

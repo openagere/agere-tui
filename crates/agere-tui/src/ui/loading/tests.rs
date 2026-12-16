@@ -100,9 +100,9 @@ fn a_long_startup_error_wraps_so_its_closing_hint_is_visible() {
 }
 
 mod easter_eggs {
-    use super::super::easter_eggs::{available, hatch, pick, Mode};
+    use super::super::easter_eggs::{Mode, available, hatch, pick};
     use super::super::{
-        LoadingAnim, DEFAULT_LOADING_STATUS, RETRYING_LOADING_STATUS, SHELL_LOADING_STATUS,
+        DEFAULT_LOADING_STATUS, LoadingAnim, RETRYING_LOADING_STATUS, SHELL_LOADING_STATUS,
         THINKING_LOADING_STATUS,
     };
     use crate::app::{App, Status};
@@ -139,12 +139,16 @@ mod easter_eggs {
 
     #[test]
     fn informative_labels_are_never_replaced() {
-        assert!(roll(SHELL_LOADING_STATUS, PLAIN_DAY)
-            .iter()
-            .all(Option::is_none));
-        assert!(roll("Waiting for approval to run ls", PLAIN_DAY)
-            .iter()
-            .all(Option::is_none));
+        assert!(
+            roll(SHELL_LOADING_STATUS, PLAIN_DAY)
+                .iter()
+                .all(Option::is_none)
+        );
+        assert!(
+            roll("Waiting for approval to run ls", PLAIN_DAY)
+                .iter()
+                .all(Option::is_none)
+        );
     }
 
     #[test]

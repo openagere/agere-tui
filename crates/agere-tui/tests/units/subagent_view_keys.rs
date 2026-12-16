@@ -3,7 +3,7 @@
 use agere_tui::app::App;
 use agere_tui::quit_manager::QuitConfirmKey;
 use agere_tui::server::{PublicChildSession, SessionStatus};
-use agere_tui::subagents::{self, Severity, READ_ONLY_MESSAGE};
+use agere_tui::subagents::{self, READ_ONLY_MESSAGE, Severity};
 use crossterm::event::KeyCode;
 
 use crate::support::{ctrl, press, send_key, type_text};

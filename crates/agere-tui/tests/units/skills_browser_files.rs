@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use agere_tui::hints::action;
 use agere_tui::server::InstalledSkills;
 use agere_tui::skills_browser::list::Row;
-use agere_tui::skills_browser::{self, help, Event, Outcome};
+use agere_tui::skills_browser::{self, Event, Outcome, help};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::skills_browser_support::{installed_row, notice, pin, press, registry, search};
 use crate::support::stub;

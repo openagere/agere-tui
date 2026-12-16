@@ -3,11 +3,11 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc::error::TrySendError;
 
 use crate::app::App;
-use crate::server::{method, Client, TelemetryRecordParams};
+use crate::server::{Client, TelemetryRecordParams, method};
 
 pub mod environment;
 pub mod install;

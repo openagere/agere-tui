@@ -8,7 +8,7 @@ use agere_tui::skills_browser::list::Row;
 use agere_tui::skills_browser::model::Body;
 use agere_tui::skills_browser::page::Property;
 use agere_tui::skills_browser::picker::PickerRow;
-use agere_tui::skills_browser::{self, help, Event, Failure, Outcome};
+use agere_tui::skills_browser::{self, Event, Failure, Outcome, help};
 use crossterm::event::KeyCode;
 use serde_json::json;
 
@@ -157,8 +157,7 @@ fn a_locked_skill_says_where_it_is_managed_instead_of_toggling() {
     assert_eq!(notice(&app), Some(labels::PLUGIN_LOCK));
     press(&mut app, &client, KeyCode::Down);
     press(&mut app, &client, KeyCode::Char(' '));
-    let config =
-        "'zz-legacy' is set by a config pattern; edit enabled_skills or disabled_skills to change it.";
+    let config = "'zz-legacy' is set by a config pattern; edit enabled_skills or disabled_skills to change it.";
     assert_eq!(notice(&app), Some(config));
     assert!(app.skills_browser.busy.is_none());
 }

@@ -88,10 +88,9 @@ impl Lists {
             led: true,
             ..
         }) = self.0.last_mut()
+            && !text.is_empty()
         {
-            if !text.is_empty() {
-                children.push(Block::Paragraph(std::mem::take(text)));
-            }
+            children.push(Block::Paragraph(std::mem::take(text)));
         }
     }
 
@@ -100,10 +99,9 @@ impl Lists {
         if let Some(Frame::Item {
             inline, children, ..
         }) = self.0.pop()
+            && let Some(Frame::List { items, .. }) = self.0.last_mut()
         {
-            if let Some(Frame::List { items, .. }) = self.0.last_mut() {
-                items.push(Item { inline, children });
-            }
+            items.push(Item { inline, children });
         }
     }
 

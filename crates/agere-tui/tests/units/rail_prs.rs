@@ -50,11 +50,12 @@ async fn opening_syncs_the_statuses_and_marks_every_pr_seen() {
 
     let sync = wire.recv().await.expect("the status sync");
     assert_eq!(sync["method"], "artifacts/sync");
-    assert!(app
-        .session
-        .artifacts
-        .iter()
-        .all(|artifact| !artifacts::is_unseen(&app, artifact)));
+    assert!(
+        app.session
+            .artifacts
+            .iter()
+            .all(|artifact| !artifacts::is_unseen(&app, artifact))
+    );
 }
 
 #[tokio::test]

@@ -1,6 +1,6 @@
 //! Markdown event-stream parsing: blocks, fences, autolinks, rules, tasks, images, and styles.
 
-use agere_tui::ui::markdown::{parse, render, Block, Sc};
+use agere_tui::ui::markdown::{Block, Sc, parse, render};
 use agere_tui::ui::theme;
 use ratatui::style::Modifier;
 
@@ -227,9 +227,11 @@ fn strikethrough_composes_with_emphasis() {
         panic!("expected a paragraph");
     };
     assert_eq!(text(inline), "a b");
-    assert!(inline
-        .iter()
-        .all(|sc| sc.1.add_modifier.contains(Modifier::CROSSED_OUT)));
+    assert!(
+        inline
+            .iter()
+            .all(|sc| sc.1.add_modifier.contains(Modifier::CROSSED_OUT))
+    );
     let b: String = inline
         .iter()
         .filter(|sc| sc.1.add_modifier.contains(Modifier::ITALIC))
@@ -286,9 +288,11 @@ fn rules_lift_out_of_quotes_like_fences() {
 #[test]
 fn degenerate_widths_render_no_rule_cells() {
     let lines = render("---", 2);
-    assert!(!lines
-        .iter()
-        .any(|line| line.spans.iter().any(|s| s.content.contains('─'))));
+    assert!(
+        !lines
+            .iter()
+            .any(|line| line.spans.iter().any(|s| s.content.contains('─')))
+    );
 }
 
 #[test]
@@ -540,10 +544,12 @@ fn strikethrough_crosses_out_the_text() {
         panic!("expected a paragraph");
     };
     assert!(inline[0].1.add_modifier.contains(Modifier::CROSSED_OUT));
-    assert!(!inline
-        .last()
-        .unwrap()
-        .1
-        .add_modifier
-        .contains(Modifier::CROSSED_OUT));
+    assert!(
+        !inline
+            .last()
+            .unwrap()
+            .1
+            .add_modifier
+            .contains(Modifier::CROSSED_OUT)
+    );
 }

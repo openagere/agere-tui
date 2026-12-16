@@ -1,7 +1,7 @@
 //! The folders column: All, then one row per folder with its most urgent mark and its count.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 use unicode_width::UnicodeWidthStr;
 
 use super::super::list_cursor;

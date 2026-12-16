@@ -1,6 +1,6 @@
 //! Expanding or collapsing an entry holds it steady, then reveals what it uncovered.
 
-use agere_tui::utils::scroll::{anchored_row, bulk_toggle_anchor, offset_at, reveal, ScrollAnchor};
+use agere_tui::utils::scroll::{ScrollAnchor, anchored_row, bulk_toggle_anchor, offset_at, reveal};
 
 const VIEWPORT: u16 = 20;
 

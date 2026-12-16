@@ -1,14 +1,14 @@
 //! A background task's output in the tasks window: its lines with every search match lit and the current one marked, a scrollbar, and the search row while searching.
 
+use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::theme;
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::selection::{Fold, Folds, RegionId};
 use crate::tasks_panel::find::Hit;
 use crate::tasks_panel::{OutputView, Row};

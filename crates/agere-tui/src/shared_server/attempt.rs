@@ -5,7 +5,7 @@ use std::time::Duration;
 use tokio::io::BufReader;
 
 use super::endpoint::{self, SharedEndpoint, SharedStream};
-use super::hello::{self, HelloAnswer, HelloFailure, HelloRequest, Intent, HELLO_TIMEOUT};
+use super::hello::{self, HELLO_TIMEOUT, HelloAnswer, HelloFailure, HelloRequest, Intent};
 
 #[cfg(test)]
 mod tests;

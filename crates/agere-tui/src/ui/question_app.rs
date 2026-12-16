@@ -2,19 +2,19 @@
 //! title, the option rows, a free-text row, an optional submit row, an optional
 //! footer note and a hint.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::bottom_app::Kind;
-use super::question_layout::{chrome_gaps, draw_box, visible_folds, Row};
+use super::question_layout::{Row, chrome_gaps, draw_box, visible_folds};
 use super::question_other::{self, other_rows};
 use super::question_rows::{help_rows, option_prefix, push_option, style_marker, submit_row};
 use super::question_tabs::{self, TabRow};
 use super::theme;
 use crate::app::App;
 use crate::question_app::{
-    answered_option, current_question, other_option_idx, submit_option_idx, OtherField,
+    OtherField, answered_option, current_question, other_option_idx, submit_option_idx,
 };
 use crate::selection::fold;
 

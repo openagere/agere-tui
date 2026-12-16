@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{actions, folders, preview, preview_view, Column, Sort};
+use super::{Column, Sort, actions, folders, preview, preview_view};
 use crate::app::App;
 use crate::option_list::Click;
 use crate::search_field::{self, Outcome};

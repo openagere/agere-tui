@@ -3,7 +3,7 @@
 use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
-use crate::server::{Launch, DEFAULT_APP_SERVER_ARGS};
+use crate::server::{DEFAULT_APP_SERVER_ARGS, Launch};
 
 /// Launch command from the process environment; see [`resolve_launch`] for the
 /// precedence between replay, `AGERE_APP_SERVER_CMD`, `AGERE_APP_SERVER_BIN`, and
@@ -60,52 +60,51 @@ pub fn resolve_launch(
     replaying: bool,
     cwd: Option<PathBuf>,
 ) -> Launch {
-    if replaying {
-        if let Some(replay) = replay {
-            if !replay.trim().is_empty() {
-                return Launch {
-                    program: replay,
-                    args: Vec::new(),
-                    cwd,
-                    env: Default::default(),
-                };
-            }
-        }
+    if replaying
+        && let Some(replay) = replay
+        && !replay.trim().is_empty()
+    {
+        return Launch {
+            program: replay,
+            args: Vec::new(),
+            cwd,
+            env: Default::default(),
+        };
     }
     // Full command line (program + args), parsed with POSIX shell quoting so an
     // argument path with spaces survives (e.g. `uv run --with-editable "/a b/harness"
     // agere-app-server`). The value already carries every param
     // it needs, so the always-on params are not appended here. On unbalanced quotes
     // shlex returns None; fall back to a plain whitespace split rather than fail.
-    if let Some(cmd) = cmd {
-        if !cmd.trim().is_empty() {
-            let tokens = shlex::split(&cmd)
-                .unwrap_or_else(|| cmd.split_whitespace().map(str::to_owned).collect());
-            let mut parts = tokens.into_iter();
-            let program = parts.next().unwrap_or_else(|| "uv".into());
-            return Launch {
-                program,
-                args: parts.collect(),
-                cwd,
-                env: Default::default(),
-            };
-        }
+    if let Some(cmd) = cmd
+        && !cmd.trim().is_empty()
+    {
+        let tokens = shlex::split(&cmd)
+            .unwrap_or_else(|| cmd.split_whitespace().map(str::to_owned).collect());
+        let mut parts = tokens.into_iter();
+        let program = parts.next().unwrap_or_else(|| "uv".into());
+        return Launch {
+            program,
+            args: parts.collect(),
+            cwd,
+            env: Default::default(),
+        };
     }
     // Wheel install: the value is the installed app-server path, trimmed of
     // surrounding whitespace (interior spaces preserved, unlike CMD which is
     // split). Only the always-on params follow it.
-    if let Some(bin) = bin {
-        if !bin.trim().is_empty() {
-            return Launch {
-                program: bin.trim().to_owned(),
-                args: DEFAULT_APP_SERVER_ARGS
-                    .iter()
-                    .map(|s| (*s).to_owned())
-                    .collect(),
-                cwd,
-                env: Default::default(),
-            };
-        }
+    if let Some(bin) = bin
+        && !bin.trim().is_empty()
+    {
+        return Launch {
+            program: bin.trim().to_owned(),
+            args: DEFAULT_APP_SERVER_ARGS
+                .iter()
+                .map(|s| (*s).to_owned())
+                .collect(),
+            cwd,
+            env: Default::default(),
+        };
     }
     Launch {
         cwd,

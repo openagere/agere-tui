@@ -1,7 +1,7 @@
 //! Width allocation for Markdown tables.
 
-use super::text::{cell_width, Words};
 use super::Sc;
+use super::text::{Words, cell_width};
 
 const MIN_WIDTH: usize = 3;
 const STEPS: usize = 3;

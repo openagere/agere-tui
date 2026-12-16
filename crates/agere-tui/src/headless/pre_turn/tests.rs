@@ -1,7 +1,7 @@
 use serde_json::json;
 
-use super::{integrations_unavailable, startup_config_notices, OutputFormat};
-use crate::server::{notification, Notification};
+use super::{OutputFormat, integrations_unavailable, startup_config_notices};
+use crate::server::{Notification, notification};
 
 #[test]
 fn startup_config_notices_reads_warnings_and_issues() {

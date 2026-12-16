@@ -1,13 +1,13 @@
 //! Ending a captured gesture before its release.
 
-use super::{scrollbar, Capture, MouseTarget};
+use super::{Capture, MouseTarget, scrollbar};
 use crate::app::App;
 use crate::selection;
 
 /// End the captured gesture, keeping (and copying) the selection in flight or aborting it.
 pub(crate) fn cancel_capture(app: &mut App, keep_selection: bool) {
-    if let Some(Capture::Target(target)) = app.view.mouse.capture.take() {
-        if matches!(
+    if let Some(Capture::Target(target)) = app.view.mouse.capture.take()
+        && matches!(
             target,
             MouseTarget::Transcript
                 | MouseTarget::Composer
@@ -49,12 +49,12 @@ pub(crate) fn cancel_capture(app: &mut App, keep_selection: bool) {
                 | MouseTarget::OnboardingPreview
                 | MouseTarget::OnboardingLinks
                 | MouseTarget::OnboardingInputs
-        ) {
-            if keep_selection {
-                selection::end_drag(app);
-            } else {
-                selection::cancel_drag(app);
-            }
+        )
+    {
+        if keep_selection {
+            selection::end_drag(app);
+        } else {
+            selection::cancel_drag(app);
         }
     }
     scrollbar::cancel(app);

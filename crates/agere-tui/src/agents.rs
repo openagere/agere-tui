@@ -8,8 +8,8 @@ use serde_json::Value;
 
 use crate::app::{App, Severity, Status};
 use crate::server::{
-    method, AgentSafety, AgentSummary, AgentType, ApprovalPolicySummary,
-    ApprovalPolicySwitchParams, Client, RuntimeSnapshot,
+    AgentSafety, AgentSummary, AgentType, ApprovalPolicySummary, ApprovalPolicySwitchParams,
+    Client, RuntimeSnapshot, method,
 };
 use crate::utils::startup_cache::StartupConfig;
 

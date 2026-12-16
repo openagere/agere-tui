@@ -7,7 +7,7 @@ use agere_tui::skills_browser::bodies::{self, BodyPane, Content};
 use agere_tui::skills_browser::model::Choice;
 use agere_tui::skills_browser::page::Property;
 use agere_tui::skills_browser::picker::{self, PickerRow};
-use agere_tui::skills_browser::{self, help, Event, Kind, Outcome};
+use agere_tui::skills_browser::{self, Event, Kind, Outcome, help};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use serde_json::json;
 

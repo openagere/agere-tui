@@ -10,7 +10,7 @@ use super::super::super::markdown::{self, LinkKind, LinkedLines, Sc};
 use super::super::super::theme;
 use super::loop_prompt::push_loop_prompt;
 use super::user_text;
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::selection::Fold;
 use crate::server::{ImageAttachment, ImageSource, MessageContent, MessageEntry, NoticeDetail};
 use crate::transcript::{FiredLoop, TranscriptEntry};

@@ -16,8 +16,8 @@ pub use focus::{back, enter, leave, over_answer, picker_over_answer};
 pub use keys::{direction, handle_key, is_toggle_key, nav_key};
 pub use used::{hint_hidden, load_use, save_use};
 pub use window::{
-    close_window, closes_window, enter_from_box, handle_window_key, leave_box, picker_leaves_box,
-    scroll, scroll_by, scroll_to, switch, Scroll,
+    Scroll, close_window, closes_window, enter_from_box, handle_window_key, leave_box,
+    picker_leaves_box, scroll, scroll_by, scroll_to, switch,
 };
 
 /// One rail item, in the order it is painted.

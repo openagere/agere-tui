@@ -5,10 +5,10 @@ use std::time::Duration;
 
 use agere_tui::app::{App, Status};
 use agere_tui::loops::{self, Event};
-use agere_tui::server::{notification, Client, ScheduledLoop};
+use agere_tui::server::{Client, ScheduledLoop, notification};
 use agere_tui::ui;
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::support::{key, notify, render, rows};

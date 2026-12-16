@@ -1,13 +1,13 @@
 //! Trust-folder text-selection behavior.
 
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::Terminal;
 
 use agere_tui::app::{App, Selection};
-use agere_tui::selection::{self, region, ScrollTarget};
+use agere_tui::selection::{self, ScrollTarget, region};
 use agere_tui::server::WorkspaceTrustDetails;
 use agere_tui::ui;
 

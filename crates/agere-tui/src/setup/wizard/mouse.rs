@@ -34,10 +34,10 @@ pub fn handle_mouse(
     let at = (event.column, event.row);
     match event.kind {
         MouseEventKind::Down(MouseButton::Left) => {
-            if target == MouseTarget::OnboardingInputs {
-                if let Some((rect, card)) = input_card_at(wizard, at) {
-                    focus_input(wizard, card, at.0, rect);
-                }
+            if target == MouseTarget::OnboardingInputs
+                && let Some((rect, card)) = input_card_at(wizard, at)
+            {
+                focus_input(wizard, card, at.0, rect);
             }
             selection::press_owned_including_padding(app, at, RegionId::BottomApp);
         }

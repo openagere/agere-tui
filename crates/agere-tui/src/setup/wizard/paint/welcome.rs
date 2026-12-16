@@ -1,11 +1,11 @@
 //! The onboarding welcome screen: typewriter banner with a gradient
 //! highlight, in a square box. No puppy.
 
+use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
 use ratatui::text::Text;
 use ratatui::widgets::{Block, Borders, Clear, Paragraph};
-use ratatui::Frame;
 
 use crate::hints;
 use crate::setup::wizard::OnboardingState;

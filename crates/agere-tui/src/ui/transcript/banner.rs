@@ -22,16 +22,14 @@ pub(super) fn banner(app: &App, width: u16, transcript_empty: bool) -> markdown:
     if let (Some(child_id), true) = (
         app.subagents.viewed_subagent_id.as_deref(),
         transcript_empty,
-    ) {
-        if let Some(placeholder) = app
-            .subagents
-            .transcripts
-            .child(child_id)
-            .and_then(|child| child.placeholder_with(true))
-        {
-            banner.push_gap();
-            banner.push(Line::from(Span::styled(placeholder, theme::muted_style())));
-        }
+    ) && let Some(placeholder) = app
+        .subagents
+        .transcripts
+        .child(child_id)
+        .and_then(|child| child.placeholder_with(true))
+    {
+        banner.push_gap();
+        banner.push(Line::from(Span::styled(placeholder, theme::muted_style())));
     }
     banner
 }

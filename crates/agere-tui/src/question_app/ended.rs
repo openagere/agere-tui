@@ -5,7 +5,7 @@ use crate::commands::submission::new_message_id;
 use crate::server::{PublicChildSession, SessionStatus};
 use crate::transcript::local;
 
-use super::{dismiss, QuestionSource};
+use super::{QuestionSource, dismiss};
 
 const STOPPED_NOTICE: &str = "Question closed: the subagent stopped before you answered";
 

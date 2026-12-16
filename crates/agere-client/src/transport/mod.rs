@@ -17,8 +17,8 @@ pub mod windows_job;
 
 pub use child::{ChildHandle, SESSION_STOP_GRACE, SHUTDOWN_GRACE};
 pub use process::{
-    ActiveSession, CliAuthMechanism, Client, Launch, Notification, Pending, RequestFailure,
-    DEFAULT_APP_SERVER_ARGS, UV_PYTHON_REQUEST,
+    ActiveSession, CliAuthMechanism, Client, DEFAULT_APP_SERVER_ARGS, Launch, Notification,
+    Pending, RequestFailure, UV_PYTHON_REQUEST,
 };
 
 pub mod channel;
@@ -27,6 +27,6 @@ pub use channel::{
     Endpoint, InProcTransport, LocalConnectTransport, Transport, TransportError, TransportRead,
     TransportWrite,
 };
-pub use remote::atp_hello_handshake;
 #[cfg(feature = "remote")]
 pub use remote::WsTransport;
+pub use remote::atp_hello_handshake;

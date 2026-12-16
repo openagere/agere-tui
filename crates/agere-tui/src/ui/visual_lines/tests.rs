@@ -1,6 +1,6 @@
 use ratatui::style::Style;
 
-use super::{fold, text, wrap_folded, wrap_indented, Sc};
+use super::{Sc, fold, text, wrap_folded, wrap_indented};
 
 fn rows(chunks: &[Vec<Sc>]) -> Vec<String> {
     chunks

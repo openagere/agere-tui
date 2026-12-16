@@ -1,6 +1,6 @@
 //! A list item's paragraphs and blocks keep their source order: only its first paragraph is the item's lead.
 
-use agere_tui::ui::markdown::{parse, plain, render, Block, Sc};
+use agere_tui::ui::markdown::{Block, Sc, parse, plain, render};
 
 fn text(inline: &[Sc]) -> String {
     inline.iter().map(|sc| sc.0).collect()

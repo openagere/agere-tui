@@ -1,17 +1,17 @@
 //! The window a rail item opens in the input box's place under the rail: one frame, a title on the top border, rows, and hints on the bottom border.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders};
-use ratatui::Frame;
 
 use super::{
     artifacts_modal, goal_panel, goal_row, hint_line, subagent_list, tasks_window, theme, todo,
 };
 use crate::app::App;
 use crate::goal::format;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::rail::{self, Item, Scroll};
 use crate::todo_tracker::TodoStatus;
 

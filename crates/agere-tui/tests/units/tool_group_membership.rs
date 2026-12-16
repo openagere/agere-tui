@@ -1,7 +1,7 @@
 //! Which runs fold into a tool group, and how its header counts calls and distinct files.
 
 use agere_tui::transcript::Transcript;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::entries::{self, assistant, user};
 use crate::support::live;

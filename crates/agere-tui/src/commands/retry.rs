@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use super::event::{dispatch, CommandEvent};
+use super::event::{CommandEvent, dispatch};
 use super::retry_prompt::build_retry_prompt;
 use super::submission::{new_message_id, start_injected_turn};
 use crate::app::{App, QueuedPrompt, Status};

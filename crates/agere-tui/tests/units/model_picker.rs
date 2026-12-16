@@ -6,7 +6,7 @@ use agere_tui::model_picker::{self, Row};
 use agere_tui::thinking_picker::{self, ModelPick};
 use agere_tui::ui::theme;
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::{click, key, redraw, row, stub};
 

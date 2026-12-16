@@ -16,11 +16,11 @@ use super::turn::run_turn_loop;
 use crate::cli::{HeadlessOptions, HeadlessSession};
 use crate::headless_output::Output;
 use crate::headless_run::StopRequests;
-use crate::headless_startup::{within_startup_deadline, STARTUP_TIMEOUT};
+use crate::headless_startup::{STARTUP_TIMEOUT, within_startup_deadline};
 use crate::run_export::RunOutcome;
 use crate::server::{
-    method, Client, ClientCapabilities, ClientInfo, Connect, Connected, ContentBlock,
-    InitializeParams, Notification, TurnStartParams, CALLBACK_KINDS,
+    CALLBACK_KINDS, Client, ClientCapabilities, ClientInfo, Connect, Connected, ContentBlock,
+    InitializeParams, Notification, TurnStartParams, method,
 };
 
 /// The run's work: spawn the app-server, open the session, and run the

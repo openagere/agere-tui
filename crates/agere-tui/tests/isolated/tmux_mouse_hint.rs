@@ -6,7 +6,7 @@ use std::path::Path;
 
 use agere_tui::app::App;
 use agere_tui::server::{HistoryEntry, MessageContent};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::{notices, tmux, tmux_hint};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use tokio::sync::mpsc;
@@ -43,11 +43,11 @@ fn mouse_off_session() -> tempfile::TempDir {
         .expect("make fake tmux executable");
     // macOS scans a new executable on its first run, which can exceed the probe timeout under load.
     let _ = std::process::Command::new(&script).output();
-    std::env::set_var("PATH", dir.path());
-    std::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
-    std::env::set_var("TMUX_PANE", "%3");
-    std::env::set_var("TERM_PROGRAM", "tmux");
-    std::env::set_var("AGERE_HOME", dir.path());
+    crate::env::set_var("PATH", dir.path());
+    crate::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
+    crate::env::set_var("TMUX_PANE", "%3");
+    crate::env::set_var("TERM_PROGRAM", "tmux");
+    crate::env::set_var("AGERE_HOME", dir.path());
     set_tmux_mouse(dir.path(), "off");
     assert!(tmux::mouse_off());
     dir

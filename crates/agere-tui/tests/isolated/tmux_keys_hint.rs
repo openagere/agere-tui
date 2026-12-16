@@ -34,13 +34,13 @@ fn session(answer: &str) -> tempfile::TempDir {
         .expect("make fake tmux executable");
     // macOS scans a new executable on its first run, which can exceed the probe timeout under load.
     let _ = std::process::Command::new(&script).output();
-    std::env::set_var("PATH", dir.path());
-    std::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
-    std::env::set_var("TMUX_PANE", "%3");
-    std::env::set_var("TERM_PROGRAM", "tmux");
-    std::env::remove_var("SSH_CONNECTION");
-    std::env::remove_var("SSH_TTY");
-    std::env::set_var("AGERE_HOME", dir.path());
+    crate::env::set_var("PATH", dir.path());
+    crate::env::set_var("TMUX", "/tmp/tmux-test/default,1,0");
+    crate::env::set_var("TMUX_PANE", "%3");
+    crate::env::set_var("TERM_PROGRAM", "tmux");
+    crate::env::remove_var("SSH_CONNECTION");
+    crate::env::remove_var("SSH_TTY");
+    crate::env::set_var("AGERE_HOME", dir.path());
     set_tmux(dir.path(), answer);
     dir
 }

@@ -6,15 +6,15 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::event::{dispatch, CommandEvent};
+use super::event::{CommandEvent, dispatch};
 use super::submission::new_message_id;
 use crate::app::{App, QueuedPrompt, ScrollState};
 use crate::message_queue;
 use crate::server::Client;
-use crate::server::{method, PublicSessionState, SessionHistoryClearParams};
+use crate::server::{PublicSessionState, SessionHistoryClearParams, method};
 use crate::session_exit::is_resumable;
 use crate::sessions_page::short_id;
-use crate::transcript::{local, Snapshot};
+use crate::transcript::{Snapshot, local};
 
 /// Bound on the pre-clear `session/log/read`; past it the notice omits the previous session.
 const PREVIOUS_SESSION_READ_TIMEOUT: Duration = Duration::from_millis(500);

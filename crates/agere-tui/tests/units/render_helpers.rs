@@ -1,9 +1,9 @@
 //! Shared render helpers: `option_lines` tags and highlights, `scrollbar::column` only on overflow.
 
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::Terminal;
 
 use agere_tui::app::App;
 use agere_tui::mouse::{self, MouseTarget};

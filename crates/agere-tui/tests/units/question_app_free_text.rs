@@ -1,7 +1,7 @@
 //! Multi-line editing, vertical caret moves and click-to-caret in the free-text field.
 
 use agere_tui::app::App;
-use agere_tui::question_app::{handle_other_key, other_option_idx, OtherField};
+use agere_tui::question_app::{OtherField, handle_other_key, other_option_idx};
 use crossterm::event::KeyCode;
 
 use crate::support::{down, key, question, question_mouse, set_question_rows, up, with_questions};

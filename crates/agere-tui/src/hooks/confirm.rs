@@ -4,9 +4,9 @@ use std::sync::Arc;
 
 use serde_json::json;
 
-use super::{request, rows, Change, Event};
+use super::{Change, Event, request, rows};
 use crate::app::App;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Confirm {

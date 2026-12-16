@@ -1,14 +1,14 @@
 //! Bottom-app renderer for the Phase 1 OIDC soft-migration prompt and sign-in progress.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::Frame;
 
 use super::{bottom_app, hint_line, list_cursor, popup_box, theme};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::mouse::{self, MouseTarget};
-use crate::oidc_migration::{Phase, SignInView, CHOICE_COUNT};
+use crate::oidc_migration::{CHOICE_COUNT, Phase, SignInView};
 use crate::utils::text::wrap_hard;
 
 const PROMPT_TITLE: &str = "Switch to Agere account sign-in";

@@ -367,10 +367,11 @@ fn a_done_summary_rebuilds_the_history_and_leaves_the_composer_empty() {
         "the status row is gone: {:?}",
         roles(&app)
     );
-    assert!(app
-        .view
-        .transcript
-        .is_expandable("checkpoint-summary-entry-1"));
+    assert!(
+        app.view
+            .transcript
+            .is_expandable("checkpoint-summary-entry-1")
+    );
 }
 
 #[test]

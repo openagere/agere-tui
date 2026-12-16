@@ -54,16 +54,15 @@ impl EffectEntry {
             return (verb, message.as_str(), suffix);
         }
         let detail = self.detail.as_ref().and_then(|side| side.display.as_ref());
-        if self.status() == Some("failed") {
-            if let Some(display) = detail {
-                if let Some(message) = display.settled_message.as_deref() {
-                    return (
-                        display.settled_verb.as_deref().unwrap_or(&display.verb),
-                        message,
-                        &display.suffix,
-                    );
-                }
-            }
+        if self.status() == Some("failed")
+            && let Some(display) = detail
+            && let Some(message) = display.settled_message.as_deref()
+        {
+            return (
+                display.settled_verb.as_deref().unwrap_or(&display.verb),
+                message,
+                &display.suffix,
+            );
         }
 
         let display = self.display().or(detail);

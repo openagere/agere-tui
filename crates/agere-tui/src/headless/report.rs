@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::time::Instant;
 
 use super::drive::RunState;
@@ -13,7 +13,7 @@ use crate::headless_run::StopRequests;
 use crate::run_export::{
     RunError, RunOutcome, RunReport, RunResult, RunUsage, RunWarning, TurnStop,
 };
-use crate::server::{method, ConfigIssue, RuntimeReadParams, RuntimeSnapshot};
+use crate::server::{ConfigIssue, RuntimeReadParams, RuntimeSnapshot, method};
 
 /// Build the final report, within the one grace period: read runtime stats,
 /// then stop the session — session/stop closes the session server-side,

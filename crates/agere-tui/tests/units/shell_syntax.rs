@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use agere_tui::shell_syntax::{quote_path_on, ShellSyntax};
+use agere_tui::shell_syntax::{ShellSyntax, quote_path_on};
 
 const POSIX: Option<ShellSyntax> = Some(ShellSyntax::Posix);
 const CMD: Option<ShellSyntax> = Some(ShellSyntax::Cmd);

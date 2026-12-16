@@ -1,9 +1,9 @@
 //! Textual's `option-list--option-hover`: a faint background under the click target the mouse is over.
 
+use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
-use ratatui::Frame;
 
 use super::theme;
 use crate::app::App;

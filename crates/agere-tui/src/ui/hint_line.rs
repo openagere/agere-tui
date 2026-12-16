@@ -1,12 +1,12 @@
 //! Hint rendering: keys in bold $primary, actions in $text-muted, laid out by `hints::runs` and wrapped by `hints::rows`, never cut.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::theme;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 
 /// The hints of the pickers that save on Enter and keep a pick to the session on `s`: `/thinking` and the mode picker.
 pub(crate) const PICK_HINTS: &[Hint] = &[

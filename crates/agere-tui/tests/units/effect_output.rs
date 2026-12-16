@@ -1,8 +1,8 @@
 //! Effect result-body formatting: todo buckets, shell transcript, sanitized bodies, edit parsing, scratchpad notes.
 
-use agere_tui::server::effect_output::{format_effect_output, todo_rows, BodyLine};
 use agere_tui::server::FileEditEffectOutput;
-use serde_json::{json, Value};
+use agere_tui::server::effect_output::{BodyLine, format_effect_output, todo_rows};
+use serde_json::{Value, json};
 
 fn format(kind: Option<&str>, output: Option<&Value>) -> Vec<String> {
     format_effect_output(kind, output)

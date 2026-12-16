@@ -4,7 +4,7 @@
 //! so the `env_remove` wiring is exercised, not assumed.
 
 use crate::common::self_exec::{reply, self_launch};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::io::BufRead;
 
 /// Child half: answer every request with this process's environment.
@@ -27,8 +27,8 @@ fn dotenv_env_echo_server() {
 async fn client_spawn_strips_the_dotenv_set_keys() {
     let home = tempfile::tempdir().expect("temp home");
     std::fs::write(home.path().join(".env"), "DOTENV_CHILD_FILE=from-file\n").expect(".env");
-    std::env::set_var("AGERE_HOME", home.path());
-    std::env::set_var("DOTENV_CHILD_SHELL", "from-shell");
+    crate::env::set_var("AGERE_HOME", home.path());
+    crate::env::set_var("DOTENV_CHILD_SHELL", "from-shell");
     agere_tui::credentials::dotenv::load_dotenv_values();
 
     let launch = self_launch(&test_name!("dotenv_env_echo_server"));
@@ -71,9 +71,9 @@ async fn client_spawn_strips_the_dotenv_set_keys() {
         home.path().to_str()
     );
     drop(child);
-    std::env::remove_var("AGERE_HOME");
-    std::env::remove_var("DOTENV_CHILD_FILE");
-    std::env::remove_var("DOTENV_CHILD_SHELL");
+    crate::env::remove_var("AGERE_HOME");
+    crate::env::remove_var("DOTENV_CHILD_FILE");
+    crate::env::remove_var("DOTENV_CHILD_SHELL");
     drop(home);
 }
 
@@ -91,10 +91,10 @@ fn spawn_detached_keeps_the_agere_home_the_dotenv_load_set() {
         format!("AGERE_HOME={}\n", chosen.display()),
     )
     .expect(".env");
-    std::env::remove_var("AGERE_HOME");
+    crate::env::remove_var("AGERE_HOME");
     // The user's own setting would replace the default the assert below expects.
-    std::env::remove_var("MALLOC_ARENA_MAX");
-    std::env::set_var("HOME", user_home.path());
+    crate::env::remove_var("MALLOC_ARENA_MAX");
+    crate::env::set_var("HOME", user_home.path());
     agere_tui::credentials::dotenv::load_dotenv_values();
     assert!(agere_tui::credentials::dotenv::dotenv_set_keys().contains(&"AGERE_HOME".to_owned()));
 
@@ -125,12 +125,12 @@ fn spawn_detached_keeps_the_agere_home_the_dotenv_load_set() {
         std::fs::read_to_string(&seen).expect("seen"),
         format!("{0}\n2\n1", chosen.display())
     );
-    std::env::remove_var("AGERE_HOME");
+    crate::env::remove_var("AGERE_HOME");
 }
 
 #[tokio::test]
 async fn client_spawn_preserves_caller_malloc_arena_max() {
-    std::env::set_var("MALLOC_ARENA_MAX", "8");
+    crate::env::set_var("MALLOC_ARENA_MAX", "8");
     let launch = agere_tui::server::Launch {
         program: std::env::current_exe()
             .unwrap()
@@ -163,5 +163,5 @@ async fn client_spawn_preserves_caller_malloc_arena_max() {
     assert!(env.get("AGERE_INTERNAL_MALLOC_ARENA_DEFAULT").is_none());
 
     drop(child);
-    std::env::remove_var("MALLOC_ARENA_MAX");
+    crate::env::remove_var("MALLOC_ARENA_MAX");
 }

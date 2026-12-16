@@ -4,7 +4,7 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::app::App;
 use crate::transcript::local;
-use crate::utils::file_index::{env_opt_out, FileIndexHandle};
+use crate::utils::file_index::{FileIndexHandle, env_opt_out};
 use crate::utils::paths::{dangerous_directory_reason_at, is_filesystem_root, user_home};
 use crate::utils::startup_cache::StartupConfig;
 

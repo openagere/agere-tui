@@ -4,10 +4,10 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
 use crate::app::App;
-use crate::selection::flow::{resolve, Flow};
+use crate::selection::RowChrome;
+use crate::selection::flow::{Flow, resolve};
 use crate::selection::fold::{self, Folds};
 use crate::selection::table;
-use crate::selection::RowChrome;
 
 /// The scrolling document owned by a selectable region.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]

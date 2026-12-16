@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use super::rows::{self, Row};
-use super::{request, State};
+use super::{State, request};
 use crate::app::App;
 use crate::server::Client;
 

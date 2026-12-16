@@ -1,11 +1,12 @@
 //! `agere run-server`'s requests, refusals and protocol errors.
+#![cfg(unix)]
 #![allow(clippy::disallowed_methods)] // Tests drive tasks and real time directly; replay acks never run here.
 
 mod run_server_common;
 
 use std::time::Duration;
 
-use run_server_common::{fake_app_server, RunServer};
+use run_server_common::{RunServer, fake_app_server};
 use serde_json::json;
 
 #[test]
@@ -190,7 +191,6 @@ fn stdin_closing_ends_every_run_and_exits_zero() {
     }
 }
 
-#[cfg(unix)]
 #[test]
 fn sigterm_ends_every_run_and_exits_zero() {
     let mut server = RunServer::start("fake", &[]);

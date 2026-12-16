@@ -5,7 +5,7 @@ use ratatui::style::Modifier;
 use super::body_lines::blank;
 use crate::skills_browser::files::Confirm;
 use crate::skills_browser::labels;
-use crate::ui::visual_lines::{text, wrap_indented, Sc, VisualLine};
+use crate::ui::visual_lines::{Sc, VisualLine, text, wrap_indented};
 use crate::ui::{list_cursor, theme};
 
 const CANCEL: &str = " Cancel ";

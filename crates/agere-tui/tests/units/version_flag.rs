@@ -1,8 +1,8 @@
 //! `-v`/`--version` flag: prints `agere <version>` and exits.
 
 use agere_tui::cli::Cli;
-use clap::error::ErrorKind;
 use clap::Parser;
+use clap::error::ErrorKind;
 
 #[test]
 fn version_flags_display_the_version_before_unknown_args() {

@@ -3,14 +3,14 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use base64::{engine::general_purpose::STANDARD, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 
-use super::output::{line_start, KEEP_BYTES};
 use super::Appended;
+use super::output::{KEEP_BYTES, line_start};
 use crate::app::App;
 use crate::commands::CommandEvent;
 use crate::selection::RegionId;
-use crate::server::{method, BackgroundProcessOutput, BackgroundProcessOutputParams, Client};
+use crate::server::{BackgroundProcessOutput, BackgroundProcessOutputParams, Client, method};
 
 #[cfg(test)]
 mod tests;

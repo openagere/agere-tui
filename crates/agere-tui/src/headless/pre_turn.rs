@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use super::drive::WorkEnd;
@@ -13,7 +13,7 @@ use crate::headless_run::StopRequests;
 use crate::headless_trust::untrusted_warning;
 use crate::run_export::{RunOutcome, RunWarning};
 use crate::server::{
-    method, notification, Client, ConfigEffectiveReadParams, Notification, RuntimeSnapshot,
+    Client, ConfigEffectiveReadParams, Notification, RuntimeSnapshot, method, notification,
 };
 
 /// The `warning` code of a connector or MCP server that failed to load.

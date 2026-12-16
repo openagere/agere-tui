@@ -3,7 +3,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use agere_tui::headless_run::{iso_now, StopRequests};
+use agere_tui::headless_run::{StopRequests, iso_now};
 use agere_tui::run_export::{RunLimits, RunOutcome};
 
 #[test]

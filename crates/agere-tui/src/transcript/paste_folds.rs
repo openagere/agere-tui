@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use super::{Transcript, TranscriptEntry};
-use crate::collapsed_pastes::{marker_count, MAX_OPENABLE};
+use crate::collapsed_pastes::{MAX_OPENABLE, marker_count};
 use crate::server::{HistoryEntry, MessageEntry};
 
 const KEY_PREFIX: &str = "paste:";

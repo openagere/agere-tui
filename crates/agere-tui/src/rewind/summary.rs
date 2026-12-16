@@ -3,7 +3,7 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use super::target::Target;
-use super::{options, Step};
+use super::{Step, options};
 use crate::app::App;
 use crate::server::PublicSessionState;
 use crate::transcript::local;

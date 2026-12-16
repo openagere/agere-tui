@@ -2,7 +2,7 @@
 //! highlighted, or copied, while a press on them still clicks its option.
 
 use agere_tui::app::Selection;
-use agere_tui::selection::{region, Granularity, RegionId};
+use agere_tui::selection::{Granularity, RegionId, region};
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;

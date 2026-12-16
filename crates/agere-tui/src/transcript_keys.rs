@@ -5,7 +5,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use crate::app::App;
 use crate::focus::Focus;
 use crate::hints::key;
-use crate::mouse::{covered_rows, scroll_chat, MouseTarget};
+use crate::mouse::{MouseTarget, covered_rows, scroll_chat};
 
 /// PageUp/PageDown page the conversation once the caret cannot page the draft any
 /// further, Shift+PageUp/PageDown always; Home/End jump to its top or bottom on an

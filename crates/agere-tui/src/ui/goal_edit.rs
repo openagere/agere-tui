@@ -1,8 +1,8 @@
 //! `/goal edit` bottom app: the objective field, the budget field, an error line and hints.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
-use ratatui::Frame;
 
 use super::goal_panel::{body, frame, heading, put_line};
 use super::tab_cells::cells;
@@ -10,7 +10,7 @@ use super::{hint_line, theme};
 use crate::app::App;
 use crate::goal::edit::OBJECTIVE_ROWS;
 use crate::goal::{EditForm, Panel};
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 
 const BUDGET_PLACEHOLDER: &str = "No budget (e.g. 200k, 1.5m)";
 

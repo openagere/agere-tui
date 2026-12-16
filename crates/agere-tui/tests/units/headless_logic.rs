@@ -4,13 +4,13 @@ use std::path::PathBuf;
 
 use agere_tui::cli::{HeadlessOptions, OutputFormat};
 use agere_tui::headless::{agent_config, build_disabled_tools, open_failure, turn_id_from};
-use agere_tui::headless_output::{denied_tool_warning, last_assistant_text, turn_entries, Output};
-use agere_tui::headless_prompt::{parse_piped_prompt, PipedPrompt, MAX_STDIN_PROMPT_BYTES};
+use agere_tui::headless_output::{Output, denied_tool_warning, last_assistant_text, turn_entries};
+use agere_tui::headless_prompt::{MAX_STDIN_PROMPT_BYTES, PipedPrompt, parse_piped_prompt};
 use agere_tui::headless_trust::warning_from;
 use agere_tui::run_export::{RunOutcome, RunWarning};
 use agere_tui::server::{AgentConfig, PublicTurn, RpcError};
 use agere_tui::utils::paths::user_home_from;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::self_exec::headless_options;
 

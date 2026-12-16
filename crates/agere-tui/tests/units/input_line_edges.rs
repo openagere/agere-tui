@@ -1,6 +1,6 @@
 //! Cmd+Left/Right and Home/End at a line edge move to the adjacent line.
 
-use agere_tui::chat_input::{apply, selection_range, Action};
+use agere_tui::chat_input::{Action, apply, selection_range};
 use agere_tui::keymap::action_for;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 

@@ -2,8 +2,8 @@
 
 use agere_tui::app::App;
 use agere_tui::server::WorkspaceTrustDetails;
-use ratatui::backend::TestBackend;
 use ratatui::Terminal;
+use ratatui::backend::TestBackend;
 
 fn screen(height: u16) -> String {
     let mut app = App::default();

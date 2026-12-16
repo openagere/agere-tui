@@ -100,8 +100,8 @@ pub mod visual_lines;
 pub mod voice_app;
 mod working_tip;
 
-use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::Frame;
+use ratatui::layout::{Constraint, Layout, Rect};
 
 use crate::app::App;
 use crate::focus::Focus;
@@ -240,11 +240,11 @@ fn draw_base(app: &mut App, f: &mut Frame, area: ratatui::layout::Rect) {
     // A child view swaps the rendered transcript in the same scroll region.
     let viewed_child = app.subagents.viewed_subagent_id.clone();
     let mut swapped = false;
-    if let Some(child_id) = &viewed_child {
-        if let Some(child) = app.subagents.transcripts.child_mut(child_id) {
-            child.swap_with(&mut app.view);
-            swapped = true;
-        }
+    if let Some(child_id) = &viewed_child
+        && let Some(child) = app.subagents.transcripts.child_mut(child_id)
+    {
+        child.swap_with(&mut app.view);
+        swapped = true;
     }
     let (tail, tip_line) = working_tip::line(app, chunks[0], area.height);
     let end = transcript::draw(app, f, chunks[0], tail);
@@ -268,21 +268,19 @@ fn draw_base(app: &mut App, f: &mut Frame, area: ratatui::layout::Rect) {
             .transcripts
             .child(&child_id)
             .and_then(|child| child.placeholder())
+            && let Some(top) = app.view.entry_hitmap.first().map(|(top, _, _, _)| *top)
+            && top > chunks[0].y
         {
-            if let Some(top) = app.view.entry_hitmap.first().map(|(top, _, _, _)| *top) {
-                if top > chunks[0].y {
-                    let row = Rect {
-                        y: top - 1,
-                        width: chunks[0].width.saturating_sub(1),
-                        x: chunks[0].x + 1,
-                        height: 1,
-                    };
-                    f.render_widget(
-                        ratatui::widgets::Paragraph::new(placeholder).style(theme::muted_style()),
-                        row,
-                    );
-                }
-            }
+            let row = Rect {
+                y: top - 1,
+                width: chunks[0].width.saturating_sub(1),
+                x: chunks[0].x + 1,
+                height: 1,
+            };
+            f.render_widget(
+                ratatui::widgets::Paragraph::new(placeholder).style(theme::muted_style()),
+                row,
+            );
         }
     }
     if popup_height > 0 {

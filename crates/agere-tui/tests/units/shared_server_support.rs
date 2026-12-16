@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use agere_tui::shared_server::registry::Host;
 use agere_tui::shared_server::status::Scope;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::UnixListener;
 

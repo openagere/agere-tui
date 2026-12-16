@@ -12,7 +12,7 @@ use windows_sys::Win32::Storage::FileSystem::SECURITY_IDENTIFICATION;
 use windows_sys::Win32::System::Pipes::GetNamedPipeServerProcessId;
 
 use super::endpoint::{parse_published, registered_pipe_key, server_problem};
-use super::hello::{HelloFailure, HELLO_TIMEOUT};
+use super::hello::{HELLO_TIMEOUT, HelloFailure};
 use super::win;
 
 /// How often a client retries a pipe whose instances are all busy.

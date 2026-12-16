@@ -1,15 +1,15 @@
 //! The code preview popup: a highlighted slice of the linked file beside the hovered link.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear};
-use ratatui::Frame;
 
 use super::{scrollbar, theme};
 use crate::app::App;
-use crate::code_preview::telemetry::Close;
 use crate::code_preview::Snippet;
+use crate::code_preview::telemetry::Close;
 use crate::mouse::MouseTarget;
 use crate::selection::{Region, RegionId};
 

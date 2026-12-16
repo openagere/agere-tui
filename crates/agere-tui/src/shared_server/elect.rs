@@ -10,7 +10,7 @@ use super::endpoint::{SharedEndpoint, SharedStream};
 use super::hello::HELLO_TIMEOUT;
 use super::outcome::{FallbackReason, Outcome};
 use super::run_dir::{self, Rendezvous, SpawnLock};
-use super::spawn::{self, SpawnParams, EXIT_LOST_ELECTION, EXIT_REFUSED};
+use super::spawn::{self, EXIT_LOST_ELECTION, EXIT_REFUSED, SpawnParams};
 use crate::clock;
 
 /// How long a CLI waits for a server it started, or that another CLI starts.

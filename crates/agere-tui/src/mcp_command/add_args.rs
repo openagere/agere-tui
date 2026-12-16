@@ -1,8 +1,8 @@
 //! Shell MCP add arguments, including the legacy URL-first syntax.
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use serde::Serialize;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 #[derive(Debug, clap::Args, Serialize)]
 #[serde(rename_all = "camelCase")]

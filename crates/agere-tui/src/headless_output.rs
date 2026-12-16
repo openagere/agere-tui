@@ -3,12 +3,12 @@
 use std::collections::HashMap;
 use std::io::{self, Write};
 
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use serde_json::Value;
 
 use crate::cli::OutputFormat;
 use crate::run_export::RunWarning;
-use crate::server::{is_discarded_draft, HistoryEntry};
+use crate::server::{HistoryEntry, is_discarded_draft};
 use crate::transcript::apply_json_patch;
 
 const MAX_TRACKED_ENTRIES: usize = 512;

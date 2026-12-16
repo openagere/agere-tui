@@ -70,10 +70,14 @@ fn scrubs_each_quoted_token_separately() {
     );
 }
 
-/// EPIPE, EIO and ENOSPC, matched by kind rather than by localizable text.
+/// EPIPE, EIO and ENOSPC on Unix; the closed-pipe and no-resources codes on Windows.
 #[test]
 fn treats_terminal_and_disk_faults_as_environmental() {
-    for code in [32, 5, 28] {
+    #[cfg(unix)]
+    let codes = [32, 5, 28];
+    #[cfg(windows)]
+    let codes = [233, 1450];
+    for code in codes {
         let error =
             anyhow::Error::from(std::io::Error::from_raw_os_error(code)).context("draw frame");
         assert!(is_environmental(&error), "errno {code} should be filtered");

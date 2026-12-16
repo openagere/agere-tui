@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::App;
 use crate::option_list::{MultiAction, OptionList};
-use crate::server::{method, Client, PublicSessionState, ScheduledLoop};
+use crate::server::{Client, PublicSessionState, ScheduledLoop, method};
 
 mod form;
 mod input;
@@ -16,7 +16,7 @@ pub mod schedule;
 
 use rpc::request;
 
-pub use form::{request_error, Editing, FieldArea, Form, FormField, INSTRUCTIONS_ROWS, STALE_EDIT};
+pub use form::{Editing, FieldArea, Form, FormField, INSTRUCTIONS_ROWS, STALE_EDIT, request_error};
 pub use input::{edit, handle_key, paste};
 pub use run::run;
 

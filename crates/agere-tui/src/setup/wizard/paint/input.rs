@@ -1,10 +1,10 @@
 //! Shared input-screen pieces: the labeled input card, the validation colors,
 //! and the feedback row. Used by the custom-domain and API-key screens.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::widgets::{Block, Borders, Clear};
-use ratatui::Frame;
 
 use crate::setup::wizard::{OnboardingInput, ValidationState};
 use crate::ui::theme;

@@ -1,7 +1,7 @@
 //! Shortcut hints under the `/mcp` option list.
 
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::mcp::detail;
 use crate::mcp::rows::{self, Row};
 use crate::search_field;

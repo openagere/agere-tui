@@ -3,9 +3,9 @@
 use std::time::Duration;
 
 use agere_tui::shared_server::hello::HELLO_TIMEOUT;
-use agere_tui::shared_server::{rendezvous_for, run_dir, spawn, FallbackReason, Outcome};
+use agere_tui::shared_server::{FallbackReason, Outcome, rendezvous_for, run_dir, spawn};
 
-use super::shared_server::{attempt, fake_launch, fallback, server_pid, Home, BUILD};
+use super::shared_server::{BUILD, Home, attempt, fake_launch, fallback, server_pid};
 use super::shared_server_fake::{self as fake, alive, started};
 
 #[tokio::test(flavor = "current_thread")]

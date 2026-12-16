@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{actions, bulk, review, suggestions, ReviewKind, Target, View};
+use super::{ReviewKind, Target, View, actions, bulk, review, suggestions};
 use crate::app::App;
 use crate::server::{Client, StorageRefreshParams};
 

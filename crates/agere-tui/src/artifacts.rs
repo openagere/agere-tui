@@ -8,7 +8,7 @@ use serde_json::json;
 use crate::app::App;
 use crate::commands::CommandEvent;
 use crate::server::{
-    method, ArtifactsListResponse, Client, PrState, PrStatus, PrStatusReason, PublicSessionArtifact,
+    ArtifactsListResponse, Client, PrState, PrStatus, PrStatusReason, PublicSessionArtifact, method,
 };
 
 /// Read the session's artifacts; the rail's PR item renders from the

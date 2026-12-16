@@ -1,7 +1,7 @@
 //! The loading area: narrator, spinner, rail, inline notice, feedback bar, and optional completion tip.
 
-use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::Frame;
+use ratatui::layout::{Constraint, Layout, Rect};
 
 use super::{feedback_bar, loading, narrator, notice, rail, user_hint};
 use crate::app::App;

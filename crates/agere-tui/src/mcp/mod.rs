@@ -18,8 +18,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::server::Client;
-use crate::server::{method, MCPState};
-use serde_json::{json, Value};
+use crate::server::{MCPState, method};
+use serde_json::{Value, json};
 
 use crate::app::{App, Severity};
 use crate::commands::submission::new_message_id;
@@ -31,7 +31,7 @@ pub use help::help_text;
 pub use notices::show_post_init_notices;
 use refresh::rediscover;
 pub use refresh::{background_refresh, refresh};
-pub use toggle::{set_disabled, Toggle};
+pub use toggle::{Toggle, set_disabled};
 
 /// How often the open browser re-discovers sources.
 pub const BACKGROUND_REFRESH_INTERVAL: Duration = Duration::from_secs(60);

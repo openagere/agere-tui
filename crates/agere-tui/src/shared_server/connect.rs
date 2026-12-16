@@ -7,8 +7,8 @@ use tokio::sync::{mpsc, watch};
 
 use super::endpoint::SharedEndpoint;
 use super::run_dir::Rendezvous;
-use super::{elect, environment, host_ids, key, run_dir, spawn};
 use super::{ConnectReport, FallbackReason, Outcome};
+use super::{elect, environment, host_ids, key, run_dir, spawn};
 use crate::clock;
 use crate::server::{Client, Launch, Notification, RequestFailure};
 
@@ -143,14 +143,14 @@ async fn connect_inner(
             Ok(Err(error)) => {
                 return Err(FallbackReason::InitializeFailed(elect::clean(&format!(
                     "{error:#}"
-                ))))
+                ))));
             }
             // It answered its hello, so it is not stuck: no `agere stop --force` hint.
             Err(_) => {
                 return Err(FallbackReason::InitializeFailed(format!(
                     "no answer within {}s",
                     wait.as_secs()
-                )))
+                )));
             }
         }
     }

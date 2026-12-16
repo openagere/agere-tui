@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use super::grouping::KEY_PREFIX;
-use super::{Transcript, TURN_DETAILS_PREFIX};
+use super::{TURN_DETAILS_PREFIX, Transcript};
 
 impl Transcript {
     /// Fold `id` open or shut in `expanded`; `None` when it does not fold, else whether it opened.

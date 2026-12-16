@@ -1,8 +1,8 @@
 //! The debug console's paging and polling: tasks off the main thread, answers
 //! folded into the state on it.
 
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use serde_json::json;
 
@@ -11,8 +11,8 @@ use super::{
     POLL_INTERVAL, POLL_LIMIT,
 };
 use crate::app::App;
-use crate::server::{method, Client};
-use crate::utils::scroll::{scroll_view, ScrollView};
+use crate::server::{Client, method};
+use crate::utils::scroll::{ScrollView, scroll_view};
 use crate::utils::text::wrap_hard;
 
 /// Total wrapped visual lines across all entries.

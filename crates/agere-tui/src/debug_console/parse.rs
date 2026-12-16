@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-use super::{decode_log_message, LogEntry, LogPage};
+use super::{LogEntry, LogPage, decode_log_message};
 use crate::utils::datetime::format_local_seconds;
 
 /// Parse a `diagnostics/logs/read` result; `None` marks a malformed reply.

@@ -2,17 +2,17 @@
 
 use std::sync::Arc;
 
+use super::State;
 use super::bodies::BodyKey;
 use super::changes;
 use super::labels::{self, ALIASES, VERSIONS};
 use super::list::navigate;
-use super::model::{self, Choice, Install, Subject, LATEST};
+use super::model::{self, Choice, Install, LATEST, Subject};
 use super::page::{self, Page};
 use super::pins::{effective_choice, scope_choice, sole_scope};
 use super::tracking::{self, Tracked};
-use super::State;
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::option_list::{OptionList, SingleAction};
 use crate::server::{Client, SkillChange, SkillScope};
 

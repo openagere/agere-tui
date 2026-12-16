@@ -2,7 +2,7 @@
 
 use ratatui::layout::Rect;
 
-use super::{hover, Hover, Look};
+use super::{Hover, Look, hover};
 use crate::app::App;
 use crate::mouse::MouseTarget;
 use crate::search_field::Search;

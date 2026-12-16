@@ -4,7 +4,7 @@
 use ratatui::layout::Rect;
 use unicode_width::UnicodeWidthStr;
 
-use super::browser_box::{tab_spans, TAB_GAP};
+use super::browser_box::{TAB_GAP, tab_spans};
 use super::question_layout::Row;
 use super::theme;
 use crate::app::App;

@@ -4,8 +4,8 @@ use pulldown_cmark::{Tag, TagEnd};
 use ratatui::style::Modifier;
 
 use super::super::parse_table::TableB;
-use super::super::{fence, heading, Block, Profile, IMAGE_PREFIX};
-use super::{link_style, Builder};
+use super::super::{Block, IMAGE_PREFIX, Profile, fence, heading};
+use super::{Builder, link_style};
 use crate::ui::theme;
 
 impl Builder {

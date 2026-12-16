@@ -7,7 +7,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::server::{method, Client, RpcError};
+use crate::server::{Client, RpcError, method};
 
 /// The onboarding surface of a resolved provider (`SetupProviderView`): the
 /// six editable fields the wizard reads and mutates, sent back on completion,

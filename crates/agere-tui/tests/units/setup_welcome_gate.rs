@@ -5,7 +5,7 @@
 
 use crossterm::event::KeyCode;
 
-use agere_tui::setup::wizard::{holds_welcome_enter, OnboardingState, Screen};
+use agere_tui::setup::wizard::{OnboardingState, Screen, holds_welcome_enter};
 
 use crate::support::key;
 

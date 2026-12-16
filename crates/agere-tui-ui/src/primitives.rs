@@ -4,11 +4,11 @@ use agere_protocol::{NoticeLevel, NoticePayload, PanelSlot};
 use agere_tui_core::geom::HitMap;
 use agere_tui_core::primitives::{CatalogState, FormState, PanelStore};
 use agere_tui_core::sharing::SharingState;
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Clear, List, ListItem, Paragraph};
-use ratatui::Frame;
 
 use crate::geom::from_ratatui_rect;
 use crate::theme::Theme;

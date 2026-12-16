@@ -1,6 +1,6 @@
 //! Default audio devices through the vendored miniaudio C library (`miniaudio.c`).
 
-use std::ffi::{c_char, c_int, c_void, CStr};
+use std::ffi::{CStr, c_char, c_int, c_void};
 use std::fmt;
 use std::ptr::NonNull;
 
@@ -13,7 +13,7 @@ type Proc = unsafe extern "C" fn(*mut c_void, *mut i16, u32);
 type Capture = Box<dyn FnMut(&[i16]) + Send>;
 type Playback = Box<dyn FnMut(&mut [i16]) + Send>;
 
-extern "C" {
+unsafe extern "C" {
     fn agere_audio_count(capture: c_int) -> c_int;
     fn agere_audio_open(
         capture: c_int,

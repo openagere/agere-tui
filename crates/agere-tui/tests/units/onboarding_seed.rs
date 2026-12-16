@@ -8,7 +8,7 @@ pub(crate) mod status;
 
 use agere_tui::setup::auth::rpc::{ProviderView, SetupStatus};
 use agere_tui::setup::wizard::context::matches_launch_snapshot;
-use agere_tui::setup::wizard::{self, screens, Action, OnboardingState, Screen};
+use agere_tui::setup::wizard::{self, Action, OnboardingState, Screen, screens};
 
 use super::onboarding_screens::keys::{down, enter, esc};
 

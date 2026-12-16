@@ -2,7 +2,7 @@
 
 use agere_tui::server::PublicSessionState;
 use agere_tui::transcript::Transcript;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::entries::msg;
 use crate::support::session_state;

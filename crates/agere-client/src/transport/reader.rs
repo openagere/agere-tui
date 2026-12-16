@@ -1,8 +1,8 @@
 //! The stdout reader task: frame splitting, response routing, backpressure.
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use serde_json::Value;
 use tokio::io::{AsyncRead, AsyncReadExt};
@@ -10,7 +10,7 @@ use tokio::sync::{mpsc, watch};
 
 use super::frames::Frames;
 use super::process::{ActiveSession, Pending, RequestFailure};
-use super::{notification, Incoming, Notification};
+use super::{Incoming, Notification, notification};
 
 /// Parked-notification byte cap: past it the event loop is wedged, and the
 /// transport fails decisively instead of growing without bound.
@@ -31,7 +31,7 @@ impl NotifSink {
             match self.tx.try_send(n) {
                 Ok(()) => return true,
                 Err(tokio::sync::mpsc::error::TrySendError::Full(n)) => {
-                    return self.park(n, size_hint)
+                    return self.park(n, size_hint);
                 }
                 Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => return false,
             }
@@ -249,10 +249,9 @@ async fn route_line(
                 deny_callbacks.load(Ordering::Relaxed),
             )
             .await
+                && !sink.push(n, line.len())
             {
-                if !sink.push(n, line.len()) {
-                    return false;
-                }
+                return false;
             }
         }
         // Notification.

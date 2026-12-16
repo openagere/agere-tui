@@ -6,7 +6,7 @@ use agere_tui::app::App;
 use agere_tui::server::{Client, StorageSnapshot, StorageUsage};
 use agere_tui::storage_panel::leftovers::{self, items, suggestion_text};
 use agere_tui::storage_panel::review::{review_estimate, suggested_estimate};
-use agere_tui::storage_panel::{handle_key, suggestions, ReviewKind, Target, View};
+use agere_tui::storage_panel::{ReviewKind, Target, View, handle_key, suggestions};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use serde_json::json;
 

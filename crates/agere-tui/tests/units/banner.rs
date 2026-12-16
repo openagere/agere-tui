@@ -1,9 +1,9 @@
 //! Welcome banner: the model label, the braille puppy sprite and its click-to-replay round.
 
-use agere_tui::ui::banner::puppy::Puppy;
 use agere_tui::ui::banner::Banner;
+use agere_tui::ui::banner::puppy::Puppy;
 use agere_tui::utils::startup_cache::StartupConfig;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn runtime(display_name: &str, thinking: &str, extra: Value) -> Value {
     let mut runtime = json!({

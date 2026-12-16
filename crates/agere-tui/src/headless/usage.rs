@@ -5,7 +5,7 @@ use std::sync::Arc;
 use anyhow::Result;
 use serde_json::json;
 
-use crate::server::{method, Client, RuntimeSnapshot, SessionStats};
+use crate::server::{Client, RuntimeSnapshot, SessionStats, method};
 
 /// The session's token counts as the run starts.
 #[derive(Clone, Debug, Default)]

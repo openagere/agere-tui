@@ -1,6 +1,6 @@
 //! OSC 7501 reports.
 
-use base64::{engine::general_purpose::STANDARD, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 
 pub mod detection;
 
@@ -88,10 +88,8 @@ pub fn shell_completed_with_error(
 ) {
     let current = app.session.shell_operation_id.as_deref() == Some(operation_id);
     shell_completed(app, operation_id, error.is_some());
-    if current {
-        if let Some(error) = error {
-            app.terminal_notifier.set_error_message(error);
-        }
+    if current && let Some(error) = error {
+        app.terminal_notifier.set_error_message(error);
     }
 }
 
@@ -107,10 +105,10 @@ pub fn reset_shell(app: &mut crate::app::App) {
 }
 
 pub fn shell_history_updated(app: &mut crate::app::App) {
-    if app.session.shell_rpc_completed {
-        if let Some(id) = app.session.shell_operation_id.clone() {
-            shell_completed(app, &id, false);
-        }
+    if app.session.shell_rpc_completed
+        && let Some(id) = app.session.shell_operation_id.clone()
+    {
+        shell_completed(app, &id, false);
     }
 }
 

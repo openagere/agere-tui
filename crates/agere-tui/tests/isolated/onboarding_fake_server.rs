@@ -7,11 +7,11 @@
 
 use crate::onboarding_common::fake_server;
 
-use agere_tui::setup::auth::rpc;
-use agere_tui::setup::wizard::actions::{handle_onboarding_action, Close};
-use agere_tui::setup::wizard::OnboardingState;
 use agere_tui::setup::SetupVerdict;
-use fake_server::{params_of, requests, spawn, SetupScript};
+use agere_tui::setup::auth::rpc;
+use agere_tui::setup::wizard::OnboardingState;
+use agere_tui::setup::wizard::actions::{Close, handle_onboarding_action};
+use fake_server::{SetupScript, params_of, requests, spawn};
 use serde_json::json;
 
 #[test]
@@ -251,7 +251,7 @@ async fn provider_config_error_warns_and_continues() {
 
 #[tokio::test]
 async fn a_clean_completion_prints_setup_complete() {
-    use agere_tui::setup::exit::{setup_exit_message, SavedCredential, SetupCompletion};
+    use agere_tui::setup::exit::{SavedCredential, SetupCompletion, setup_exit_message};
 
     let default_msg = setup_exit_message(&SetupCompletion::default());
     assert!(default_msg.contains("Setup complete"));

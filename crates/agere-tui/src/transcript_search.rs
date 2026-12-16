@@ -20,10 +20,10 @@ use crate::rail::Item;
 use crate::search_field::Search;
 use crate::selection::RegionId;
 
-pub use index::{Hit, SearchIndex, Source, MIN_QUERY_CHARS};
+pub use index::{Hit, MIN_QUERY_CHARS, SearchIndex, Source};
 pub use jump::ScrollRequest;
 pub use keys::{handle_key, is_open_key, mouse, paste, step};
-pub use worker::{apply_event, sync, Event};
+pub use worker::{Event, apply_event, sync};
 
 const NOTICE_SECS: u64 = 4;
 
@@ -89,10 +89,10 @@ pub fn open(app: &mut App) {
     search.cursor = search.query.len();
     search.anchor = (!search.query.is_empty()).then_some(0);
     sync(app);
-    if !app.transcript_search.searching {
-        if let Some(hit) = current_hit(app).cloned() {
-            jump::reveal(app, &hit);
-        }
+    if !app.transcript_search.searching
+        && let Some(hit) = current_hit(app).cloned()
+    {
+        jump::reveal(app, &hit);
     }
 }
 

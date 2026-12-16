@@ -5,7 +5,7 @@ use std::sync::Arc;
 use anyhow::Result;
 use tokio::sync::{mpsc, watch};
 
-use super::{gates, ConnectReport, SharedEndpoint};
+use super::{ConnectReport, SharedEndpoint, gates};
 use crate::server::{Client, Launch, Notification, ServerHandle};
 
 /// A started app server and its connection, as the TUI loop takes them.

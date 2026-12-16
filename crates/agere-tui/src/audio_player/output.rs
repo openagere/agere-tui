@@ -1,14 +1,14 @@
 //! Speaker playback via miniaudio.
 
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use tokio::sync::oneshot;
 
+use super::AudioError;
 use super::source::Source;
 use super::wav::Pcm;
-use super::AudioError;
 use crate::audio_device::{self, Device};
 
 /// The device drains its buffer before the stream closes.

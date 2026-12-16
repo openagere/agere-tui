@@ -7,8 +7,8 @@ use agere_tui::app::{App, Status};
 use agere_tui::input::handle_paste;
 use agere_tui::paste_files::{image_files, parse_clipboard_files};
 use agere_tui::paste_image::{
-    apply_event, clipboard_image_path, insert_image_token, is_paste_image_key, is_supported,
-    write_clipboard_image, Event, MAX_IMAGE_BYTES, MAX_IN_FLIGHT, PNG_MAGIC,
+    Event, MAX_IMAGE_BYTES, MAX_IN_FLIGHT, PNG_MAGIC, apply_event, clipboard_image_path,
+    insert_image_token, is_paste_image_key, is_supported, write_clipboard_image,
 };
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
@@ -37,10 +37,12 @@ fn writes_timestamped_images_under_the_pasted_images_dir() {
         .and_then(|rest| rest.strip_suffix(".png"))
         .unwrap_or("");
     assert_eq!(stamp.get(8..9), Some("T"), "{name}");
-    assert!(stamp[..15]
-        .chars()
-        .enumerate()
-        .all(|(index, ch)| index == 8 || ch.is_ascii_digit()));
+    assert!(
+        stamp[..15]
+            .chars()
+            .enumerate()
+            .all(|(index, ch)| index == 8 || ch.is_ascii_digit())
+    );
 
     fs::remove_file(path).expect("remove image fixture");
 }

@@ -5,8 +5,8 @@ use serde_json::Value;
 use agere_tui::server::{AgentSafety, AgentType};
 use agere_tui::terminal_detect::EnvSource;
 use agere_tui::utils::startup_cache::{
-    shared_app_server_requested, SharedAppServerFlag, StartupConfig, MAX_AGE_SECONDS,
-    SHARED_APP_SERVER_ENV,
+    MAX_AGE_SECONDS, SHARED_APP_SERVER_ENV, SharedAppServerFlag, StartupConfig,
+    shared_app_server_requested,
 };
 
 const CLIENT_VERSION: &str = env!("CARGO_PKG_VERSION");

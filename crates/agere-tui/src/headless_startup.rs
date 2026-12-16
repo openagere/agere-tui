@@ -3,7 +3,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 
 /// Bound on initialize + session/start; the app-server's own keyring reads give up after 60s.
 pub const STARTUP_TIMEOUT: Duration = Duration::from_secs(120);

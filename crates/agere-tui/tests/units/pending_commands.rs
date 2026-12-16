@@ -5,8 +5,8 @@ use crossterm::event::KeyCode;
 use tokio::sync::mpsc;
 
 use agere_tui::app::{App, Status};
-use agere_tui::commands::submission;
 use agere_tui::commands::CommandEvent;
+use agere_tui::commands::submission;
 use agere_tui::{completion_manager, config};
 
 use crate::feedback_support::notice_text;
@@ -105,7 +105,9 @@ async fn a_side_channel_command_behind_queued_prompts_runs_once_started() {
     let headers = header_rows(&mut app);
     assert_eq!(
         headers,
-        ["» Queued — /model runs once Agere has started · Esc to cancel it · Ctrl+C to cancel last queued message"],
+        [
+            "» Queued — /model runs once Agere has started · Esc to cancel it · Ctrl+C to cancel last queued message"
+        ],
     );
     // On 80 columns Ctrl+C gives way first: the header stays one row and keeps the command and its Esc.
     let narrow = header_rows_of(&rows(&redraw(&mut app)));
@@ -129,7 +131,9 @@ async fn a_busy_only_command_behind_queued_prompts_waits_for_them() {
     let headers = header_rows(&mut app);
     assert_eq!(
         headers,
-        ["» Queued — /clear runs after these, once Agere has started · Esc to cancel it · Ctrl+C to cancel last queued message"],
+        [
+            "» Queued — /clear runs after these, once Agere has started · Esc to cancel it · Ctrl+C to cancel last queued message"
+        ],
     );
 }
 
@@ -165,7 +169,9 @@ async fn prompts_held_by_the_startup_page_do_not_run_before_the_command() {
     let headers = header_rows(&mut app);
     assert_eq!(
         headers,
-        ["» Queued — /model runs once Agere has started · Esc to cancel it · Ctrl+C to cancel last queued message"],
+        [
+            "» Queued — /model runs once Agere has started · Esc to cancel it · Ctrl+C to cancel last queued message"
+        ],
     );
 }
 

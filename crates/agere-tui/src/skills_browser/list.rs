@@ -4,12 +4,12 @@ use std::sync::Arc;
 
 use caseless::default_case_fold_str as casefold;
 
+use super::State;
 use super::labels::{self, MY_SKILLS, NO_MATCH, NO_SKILLS, SHARED};
 use super::pins::{importable, listed, matches};
-use super::State;
 use super::{files, page};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::search_field;
 use crate::server::{Client, InstalledSkill};
 use crate::tab_bar;

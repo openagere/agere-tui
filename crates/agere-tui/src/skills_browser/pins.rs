@@ -4,9 +4,9 @@ use std::collections::BTreeMap;
 
 use caseless::default_case_fold_str as casefold;
 
+use super::State;
 use super::model::Choice;
 use super::page::Page;
-use super::State;
 use crate::server::{InstalledSkill, SkillCatalogEntry, SkillScope};
 
 /// The pin a row shows for `name`: the one the agent resolves it to, else its first when none is, as when another pin loads the same stored version under another name.

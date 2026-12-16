@@ -197,7 +197,7 @@ impl HeadlessRun {
     }
 
     fn write_export(&self, output_dir: &Path, report: &RunReport) -> std::io::Result<PathBuf> {
-        use crate::run_export::{copy_journal, export_subagents, write_run_export, RunExport};
+        use crate::run_export::{RunExport, copy_journal, export_subagents, write_run_export};
 
         let journal_dir = report.session_dir.as_ref().and_then(|sd| {
             if sd.is_dir() {

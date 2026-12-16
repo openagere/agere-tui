@@ -5,21 +5,21 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use serde_json::{json, Value};
-use tokio::sync::{mpsc, Mutex as AsyncMutex};
+use serde_json::{Value, json};
+use tokio::sync::{Mutex as AsyncMutex, mpsc};
 use tokio::time::Instant;
 use tracing::Instrument;
 
 use super::report::build_report;
 use super::session::run_session;
 use super::subagents::stop_subagents;
-use super::turn::{finalize_output, TurnEnd};
+use super::turn::{TurnEnd, finalize_output};
 use super::usage::UsageBaseline;
 use crate::cli::{HeadlessOptions, OutputFormat};
 use crate::headless_output::Output;
-use crate::headless_run::{StopRequests, REPORT_GRACE_SECONDS, STOP_GRACE_SECONDS};
+use crate::headless_run::{REPORT_GRACE_SECONDS, STOP_GRACE_SECONDS, StopRequests};
 use crate::run_export::{RunError, RunOutcome, RunReport, RunWarning, TurnStop};
-use crate::server::{method, Client, Connect, Connection, Notification};
+use crate::server::{Client, Connect, Connection, Notification, method};
 
 /// How the run's work ended: the turn's end, or a failure before the turn.
 pub(super) enum WorkEnd {

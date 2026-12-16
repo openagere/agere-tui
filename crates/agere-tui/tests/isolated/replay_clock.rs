@@ -6,7 +6,7 @@ use agere_tui::clock;
 
 /// Each isolated test owns its process, so the clock reads this before anything else.
 fn freeze() {
-    std::env::set_var("AGERE_REPLAY_FIXTURE", "replay-clock-test");
+    crate::env::set_var("AGERE_REPLAY_FIXTURE", "replay-clock-test");
 }
 
 #[test]
@@ -53,7 +53,7 @@ async fn an_animation_ticks_once_per_advance_that_reaches_it() {
 #[test]
 fn the_replay_wall_clock_moves_with_the_advance() {
     freeze();
-    std::env::set_var("AGERE_REPLAY_NOW_MS", "1000000");
+    crate::env::set_var("AGERE_REPLAY_NOW_MS", "1000000");
     assert_eq!(clock::unix_now_seconds(), 1000.0);
     clock::advance(Duration::from_secs(50));
     assert_eq!(clock::unix_now_seconds(), 1050.0);

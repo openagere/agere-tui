@@ -3,11 +3,11 @@
 use agere_tui::mouse::MouseTarget;
 use agere_tui::server::{PublicChildSession, SessionStatus};
 use agere_tui::subagents::transcripts::merge_history_tail;
-use agere_tui::subagents::{failed_message, Severity, SubagentTranscripts, READY_MESSAGE};
+use agere_tui::subagents::{READY_MESSAGE, Severity, SubagentTranscripts, failed_message};
 use ratatui::layout::Rect;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::common::entries::{assistant, user, Entry};
+use crate::common::entries::{Entry, assistant, user};
 use crate::support::{down, send_mouse};
 
 fn stamped(entry: Entry) -> Entry {

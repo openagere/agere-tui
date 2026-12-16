@@ -1,11 +1,11 @@
 //! The form that adds or edits a loop: a one-line title and schedule, and multi-line instructions.
 
 use ratatui::layout::Rect;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::chat_input::{self, Action};
 use crate::proxy_setup::{Field, MAX_INPUT_BYTES};
-use crate::server::{method, RequestFailure, ScheduledLoop};
+use crate::server::{RequestFailure, ScheduledLoop, method};
 use crate::ui::composer_layout::ComposerLayout;
 
 /// Instructions rows shown before the field scrolls.

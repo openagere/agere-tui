@@ -5,12 +5,12 @@ use std::sync::Arc;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 
-use super::trust_folders_layout::{build, scroll_content, CONTENT_MAX};
+use super::trust_folders_layout::{CONTENT_MAX, build, scroll_content};
 use super::trust_folders_paint::paint_centered_row;
 use super::trust_folders_text::Row;
 use crate::app::App;
-use crate::selection::region::RowSpan;
 use crate::selection::ScrollTarget;
+use crate::selection::region::RowSpan;
 
 pub(crate) struct SelectionSlice {
     pub buffer: Buffer,

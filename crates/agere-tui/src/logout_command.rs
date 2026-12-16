@@ -5,11 +5,11 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::server::deadline::{within, REQUEST_TIMEOUT};
+use crate::server::deadline::{REQUEST_TIMEOUT, within};
 use crate::server::{
-    method, signal, Client, ClientCapabilities, ClientInfo, InitializeParams, Launch, RpcError,
+    Client, ClientCapabilities, ClientInfo, InitializeParams, Launch, RpcError, method, signal,
 };
 
 /// Bounded wait for `setup/logout`: exceeds macOS Keychain's 60s unlock timeout plus OIDC revocation.
@@ -31,8 +31,7 @@ pub struct LogoutResponse {
 pub fn cli_message(response: &LogoutResponse) -> String {
     match (response.signed_out, response.env_var_still_set.as_deref()) {
         (true, None) => {
-            "Signed out of Agere. Run \"agere\" or \"agere --setup\" to sign in again."
-                .to_owned()
+            "Signed out of Agere. Run \"agere\" or \"agere --setup\" to sign in again.".to_owned()
         }
         (true, Some(env_var)) => format!(
             "Cleared stored Agere credentials, but {env_var} is still set in your shell environment. Run \"unset {env_var}\" to finish signing out."

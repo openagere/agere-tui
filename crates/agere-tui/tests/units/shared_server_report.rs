@@ -88,10 +88,12 @@ fn a_refusal_names_the_error_and_its_reason() {
 #[test]
 fn status_offers_force_only_for_a_server_stop_can_signal() {
     let timed_out = unanswered_status(&entry(), &HelloFailure::TimedOut);
-    assert!(
-        timed_out.ends_with("Run `agere stop --force` to end it."),
-        "{timed_out}"
-    );
+    let hint = if cfg!(windows) {
+        format!("`Stop-Process -Id {}` ends it.", entry().pid)
+    } else {
+        "Run `agere stop --force` to end it.".to_owned()
+    };
+    assert!(timed_out.ends_with(&hint), "{timed_out}");
 
     let other_user = unanswered_status(&entry(), &HelloFailure::OtherUser(501));
     assert!(!other_user.contains("--force"), "{other_user}");

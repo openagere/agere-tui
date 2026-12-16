@@ -3,8 +3,8 @@
 mod dynamic;
 mod voice_toggle;
 
-use crate::server::method;
 use crate::server::Client;
+use crate::server::method;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use serde_json::Value;
 use std::sync::Arc;

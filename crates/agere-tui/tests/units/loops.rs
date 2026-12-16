@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use agere_tui::app::{App, Status};
-use agere_tui::loops::{self, schedule, Event};
-use agere_tui::server::{notification, Client, ScheduledLoop};
+use agere_tui::loops::{self, Event, schedule};
+use agere_tui::server::{Client, ScheduledLoop, notification};
 use agere_tui::ui;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 use crate::support::{ctrl, key, notify, render, rows};
@@ -310,11 +310,12 @@ async fn the_form_schedules_an_interval_or_a_cron_with_the_title_line() {
             json!({"sessionId": "session", key_name: value,
                    "prompt": "Build watch\nCheck the build\nthen report"})
         );
-        assert!(app
-            .loops
-            .form
-            .as_ref()
-            .is_some_and(|form| form.submission.is_some()));
+        assert!(
+            app.loops
+                .form
+                .as_ref()
+                .is_some_and(|form| form.submission.is_some())
+        );
     }
 }
 
@@ -334,11 +335,12 @@ fn an_incomplete_form_says_what_is_missing_and_sends_nothing() {
     loops::handle_key(&mut app, &client, key(KeyCode::Enter));
     let error = app.loops.error.clone().unwrap_or_default();
     assert!(error.starts_with("Use an interval such as 10m"), "{error}");
-    assert!(app
-        .loops
-        .form
-        .as_ref()
-        .is_some_and(|form| !form.submission.is_some()));
+    assert!(
+        app.loops
+            .form
+            .as_ref()
+            .is_some_and(|form| !form.submission.is_some())
+    );
 }
 
 #[test]
@@ -355,11 +357,12 @@ fn without_an_event_loop_nothing_waits_for_an_answer() {
     loops::handle_key(&mut app, &client, key(KeyCode::Tab));
     type_text(&mut app, &client, "Check it");
     loops::handle_key(&mut app, &client, key(KeyCode::Enter));
-    assert!(app
-        .loops
-        .form
-        .as_ref()
-        .is_some_and(|form| !form.submission.is_some()));
+    assert!(
+        app.loops
+            .form
+            .as_ref()
+            .is_some_and(|form| !form.submission.is_some())
+    );
 }
 
 #[test]
@@ -371,11 +374,12 @@ fn a_refused_loop_keeps_the_form_open_with_the_server_s_reason() {
     app.loops.form.as_mut().unwrap().submission = Some(1);
     let reason = "Interval must be at least 30s.".to_owned();
     loops::apply_event(&mut app, created(1, Err(reason)));
-    assert!(app
-        .loops
-        .form
-        .as_ref()
-        .is_some_and(|form| !form.submission.is_some()));
+    assert!(
+        app.loops
+            .form
+            .as_ref()
+            .is_some_and(|form| !form.submission.is_some())
+    );
     let screen = screen(&mut app, 100);
     assert!(screen.contains("New loop"), "{screen}");
     assert!(
@@ -470,7 +474,7 @@ fn j_and_k_type_in_the_form_but_navigate_the_list() {
 
 #[test]
 fn bare_loop_opens_the_manager_and_loop_with_arguments_stays_a_prompt() {
-    use agere_tui::input_modes::{classify, ClassifiedInput};
+    use agere_tui::input_modes::{ClassifiedInput, classify};
     assert_eq!(
         classify("/loop", &[]),
         ClassifiedInput::SlashCommand { command: "/loop" }

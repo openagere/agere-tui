@@ -3,7 +3,7 @@
 use std::collections::HashSet;
 
 use super::model::{self, Estimate, Row};
-use super::{leftovers, ReviewKind};
+use super::{ReviewKind, leftovers};
 use crate::server::{StorageSnapshot, StorageSuggestion};
 
 /// The server's session suggestion behind a review; the cleanup offers worktrees and folders instead.

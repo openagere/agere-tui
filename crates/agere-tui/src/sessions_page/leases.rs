@@ -3,12 +3,12 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::Event;
 use crate::app::App;
 use crate::server::proto_holder::HolderLabel;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// The locked sessions, each with the client the shared app server says holds it.
 pub type Locks = HashMap<String, Option<HolderLabel>>;

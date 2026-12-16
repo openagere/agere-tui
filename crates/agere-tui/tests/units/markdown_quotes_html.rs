@@ -1,6 +1,6 @@
 //! Blocks inside a blockquote keep its bars, one per level, and raw HTML shows its text.
 
-use agere_tui::ui::markdown::{parse, plain, render, Block};
+use agere_tui::ui::markdown::{Block, parse, plain, render};
 
 fn rows(markdown: &str) -> Vec<String> {
     render(markdown, 50)

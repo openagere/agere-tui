@@ -9,7 +9,7 @@ use agere_tui::telemetry;
 use agere_tui::vim::motion::{
     first_non_blank, last_char, next_word_start, prev_word_start, word_end,
 };
-use agere_tui::vim::{caret, inserting, plan, Mode, Plan, Vim};
+use agere_tui::vim::{Mode, Plan, Vim, caret, inserting, plan};
 use crossterm::event::{KeyCode, KeyEvent, KeyEventState, KeyModifiers};
 use serde_json::json;
 

@@ -10,7 +10,7 @@ use crossterm::event::{
 };
 use crossterm::execute;
 use crossterm::style::Print;
-use crossterm::terminal::{enable_raw_mode, EnterAlternateScreen};
+use crossterm::terminal::{EnterAlternateScreen, enable_raw_mode};
 
 use crate::resync_backend::ResyncBackend;
 

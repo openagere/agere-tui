@@ -1,7 +1,7 @@
 //! Runtime refreshes preserve live completion and agent choices, and apply live display settings.
 
 use agere_tui::app::{App, Status};
-use agere_tui::commands::{event, CommandEvent};
+use agere_tui::commands::{CommandEvent, event};
 use agere_tui::server::{AgentSummary, ApprovalPolicySummary};
 use agere_tui::utils::startup_cache::StartupConfig;
 use agere_tui::{agents, event_handler};
@@ -42,11 +42,12 @@ fn reload_keeps_the_runtime_wrapper_when_refreshing_skills() {
 
     event_handler::apply_runtime_value(&mut app, &runtime);
 
-    assert!(app
-        .completion
-        .entries
-        .iter()
-        .any(|entry| entry.label == "/project-skill" && entry.description == "Project skill"));
+    assert!(
+        app.completion
+            .entries
+            .iter()
+            .any(|entry| entry.label == "/project-skill" && entry.description == "Project skill")
+    );
 }
 
 #[test]

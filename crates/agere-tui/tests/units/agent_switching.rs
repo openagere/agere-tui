@@ -9,7 +9,7 @@ use agere_tui::server::Client;
 use agere_tui::ui_event::{self, UiEvent};
 use crossterm::event::KeyCode;
 use ratatui::layout::Rect;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::feedback_support::{errors, notice};
 use crate::support::wired::Wired;

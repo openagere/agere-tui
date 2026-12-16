@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{Event, BACKGROUND_REFRESH_INTERVAL};
+use super::{BACKGROUND_REFRESH_INTERVAL, Event};
 use crate::app::App;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// Re-discover sources for the open browser, coalescing
 /// with a refresh already in flight.

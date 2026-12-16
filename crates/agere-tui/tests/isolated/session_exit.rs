@@ -2,8 +2,8 @@
 
 use agere_tui::server::TokenUsage;
 use agere_tui::session_exit::{
-    colors_enabled, format_session_usage, orange_span, session_resume_message,
-    usage_since_baseline, SessionExitSummary,
+    SessionExitSummary, colors_enabled, format_session_usage, orange_span, session_resume_message,
+    usage_since_baseline,
 };
 
 /// rich's `[bold dark_orange]` span on a 256-color-or-better terminal.
@@ -81,11 +81,13 @@ fn without_color_the_lines_are_plain() {
 
 #[test]
 fn a_short_session_id_stays_whole() {
-    assert!(session_resume_message(
-        Some(&summary(Some("abc"), TokenUsage::default())),
-        Some(ORANGE)
-    )
-    .ends_with(&format!("Or: {ORANGE}agere --resume abc{RESET}\n")));
+    assert!(
+        session_resume_message(
+            Some(&summary(Some("abc"), TokenUsage::default())),
+            Some(ORANGE)
+        )
+        .ends_with(&format!("Or: {ORANGE}agere --resume abc{RESET}\n"))
+    );
 }
 
 #[test]
@@ -120,42 +122,42 @@ fn baseline_delta_clamps_each_component_at_zero() {
 #[test]
 fn orange_span_matches_richs_color_tiers() {
     // A truecolor COLORTERM overrides every tier, so pin it down first.
-    std::env::remove_var("COLORTERM");
-    std::env::set_var("TERM", "xterm-256color");
+    crate::env::remove_var("COLORTERM");
+    crate::env::set_var("TERM", "xterm-256color");
     // NO_COLOR on a piped stdout: plain, the tier a NO_COLOR-first check misses.
-    std::env::set_var("NO_COLOR", "1");
+    crate::env::set_var("NO_COLOR", "1");
     assert_eq!(orange_span(false), None);
     // NO_COLOR on a TTY: rich keeps the bold and drops the color.
     assert_eq!(orange_span(true), Some(BOLD));
-    std::env::remove_var("NO_COLOR");
+    crate::env::remove_var("NO_COLOR");
     // Without NO_COLOR the depth-appropriate escape returns.
     assert_eq!(orange_span(false), None);
     assert_eq!(orange_span(true), Some(ORANGE));
-    std::env::set_var("COLORTERM", "truecolor");
+    crate::env::set_var("COLORTERM", "truecolor");
     assert_eq!(orange_span(true), Some(ORANGE));
-    std::env::remove_var("COLORTERM");
+    crate::env::remove_var("COLORTERM");
     // A 16-color terminal gets rich's dark_orange-to-bright-red downgrade.
-    std::env::set_var("TERM", "xterm");
+    crate::env::set_var("TERM", "xterm");
     assert_eq!(orange_span(true), Some(ORANGE_16));
     // A dumb terminal is colorless at every tier, NO_COLOR or not.
-    std::env::set_var("TERM", "dumb");
+    crate::env::set_var("TERM", "dumb");
     assert_eq!(orange_span(true), None);
-    std::env::set_var("NO_COLOR", "1");
+    crate::env::set_var("NO_COLOR", "1");
     assert_eq!(orange_span(true), None);
-    std::env::remove_var("NO_COLOR");
-    std::env::set_var("TERM", "unknown");
+    crate::env::remove_var("NO_COLOR");
+    crate::env::set_var("TERM", "unknown");
     assert_eq!(orange_span(true), None);
-    std::env::remove_var("TERM");
+    crate::env::remove_var("TERM");
     // colors_enabled shares rich's gate for the exit prompts: colors only on
     // a TTY that is neither dumb nor NO_COLOR.
-    std::env::set_var("TERM", "xterm-256color");
+    crate::env::set_var("TERM", "xterm-256color");
     assert!(colors_enabled(true));
     assert!(!colors_enabled(false));
-    std::env::set_var("TERM", "dumb");
+    crate::env::set_var("TERM", "dumb");
     assert!(!colors_enabled(true));
-    std::env::set_var("TERM", "xterm-256color");
-    std::env::set_var("NO_COLOR", "1");
+    crate::env::set_var("TERM", "xterm-256color");
+    crate::env::set_var("NO_COLOR", "1");
     assert!(!colors_enabled(true));
-    std::env::remove_var("NO_COLOR");
+    crate::env::remove_var("NO_COLOR");
     assert!(!colors_enabled(false));
 }

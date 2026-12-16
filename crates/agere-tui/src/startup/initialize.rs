@@ -1,11 +1,11 @@
 //! The connection's `initialize` and `initialized`, with the shared server's environment.
 
 use anyhow::{Context, Result};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use super::{entrypoint, CLIENT_NAME};
+use super::{CLIENT_NAME, entrypoint};
 use crate::server::{
-    method, Client, ClientCapabilities, ClientInfo, InitializeParams, CALLBACK_KINDS,
+    CALLBACK_KINDS, Client, ClientCapabilities, ClientInfo, InitializeParams, method,
 };
 
 /// Initialize the connection and return the server's version. Shared by the

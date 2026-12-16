@@ -51,11 +51,7 @@ fn tool_count_text(enabled: usize, total: usize) -> String {
 }
 
 fn plural(count: usize) -> &'static str {
-    if count == 1 {
-        "tool"
-    } else {
-        "tools"
-    }
+    if count == 1 { "tool" } else { "tools" }
 }
 
 pub(super) fn pad(text: &str, width: usize) -> String {

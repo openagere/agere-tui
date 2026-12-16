@@ -10,7 +10,7 @@ use crate::app::App;
 use crate::commands::CommandEvent;
 use crate::config;
 use crate::server::signal::SignalKind;
-use crate::server::{method, Client, Notification, SESSION_STOP_GRACE};
+use crate::server::{Client, Notification, SESSION_STOP_GRACE, method};
 use crate::session_exit;
 use crate::startup::StartupEvent;
 use crate::voice::VoiceEvent;

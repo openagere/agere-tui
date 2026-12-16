@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use agere_tui::app::App;
 use agere_tui::event_loop;
-use agere_tui::oidc_migration::{self, cache, Event, Phase, SignInView};
+use agere_tui::oidc_migration::{self, Event, Phase, SignInView, cache};
 use agere_tui::server::{CliAuthMechanism, Client};
 use agere_tui::setup::auth::sign_in_flow::SignInEvent;
 use agere_tui::telemetry::{self, TelemetryEvent};
@@ -14,7 +14,7 @@ use tokio::sync::mpsc;
 
 fn isolated_home() -> tempfile::TempDir {
     let home = tempfile::tempdir().unwrap();
-    std::env::set_var("AGERE_HOME", home.path());
+    crate::env::set_var("AGERE_HOME", home.path());
     home
 }
 

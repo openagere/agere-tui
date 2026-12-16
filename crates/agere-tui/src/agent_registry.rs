@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use toml_edit::{DocumentMut, Item};
 
 use crate::server::{Endpoint, Launch};
@@ -270,18 +270,17 @@ pub fn resolve_target(
     if let Some(cmd) = server_cmd.filter(|c| !c.trim().is_empty()) {
         return Ok(ResolvedTarget::Launch(parse_server_cmd(cmd, fallback.cwd)?));
     }
-    if !has_legacy_launch_env() {
-        if let Some(registry) = AgentRegistry::load_default()? {
-            if let Some(target) = registry.resolve_env(agent_name) {
-                return Ok(match target {
-                    AgentTarget::Command(launch) => ResolvedTarget::Launch(launch),
-                    AgentTarget::Connect(cfg) => ResolvedTarget::Endpoint {
-                        auth_token: cfg.resolve_auth_token(),
-                        endpoint: cfg.endpoint,
-                    },
-                });
-            }
-        }
+    if !has_legacy_launch_env()
+        && let Some(registry) = AgentRegistry::load_default()?
+        && let Some(target) = registry.resolve_env(agent_name)
+    {
+        return Ok(match target {
+            AgentTarget::Command(launch) => ResolvedTarget::Launch(launch),
+            AgentTarget::Connect(cfg) => ResolvedTarget::Endpoint {
+                auth_token: cfg.resolve_auth_token(),
+                endpoint: cfg.endpoint,
+            },
+        });
     }
     Ok(ResolvedTarget::Launch(fallback))
 }

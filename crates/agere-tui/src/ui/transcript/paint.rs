@@ -1,10 +1,10 @@
 //! Paint prepared transcript entries without cloning owned text.
 
+use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Wrap};
-use ratatui::Frame;
 
 use super::entry::{RenderedEntry, RenderedParts};
 use crate::selection::Fold;

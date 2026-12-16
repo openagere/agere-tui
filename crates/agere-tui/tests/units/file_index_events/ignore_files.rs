@@ -6,8 +6,8 @@ use std::process::Command;
 use std::sync::atomic::AtomicBool;
 
 use agere_tui::utils::file_index::rebuild_index;
-use notify::event::{CreateKind, DataChange, ModifyKind, RemoveKind, RenameMode};
 use notify::EventKind;
+use notify::event::{CreateKind, DataChange, ModifyKind, RemoveKind, RenameMode};
 
 use super::Workspace;
 
@@ -106,7 +106,7 @@ fn deleting_a_relevant_ignore_file_restores_hidden_files() {
     let mut ws = Workspace::new(&[("sub/.ignore", "*.tmp\n"), ("sub/hidden.tmp", "h")]);
     fs::remove_file(ws.directory.path().join("sub/.ignore")).unwrap();
     let stats = ws.apply(vec![
-        ws.event(EventKind::Remove(RemoveKind::File), "sub/.ignore")
+        ws.event(EventKind::Remove(RemoveKind::File), "sub/.ignore"),
     ]);
     assert_eq!(stats.walks, 1);
     assert!(ws.has("sub/hidden.tmp"));

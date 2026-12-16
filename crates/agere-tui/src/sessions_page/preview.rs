@@ -9,7 +9,7 @@ use serde_json::json;
 
 use crate::app::App;
 use crate::clock::UiInstant;
-use crate::server::{method, Client, PublicSessionState, HISTORY_LIMIT};
+use crate::server::{Client, HISTORY_LIMIT, PublicSessionState, method};
 use crate::transcript::{Snapshot, Transcript};
 use crate::ui::markdown::MarkdownCache;
 use crate::utils::transcript_cache::TranscriptCache;
@@ -77,10 +77,10 @@ impl Preview {
 
     /// Mark `id` most recently shown: only drawing promotes.
     pub fn touch(&mut self, id: &str) {
-        if let Some(index) = self.sessions.iter().position(|cached| cached.id == id) {
-            if let Some(cached) = self.sessions.remove(index) {
-                self.sessions.push_back(cached);
-            }
+        if let Some(index) = self.sessions.iter().position(|cached| cached.id == id)
+            && let Some(cached) = self.sessions.remove(index)
+        {
+            self.sessions.push_back(cached);
         }
     }
 }

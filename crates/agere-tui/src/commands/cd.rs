@@ -3,12 +3,12 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::{App, Severity};
 use crate::cwd::{self, ResolveError};
 use crate::server::request_error::SESSION_BUSY_MESSAGE;
-use crate::server::{method, Client, RpcError};
+use crate::server::{Client, RpcError, method};
 use crate::transcript::local;
 use crate::trust_gate::{Outcome, TrustNext};
 use crate::utils::paths::{collapse_home, user_home};
@@ -133,7 +133,7 @@ pub fn apply_event(app: &mut App, event: Event) {
         // A later `/cd` replaced this one: its failure is no longer news.
         Err(_) if app.session.cd_ticket != event.ticket => return,
         Err(error) if error.is_session_busy() => {
-            return refuse(app, SESSION_BUSY_MESSAGE, "refused_busy")
+            return refuse(app, SESSION_BUSY_MESSAGE, "refused_busy");
         }
         Err(error) if error.code() == "conflict" => return refuse(app, BUSY, "refused_busy"),
         Err(error) => {

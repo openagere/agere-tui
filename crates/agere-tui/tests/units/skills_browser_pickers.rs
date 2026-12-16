@@ -157,9 +157,11 @@ async fn an_unpinned_scope_imports_and_only_a_second_pin_can_be_unpinned() {
     press(&mut app, &client, KeyCode::Down);
     press(&mut app, &client, KeyCode::Enter);
     let rows = &page(&app).picker.as_ref().unwrap().rows;
-    assert!(!rows
-        .iter()
-        .any(|row| matches!(row, PickerRow::Unpin { .. })));
+    assert!(
+        !rows
+            .iter()
+            .any(|row| matches!(row, PickerRow::Unpin { .. }))
+    );
     highlight_pick(&mut app, &pick(Choice::Version(2)));
     press(&mut app, &client, KeyCode::Enter);
     let import = json!({"sessionId": "s", "skillId": "id-deploy", "version": 2, "alias": null, "scope": "project"});

@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use super::{report, Event};
+use super::{Event, report};
 use crate::app::App;
-use crate::server::{method, Client, StorageRefreshParams, StorageUsage};
+use crate::server::{Client, StorageRefreshParams, StorageUsage, method};
 use crate::utils::{bytes, cache_store};
 
 const SECTION: &str = "storage_low_disk_notice";

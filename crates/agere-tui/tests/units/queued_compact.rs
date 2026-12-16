@@ -3,9 +3,9 @@
 use agere_tui::app::Status;
 use agere_tui::commands::{compact, compact_queue, submission};
 use agere_tui::message_queue::QueueItem;
-use agere_tui::server::{notification, HistoryEntry, PublicGoal, PublicSessionState};
+use agere_tui::server::{HistoryEntry, PublicGoal, PublicSessionState, notification};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::feedback_support::notice_text;
 use crate::support::wired::Wired;
@@ -67,9 +67,11 @@ async fn held_behind_compact() -> Wired {
     let mut wired = busy();
     assert!(!wired.submit("/compact"));
     assert!(!wired.submit("after"));
-    assert!(requests(&mut wired, "workspace/prompt/prepare")
-        .await
-        .is_empty());
+    assert!(
+        requests(&mut wired, "workspace/prompt/prepare")
+            .await
+            .is_empty()
+    );
     wired
 }
 
@@ -128,10 +130,12 @@ async fn prompts_typed_after_the_compact_wait_until_it_ends() {
         "{sent:?}"
     );
     assert!(!wired.submit("during"));
-    assert!(!wired
-        .sent_methods()
-        .await
-        .contains(&"workspace/prompt/prepare".to_owned()));
+    assert!(
+        !wired
+            .sent_methods()
+            .await
+            .contains(&"workspace/prompt/prepare".to_owned())
+    );
 
     let state = serde_json::from_value::<PublicSessionState>(json!({
         "eventId": 5, "session": {"id": "new-session"}, "history": [],
@@ -180,8 +184,10 @@ async fn a_second_compact_is_refused_while_one_is_queued() {
     assert!(!wired.submit("/compact again"));
 
     assert_eq!(wired.app.chat_input.full_text(), "/compact again");
-    assert!(notice_text(&wired.app)
-        .is_some_and(|text| text.starts_with("Slash commands cannot be queued")));
+    assert!(
+        notice_text(&wired.app)
+            .is_some_and(|text| text.starts_with("Slash commands cannot be queued"))
+    );
 }
 
 #[tokio::test]
@@ -204,9 +210,11 @@ async fn a_prompt_typed_during_a_direct_compact_goes_to_the_server_and_survives_
 
     assert_eq!(queued_texts(&wired.app), ["during"]);
     assert!(wired.app.view.transcript.is_pending(&row));
-    assert!(requests(&mut wired, "workspace/prompt/prepare")
-        .await
-        .is_empty());
+    assert!(
+        requests(&mut wired, "workspace/prompt/prepare")
+            .await
+            .is_empty()
+    );
 }
 
 #[tokio::test]
@@ -329,8 +337,10 @@ async fn compact_is_refused_while_a_goal_runs() {
 
     assert!(wired.app.queue.compact.is_none());
     assert_eq!(wired.app.chat_input.full_text(), "/compact");
-    assert!(notice_text(&wired.app)
-        .is_some_and(|text| text.starts_with("Slash commands cannot be queued")));
+    assert!(
+        notice_text(&wired.app)
+            .is_some_and(|text| text.starts_with("Slash commands cannot be queued"))
+    );
 }
 
 #[tokio::test]

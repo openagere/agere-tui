@@ -2,7 +2,7 @@
 //! generation is dropped, a good read replaces the previous split.
 
 use agere_tui::app::App;
-use agere_tui::context_app::{apply_event, Event};
+use agere_tui::context_app::{Event, apply_event};
 use agere_tui::server::{ContextBreakdown, ContextCategory, ContextCategoryId};
 
 fn breakdown() -> ContextBreakdown {

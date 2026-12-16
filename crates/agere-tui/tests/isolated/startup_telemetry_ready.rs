@@ -10,13 +10,13 @@ use agere_tui::config;
 use agere_tui::event_handler::{apply_startup_event, flush_startup_telemetry};
 use agere_tui::server::Client;
 use agere_tui::startup::{
-    first_frame_duration_ms, mark_first_draw, Attach, ConfigRead, Ready, StartupEvent,
-    StartupRecorder,
+    Attach, ConfigRead, Ready, StartupEvent, StartupRecorder, first_frame_duration_ms,
+    mark_first_draw,
 };
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::utils::cache_store;
 use agere_tui::utils::startup_cache::StartupConfig;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 struct Startup {
@@ -30,7 +30,7 @@ impl Startup {
     /// A starting app whose first frame is already painted.
     fn painted() -> Self {
         let home = tempfile::tempdir().unwrap();
-        std::env::set_var("AGERE_HOME", home.path());
+        crate::env::set_var("AGERE_HOME", home.path());
         let _clock = StartupRecorder::new();
         mark_first_draw();
         let mut app = App::default();
@@ -190,9 +190,11 @@ async fn an_unchanged_version_reports_nothing() {
     startup.ready(true);
 
     let change = startup.next_event(event::VERSION_UPDATED);
-    assert!(tokio::time::timeout(Duration::from_secs(2), change)
-        .await
-        .is_err());
+    assert!(
+        tokio::time::timeout(Duration::from_secs(2), change)
+            .await
+            .is_err()
+    );
 }
 
 #[tokio::test]

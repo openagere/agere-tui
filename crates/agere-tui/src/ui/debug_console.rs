@@ -1,16 +1,16 @@
 //! The `/debug` console panel: a right-docked live log view (box, header,
 //! scrollable log).
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, Padding, Paragraph};
-use ratatui::Frame;
 
 use super::hint_line;
 use super::scrollbar;
 use super::theme;
 use crate::app::App;
-use crate::debug_console::{self, level_style, LogEntry};
+use crate::debug_console::{self, LogEntry, level_style};
 use crate::hints::{action, key};
 use crate::mouse::{self, MouseTarget};
 use crate::utils::scroll::scroll_view;

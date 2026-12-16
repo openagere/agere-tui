@@ -1,7 +1,7 @@
 //! The mode picker box: one row per approval policy, `›` on the running one and a muted `default` tag on the saved default.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 use unicode_width::UnicodeWidthStr;
 
 use super::theme::on_bg;

@@ -1,7 +1,7 @@
 //! `/context` gauge layout: segments, proportional slots, the threshold position, wire parsing.
 
 use agere_tui::server::{ContextBreakdown, ContextCategory, ContextCategoryId};
-use agere_tui::ui::context_bar::{allocate, buffer_start, percent, segments, slots, Segment};
+use agere_tui::ui::context_bar::{Segment, allocate, buffer_start, percent, segments, slots};
 
 fn breakdown(used: u64, cats: &[(ContextCategoryId, u64)]) -> ContextBreakdown {
     ContextBreakdown {

@@ -157,9 +157,11 @@ fn real_key_interrupts_even_a_discarded_palette_report() {
 #[test]
 fn a_late_palette_reply_is_discarded_even_without_an_active_query() {
     let mut filter = TerminalInputFilter::default();
-    assert!(filter
-        .flush_expired(Instant::now() + Duration::from_secs(10))
-        .is_empty());
+    assert!(
+        filter
+            .flush_expired(Instant::now() + Duration::from_secs(10))
+            .is_empty()
+    );
     let mut events = vec![key('a'), modified(']', KeyModifiers::ALT)];
     events.extend("4;231;rgb:f/0/a".chars().map(key));
     events.extend([modified('g', KeyModifiers::CONTROL), key('b')]);
@@ -246,9 +248,11 @@ fn drops_an_incomplete_candidate_after_the_bound() {
     let start = modified(']', KeyModifiers::ALT);
 
     assert!(filter.push(start).is_empty());
-    assert!(filter
-        .flush_expired(Instant::now() + Duration::from_secs(1))
-        .is_empty());
+    assert!(
+        filter
+            .flush_expired(Instant::now() + Duration::from_secs(1))
+            .is_empty()
+    );
     // The filter is clean again: the next key passes straight through.
     assert_eq!(filter.push(key('x')), [key('x')]);
 }

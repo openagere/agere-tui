@@ -7,10 +7,10 @@ use ratatui::text::{Line, Span};
 
 use super::super::super::markdown::{self, LinkedLines};
 use super::super::super::{pulse, theme};
-use crate::selection::{fold, Fold};
+use crate::selection::{Fold, fold};
 use crate::server::CheckpointEntry;
 use crate::transcript::grouping::{
-    compaction_failed, paints_compaction, paints_resumed, RELOCATION, SUMMARY,
+    RELOCATION, SUMMARY, compaction_failed, paints_compaction, paints_resumed,
 };
 use crate::utils::clean;
 

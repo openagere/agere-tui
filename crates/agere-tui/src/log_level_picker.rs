@@ -6,7 +6,7 @@ use std::sync::Arc;
 use serde_json::json;
 
 use crate::app::{App, Severity};
-use crate::observability::level::{self, LogLevelChain, DEFAULT_LOG_LEVEL, LOG_LEVELS};
+use crate::observability::level::{self, DEFAULT_LOG_LEVEL, LOG_LEVELS, LogLevelChain};
 use crate::server::Client;
 
 pub const BADGE_SESSION: &str = "session";

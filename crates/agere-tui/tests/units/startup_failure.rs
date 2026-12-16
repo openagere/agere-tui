@@ -1,7 +1,7 @@
 //! Startup failures reach Sentry only as client bugs, grouped by category.
 
 use agere_tui::server::{RequestFailure, RpcError};
-use agere_tui::startup::failure::{startup_fingerprint, ServerFailure};
+use agere_tui::startup::failure::{ServerFailure, startup_fingerprint};
 
 fn fingerprint(category: &str) -> Option<[String; 2]> {
     Some(["agere-tui-startup".to_owned(), category.to_owned()])

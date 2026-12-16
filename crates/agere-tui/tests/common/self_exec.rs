@@ -5,7 +5,7 @@ use std::process::Command;
 
 use agere_tui::cli::{HeadlessOptions, HeadlessSession, OutputFormat};
 use agere_tui::server::Launch;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn helper_args(test: &str) -> Vec<String> {
     ["--ignored", "--exact", test, "--nocapture"]

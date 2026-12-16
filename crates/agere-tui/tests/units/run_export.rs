@@ -1,11 +1,11 @@
 //! Tests for run_export types: exit codes, turn stop parsing, serialization.
 
 use agere_tui::run_export::{
-    turn_stop_from_turn, RunError, RunExport, RunLimits, RunOutcome, RunResult, RunUsage,
-    RunWarning, TurnStop,
+    RunError, RunExport, RunLimits, RunOutcome, RunResult, RunUsage, RunWarning, TurnStop,
+    turn_stop_from_turn,
 };
 use agere_tui::server::PublicTurn;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn stop(turn: Value) -> Option<TurnStop> {
     turn_stop_from_turn(&PublicTurn::read(&json!({"turn": turn})))
@@ -257,7 +257,7 @@ fn redact_config_keeps_non_secret_urls_and_values() {
 
 #[test]
 fn copy_journal_redacts_metadata_config() {
-    use agere_tui::run_export::{copy_journal, JOURNAL_DIRNAME, METADATA_FILENAME};
+    use agere_tui::run_export::{JOURNAL_DIRNAME, METADATA_FILENAME, copy_journal};
     use std::fs;
 
     let root = tempfile::tempdir().unwrap();
@@ -308,15 +308,17 @@ fn copy_journal_redacts_metadata_config() {
 
     let output_dir2 = root.path().join("out-bad");
     copy_journal(&other, &output_dir2).unwrap();
-    assert!(!output_dir2
-        .join(JOURNAL_DIRNAME)
-        .join(METADATA_FILENAME)
-        .exists());
+    assert!(
+        !output_dir2
+            .join(JOURNAL_DIRNAME)
+            .join(METADATA_FILENAME)
+            .exists()
+    );
 }
 
 #[test]
 fn copy_journal_skips_partial_write_files() {
-    use agere_tui::run_export::{copy_journal, JOURNAL_DIRNAME};
+    use agere_tui::run_export::{JOURNAL_DIRNAME, copy_journal};
     use std::fs;
 
     // A session's `*.json.tmp`, `*.jsonl.tmp`, `.agere-<hex>.tmp` and set-aside
@@ -354,7 +356,7 @@ fn copy_journal_skips_partial_write_files() {
 
 #[test]
 fn copy_journal_removes_staging_dir_on_error() {
-    use agere_tui::run_export::{copy_journal, JOURNAL_DIRNAME};
+    use agere_tui::run_export::{JOURNAL_DIRNAME, copy_journal};
     use std::fs;
 
     // A failed copy leaves no staging directory behind: it may hold an
@@ -372,7 +374,7 @@ fn copy_journal_removes_staging_dir_on_error() {
 
 #[test]
 fn copy_journal_keeps_the_previous_journal_when_the_copy_fails() {
-    use agere_tui::run_export::{copy_journal, JOURNAL_DIRNAME};
+    use agere_tui::run_export::{JOURNAL_DIRNAME, copy_journal};
     use std::fs;
 
     // The previous journal is set aside and restored if
@@ -399,7 +401,7 @@ fn copy_journal_keeps_the_previous_journal_when_the_copy_fails() {
 
 #[test]
 fn copy_journal_settles_a_journal_left_aside() {
-    use agere_tui::run_export::{copy_journal, JOURNAL_DIRNAME};
+    use agere_tui::run_export::{JOURNAL_DIRNAME, copy_journal};
     use std::fs;
 
     // A crashed copy's set-aside
@@ -450,7 +452,7 @@ fn copy_journal_settles_a_journal_left_aside() {
 
 #[test]
 fn write_run_export_replaces_an_existing_export() {
-    use agere_tui::run_export::{write_run_export, EXPORT_FILENAME};
+    use agere_tui::run_export::{EXPORT_FILENAME, write_run_export};
     use std::fs;
 
     // Writing the export replaces the destination: a second run with the

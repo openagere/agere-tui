@@ -4,11 +4,11 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Color;
 
+use crate::selection::Granularity;
 use crate::selection::cells::is_blank;
 use crate::selection::region::RowSpan;
-use crate::selection::row_ranges::{chrome_at, in_raw, RowChrome};
+use crate::selection::row_ranges::{RowChrome, chrome_at, in_raw};
 use crate::selection::snap::snap;
-use crate::selection::Granularity;
 use crate::ui::theme;
 
 /// Leading chrome glyphs, each followed by its own padding column (body text may open with one too).

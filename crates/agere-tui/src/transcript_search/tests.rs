@@ -5,7 +5,7 @@ use std::sync::Arc;
 use serde_json::json;
 
 use crate::app::App;
-use crate::transcript_search::{self, worker::Event, Source};
+use crate::transcript_search::{self, Source, worker::Event};
 
 #[test]
 fn stale_query_event_after_current_generation_does_not_redispatch() {

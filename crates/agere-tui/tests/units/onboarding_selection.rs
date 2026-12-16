@@ -1,13 +1,13 @@
 //! Onboarding text selection excludes structural characters and shows the clipboard copy notice.
 
 use crossterm::event::{MouseButton, MouseEventKind};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 
 use agere_tui::app::App;
 use agere_tui::mouse::MouseTarget;
-use agere_tui::pointer::{shape, Shape};
+use agere_tui::pointer::{Shape, shape};
 use agere_tui::setup::wizard::mouse::handle_mouse;
 use agere_tui::setup::wizard::paint;
 use agere_tui::setup::wizard::{OnboardingState, Screen};

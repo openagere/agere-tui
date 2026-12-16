@@ -1,9 +1,9 @@
 //! Untrusted-workspace warning for headless mode.
 
 use anyhow::Result;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// The warning for an untrusted workspace, if `cwd` is one.
 pub async fn untrusted_warning(client: &Client, cwd: Option<&str>) -> Result<Option<String>> {

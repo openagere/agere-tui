@@ -7,10 +7,10 @@ use agere_tui::server::Client;
 use agere_tui::ui::{bottom_bar, footer_model, theme};
 use agere_tui::{event_handler, input, model_picker, theme_picker};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Guards the active theme, which is process-global across this binary's tests.
 static THEME_LOCK: Mutex<()> = Mutex::new(());
@@ -21,7 +21,7 @@ fn isolated() -> MutexGuard<'static, ()> {
     HOME.call_once(|| {
         let home = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("runtime_config_refresh");
         std::fs::create_dir_all(&home).expect("create test home");
-        std::env::set_var("AGERE_HOME", home);
+        crate::env::set_var("AGERE_HOME", home);
     });
     THEME_LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }

@@ -6,7 +6,7 @@ use super::{list_cursor, theme};
 use crate::server::{StorageSnapshot, StorageUsage, StorageWorktree};
 use crate::storage_panel::actions::plural;
 use crate::storage_panel::model::{self, Estimate, Row};
-use crate::storage_panel::{leftovers, review, ReviewKind};
+use crate::storage_panel::{ReviewKind, leftovers, review};
 use crate::utils::bytes::decimal;
 
 pub type Runs = Vec<(String, Style)>;
@@ -150,8 +150,12 @@ pub fn old_archived(snapshot: &StorageSnapshot, current: Option<&str>) -> Option
     }
     let days = suggestion.inactive_days;
     let text = match count {
-        1 => format!("1 archived session inactive for {days}+ days is open, so it can't be deleted now."),
-        n => format!("{n} archived sessions inactive for {days}+ days are open, so they can't be deleted now."),
+        1 => format!(
+            "1 archived session inactive for {days}+ days is open, so it can't be deleted now."
+        ),
+        n => format!(
+            "{n} archived sessions inactive for {days}+ days are open, so they can't be deleted now."
+        ),
     };
     Some(dim(&text))
 }

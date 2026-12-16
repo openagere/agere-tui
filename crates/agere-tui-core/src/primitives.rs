@@ -197,10 +197,11 @@ pub struct PanelStore {
 
 impl PanelStore {
     pub fn upsert(&mut self, panel: PanelUpdate) {
-        if self.panels.len() >= MAX_PANELS && !self.panels.contains_key(&panel.id) {
-            if let Some(oldest) = self.panels.keys().next().cloned() {
-                self.panels.remove(&oldest);
-            }
+        if self.panels.len() >= MAX_PANELS
+            && !self.panels.contains_key(&panel.id)
+            && let Some(oldest) = self.panels.keys().next().cloned()
+        {
+            self.panels.remove(&oldest);
         }
         self.panels.insert(panel.id.clone(), panel);
     }

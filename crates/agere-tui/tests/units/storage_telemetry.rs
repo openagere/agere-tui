@@ -5,10 +5,10 @@ use std::sync::Arc;
 use agere_tui::app::App;
 use agere_tui::server::Client;
 use agere_tui::storage_panel::actions::{Acted, Outcome};
-use agere_tui::storage_panel::{apply_event, handle_key, Action, Event, ReviewKind, View};
-use agere_tui::telemetry::{TelemetryEvent, TELEMETRY_CHANNEL_CAP};
+use agere_tui::storage_panel::{Action, Event, ReviewKind, View, apply_event, handle_key};
+use agere_tui::telemetry::{TELEMETRY_CHANNEL_CAP, TelemetryEvent};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc;
 
 const MB: u64 = 1_000_000;
@@ -121,9 +121,11 @@ fn a_row_archive_records_a_bulk_archive_from_the_row_and_an_unarchive_records_no
         outcome: Outcome::Done,
     };
     apply_event(&mut app, &client, Event::Acted(undone));
-    assert!(recorded(&mut rx)
-        .iter()
-        .all(|(name, _)| !name.contains("archive")));
+    assert!(
+        recorded(&mut rx)
+            .iter()
+            .all(|(name, _)| !name.contains("archive"))
+    );
 }
 
 #[test]

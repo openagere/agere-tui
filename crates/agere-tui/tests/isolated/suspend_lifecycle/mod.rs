@@ -6,7 +6,7 @@ mod pty;
 mod session;
 mod supervisor;
 
-use session::{Session, CTRL_G, CTRL_Z, SUSPEND_HINT};
+use session::{CTRL_G, CTRL_Z, SUSPEND_HINT, Session};
 
 // Scenario A: terminal close (SIGHUP) while suspended must kill the CLI; the
 // app-server then dies from stdin EOF (no Drop runs on a signal death).

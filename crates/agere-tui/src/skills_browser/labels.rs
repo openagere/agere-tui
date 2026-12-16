@@ -1,9 +1,9 @@
 //! The `/skills` texts: column cells, page values and notes.
 
+use super::State;
 use super::model::{self, Choice};
 use super::page::Page;
 use super::pins::{scope_choice, scope_pin, taken};
-use super::State;
 use crate::server::{InstalledSkill, SkillCatalogEntry, SkillScope};
 use crate::utils::text::capitalize;
 

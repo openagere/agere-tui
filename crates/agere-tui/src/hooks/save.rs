@@ -1,6 +1,6 @@
 //! The `hooks/save` params a filled form sends, or why it cannot be sent yet.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::form::Form;
 use super::kinds;

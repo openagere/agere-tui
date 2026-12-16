@@ -1,6 +1,6 @@
 //! A refresh publishes a new palette, never a mix of terminals or probe generations.
 
-use agere_tui::terminal_probe::{palette, palette_color, replace_palette, Palette};
+use agere_tui::terminal_probe::{Palette, palette, palette_color, replace_palette};
 
 #[test]
 fn a_partial_refresh_replaces_the_snapshot_instead_of_inheriting_missing_colors() {

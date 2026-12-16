@@ -1,8 +1,8 @@
 //! Terminal-emulator detection mapping.
 
 use agere_tui::terminal_detect::{
-    detect_from, detect_with, from_env_markers, from_term_program, from_xtversion, in_tmux,
-    is_vscode_family, EnvSource,
+    EnvSource, detect_from, detect_with, from_env_markers, from_term_program, from_xtversion,
+    in_tmux, is_vscode_family,
 };
 
 #[test]

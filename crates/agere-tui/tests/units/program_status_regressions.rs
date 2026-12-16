@@ -1,7 +1,7 @@
 //! Status survives session transitions and either shell event order.
 
 use agere_tui::app::{App, Status};
-use agere_tui::program_status::{self, encode_report, BlockedKind, ProgramState};
+use agere_tui::program_status::{self, BlockedKind, ProgramState, encode_report};
 use agere_tui::server::notification;
 use serde_json::json;
 

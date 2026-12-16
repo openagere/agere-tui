@@ -87,16 +87,16 @@ impl Attempt {
             Err(_) => {
                 busy.take();
                 crate::work::spawn_daemon(async move {
-                    if let Ok(Ok(value)) = reply.await {
-                        if let Some(done) = parse_cancel_completion(&value) {
-                            let _ = tx
-                                .send(SignInEvent::OidcCompleted {
-                                    cli_auth_mechanism: Some(done.cli_auth_mechanism),
-                                    stored_api_key_removal: done.stored_api_key_removal,
-                                    shell_api_key_preserved: done.shell_api_key_preserved,
-                                })
-                                .await;
-                        }
+                    if let Ok(Ok(value)) = reply.await
+                        && let Some(done) = parse_cancel_completion(&value)
+                    {
+                        let _ = tx
+                            .send(SignInEvent::OidcCompleted {
+                                cli_auth_mechanism: Some(done.cli_auth_mechanism),
+                                stored_api_key_removal: done.stored_api_key_removal,
+                                shell_api_key_preserved: done.shell_api_key_preserved,
+                            })
+                            .await;
                     }
                 });
                 None

@@ -9,7 +9,7 @@ use crate::clipboard;
 use crate::external_url;
 use crate::hints::{self, action};
 
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// Shortcut line of the app.
 const HELP: &[hints::Hint] = &[

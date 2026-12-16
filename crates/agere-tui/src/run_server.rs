@@ -8,7 +8,7 @@ mod run;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::io::AsyncWriteExt;
 use tokio::sync::mpsc;
 use tracing::Instrument;
@@ -17,7 +17,7 @@ use self::pool::Pool;
 use self::protocol::RunEnded;
 use self::run::LiveRun;
 use crate::server::lines::{Line, LineReader};
-use crate::server::{signal, Launch};
+use crate::server::{Launch, signal};
 
 /// The longest request line read; a longer one is a protocol error.
 const MAX_MESSAGE: usize = 64 * 1024 * 1024;

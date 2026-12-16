@@ -7,7 +7,7 @@
 fn write_env(content: &str) -> tempfile::TempDir {
     let home = tempfile::tempdir().expect("temp home");
     std::fs::write(home.path().join(".env"), content).expect("write .env");
-    std::env::set_var("AGERE_HOME", home.path());
+    crate::env::set_var("AGERE_HOME", home.path());
     home
 }
 
@@ -15,8 +15,8 @@ fn write_env(content: &str) -> tempfile::TempDir {
 fn the_load_records_exactly_the_keys_it_set() {
     // A non-empty shell value wins over the file and is never recorded; an
     // empty one lets the file through (as the server's `load_dotenv_values`).
-    std::env::set_var("DOTENV_TEST_SHELL", "from-shell");
-    std::env::set_var("DOTENV_TEST_EMPTY", "");
+    crate::env::set_var("DOTENV_TEST_SHELL", "from-shell");
+    crate::env::set_var("DOTENV_TEST_EMPTY", "");
     let home = write_env(
         "DOTENV_TEST_SHELL=from-file\nDOTENV_TEST_EMPTY=from-file\nDOTENV_TEST_NEW=from-file\n",
     );
@@ -30,9 +30,9 @@ fn the_load_records_exactly_the_keys_it_set() {
         vec!["DOTENV_TEST_EMPTY".to_owned(), "DOTENV_TEST_NEW".to_owned(),]
     );
 
-    std::env::remove_var("AGERE_HOME");
+    crate::env::remove_var("AGERE_HOME");
     for key in ["DOTENV_TEST_SHELL", "DOTENV_TEST_EMPTY", "DOTENV_TEST_NEW"] {
-        std::env::remove_var(key);
+        crate::env::remove_var(key);
     }
     drop(home);
 }
@@ -50,12 +50,12 @@ fn a_miss_after_a_load_clears_the_record() {
     );
 
     let missed = tempfile::tempdir().expect("temp home");
-    std::env::set_var("AGERE_HOME", missed.path());
+    crate::env::set_var("AGERE_HOME", missed.path());
     agere_tui::credentials::dotenv::load_dotenv_values();
     assert!(agere_tui::credentials::dotenv::dotenv_set_keys().is_empty());
 
-    std::env::remove_var("AGERE_HOME");
-    std::env::remove_var("DOTENV_TEST_ORDER");
+    crate::env::remove_var("AGERE_HOME");
+    crate::env::remove_var("DOTENV_TEST_ORDER");
     drop(loaded);
     drop(missed);
 }

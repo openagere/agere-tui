@@ -3,7 +3,7 @@
 
 use crate::onboarding_common::keys;
 
-use agere_tui::setup::wizard::{screens, Action, OnboardingState, Screen, ValidationState};
+use agere_tui::setup::wizard::{Action, OnboardingState, Screen, ValidationState, screens};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use keys::{enter, esc, type_into};
 

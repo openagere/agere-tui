@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::{App, Severity};
 use crate::option_list::{OptionList, SingleAction};
@@ -17,7 +17,7 @@ pub mod request;
 
 pub use edit::EditForm;
 pub use keys::{handle_key, handle_prompt_key, is_prompt_key, paste, window_key};
-pub use request::{apply_event, Event};
+pub use request::{Event, apply_event};
 
 pub const NO_GOAL: &str = "No goal set. Use /goal <objective>.";
 

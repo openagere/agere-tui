@@ -164,12 +164,12 @@ fn patch_value<'a>(params: &'a Value, path: &str) -> Option<&'a Value> {
 
 fn expired_notice(tool: &str, reason: &str) -> String {
     const PREFIX: &str = "Tool approval timed out after ";
-    if let Some(rest) = reason.strip_prefix(PREFIX) {
-        if let Some((duration, _)) = rest.split_once(':') {
-            let duration = duration.trim();
-            if !duration.is_empty() {
-                return format!("Approval timed out after {duration}: {tool} was denied");
-            }
+    if let Some(rest) = reason.strip_prefix(PREFIX)
+        && let Some((duration, _)) = rest.split_once(':')
+    {
+        let duration = duration.trim();
+        if !duration.is_empty() {
+            return format!("Approval timed out after {duration}: {tool} was denied");
         }
     }
     format!("Approval timed out: {tool} was denied")

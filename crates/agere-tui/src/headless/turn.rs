@@ -11,10 +11,10 @@ use super::pre_turn;
 use super::subagents::wait_for_subagents;
 use crate::cli::OutputFormat;
 use crate::headless_history::read_history;
-use crate::headless_output::{denied_tool_warning, turn_entries, Output};
+use crate::headless_output::{Output, denied_tool_warning, turn_entries};
 use crate::headless_run::{StopRequests, TurnCounter};
-use crate::run_export::{turn_stop_from_turn, RunOutcome, TurnStop};
-use crate::server::{notification, Client, Notification, PublicTurn};
+use crate::run_export::{RunOutcome, TurnStop, turn_stop_from_turn};
+use crate::server::{Client, Notification, PublicTurn, notification};
 
 /// How the turn ended, as far as the turn loop can tell.
 pub(super) enum TurnEnd {
@@ -62,14 +62,13 @@ pub(super) async fn run_turn_loop(
         };
         match notification.method.as_str() {
             notification::HISTORY_ENTRY_ADDED | notification::HISTORY_ENTRY_UPDATED => {
-                if notification.method == notification::HISTORY_ENTRY_ADDED {
-                    if let Some(entry) = notification.params.get("entry") {
-                        if turns.observe(entry) {
-                            // One assistant turn too many: stop as a limit.
-                            // The outer race picks the stop up and interrupts.
-                            stop.request(RunOutcome::TurnLimit);
-                        }
-                    }
+                if notification.method == notification::HISTORY_ENTRY_ADDED
+                    && let Some(entry) = notification.params.get("entry")
+                    && turns.observe(entry)
+                {
+                    // One assistant turn too many: stop as a limit.
+                    // The outer race picks the stop up and interrupts.
+                    stop.request(RunOutcome::TurnLimit);
                 }
                 match output.consume_entry(&notification.params) {
                     Ok(Some(entry)) => {
@@ -222,10 +221,10 @@ fn report_denials<'a>(
         let Some(warning) = denied_tool_warning(entry) else {
             continue;
         };
-        if let Some(id) = entry["id"].as_str() {
-            if !state.reported_denials.insert(id.to_owned()) {
-                continue;
-            }
+        if let Some(id) = entry["id"].as_str()
+            && !state.reported_denials.insert(id.to_owned())
+        {
+            continue;
         }
         pre_turn::report_warning(format, &warning.message);
         state.warnings.push(warning);

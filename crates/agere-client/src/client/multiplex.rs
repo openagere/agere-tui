@@ -10,7 +10,7 @@ use anyhow::Result;
 use serde_json::Value;
 use tokio::sync::mpsc;
 
-use self::input::{channel_of, ChannelInput, MAX_LINE};
+use self::input::{ChannelInput, MAX_LINE, channel_of};
 use self::slots::Slots;
 use super::{ChildHandle, Client, Connected, Connection, Launch};
 use crate::transport::lines::{Line, LineReader};

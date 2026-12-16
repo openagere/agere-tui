@@ -1,19 +1,19 @@
 //! Bottom bar: the sessions button, the cwd (a click copies it, with a copy icon once shortened), then the model and mode labels on the left; usage and context gauges on the right.
 
+use ratatui::Frame;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
-use ratatui::Frame;
 
 use super::bottom_bar_parts::{link_areas, sessions_hint, spans};
-use super::footer_fit::{self, Tone, COPY_ICON, GAUGE_SEP};
+use super::footer_fit::{self, COPY_ICON, GAUGE_SEP, Tone};
 use super::footer_model::{self, Cells, Segment};
 use super::theme;
 use crate::app::App;
 use crate::rail::nav::{self, Chrome};
-use crate::selection::{cells, Granularity};
+use crate::selection::{Granularity, cells};
 use crate::utils::paths::collapse_home;
 use unicode_width::UnicodeWidthStr;
 

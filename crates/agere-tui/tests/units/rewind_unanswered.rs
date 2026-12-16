@@ -3,7 +3,7 @@
 use agere_tui::rewind;
 use agere_tui::server::notification;
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::entries::{msg, reasoning};
 use crate::support::notify;

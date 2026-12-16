@@ -4,7 +4,7 @@ use agere_tui::app::Status;
 use agere_tui::approval::{self, ApprovalOption};
 use agere_tui::server::{ApprovalCallback, ApprovalDecisionType, ApprovalDetail};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::{key, stub, with_status};
 

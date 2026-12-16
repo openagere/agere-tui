@@ -2,7 +2,7 @@
 use agere_tui::cli::Cli;
 use agere_tui::headless::{agent_config, start_params};
 use clap::Parser;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn start_payload(args: &[&str]) -> Value {
     let options = Cli::parse_from(args).headless_options(None).unwrap();

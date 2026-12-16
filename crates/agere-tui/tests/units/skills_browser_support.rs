@@ -12,7 +12,7 @@ use agere_tui::skills_browser::page::{Page, Property};
 use agere_tui::skills_browser::picker::PickerRow;
 use agere_tui::skills_browser::{self, Event, Opening, Tab};
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use tokio::sync::mpsc::UnboundedReceiver;
 
 use crate::support::{ctrl, key, render, rows, stub};

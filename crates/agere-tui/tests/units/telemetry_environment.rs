@@ -1,7 +1,7 @@
 //! The `environment` object on `agere.startup` keeps only short tokens, flags and sizes.
 
 use agere_tui::telemetry::environment::{build, shell_name, split_version, token};
-use agere_tui::terminal_capabilities::{read, Capabilities};
+use agere_tui::terminal_capabilities::{Capabilities, read};
 use agere_tui::terminal_detect::EnvSource;
 use serde_json::json;
 

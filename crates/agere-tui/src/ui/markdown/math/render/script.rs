@@ -1,6 +1,6 @@
 //! Superscripts and subscripts: Unicode script letters, else a raised or lowered row in a display.
 
-use super::{display_width, Layout, MathMode, MathParser, MAX_COLUMNS, MAX_ROWS};
+use super::{Layout, MAX_COLUMNS, MAX_ROWS, MathMode, MathParser, display_width};
 use unicode_segmentation::UnicodeSegmentation;
 
 const SUPERSCRIPT: (&str, &str) = (

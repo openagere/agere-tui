@@ -6,9 +6,9 @@ use agere_tui::app::App;
 use agere_tui::cli::Cli;
 use agere_tui::server::{PublicSession, PublicSessionState, WorktreeInput};
 use agere_tui::startup::resume_params;
-use agere_tui::worktree::{track, track_entry, track_patch, track_state, WorktreeInfo};
+use agere_tui::worktree::{WorktreeInfo, track, track_entry, track_patch, track_state};
 use clap::Parser;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::session_state;
 
@@ -459,7 +459,7 @@ fn forced_progress_line_waits_for_the_removal_it_announces() {
 
 #[test]
 fn outcome_lines_wording() {
-    use agere_tui::worktree_exit::{outcome_lines, removal_reason, DIM, YELLOW};
+    use agere_tui::worktree_exit::{DIM, YELLOW, outcome_lines, removal_reason};
     let info = demo_worktree(true);
     let lines = outcome_lines(
         &info,

@@ -15,7 +15,7 @@ use crate::app::App;
 use crate::commands::submission::new_message_id;
 use crate::option_list::{MultiAction, OptionList, OptionView};
 use crate::search_field::{self, Search};
-use crate::server::{method, Client, TrustFolderInspection, WorkspaceTrustFolders};
+use crate::server::{Client, TrustFolderInspection, WorkspaceTrustFolders, method};
 use crate::transcript::local;
 pub use keys::{handle_key, mouse};
 use request::Answer;

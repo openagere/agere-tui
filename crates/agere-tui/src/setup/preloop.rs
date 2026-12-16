@@ -13,17 +13,17 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::time::timeout;
 
 use crate::app::App;
-use crate::server::signal::ShutdownSignal;
 use crate::server::Client;
+use crate::server::signal::ShutdownSignal;
 use crate::setup::auth::rpc;
 use crate::startup::StartupRecorder;
 use crate::terminal::{TerminalGuard, Tui};
 
 use super::exit;
 use super::rounds::BOOT_CANCEL_GRACE;
-use super::wizard::boot::SetupBoot;
 use super::wizard::OnboardingState;
-use super::{run_setup_round, SetupVerdict};
+use super::wizard::boot::SetupBoot;
+use super::{SetupVerdict, run_setup_round};
 
 /// The round's booted child: every path that leaves the round hands the
 /// same initialized child to the session handshake.

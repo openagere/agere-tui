@@ -22,7 +22,7 @@ pub mod submission;
 mod thinking;
 
 pub use commands::{
-    argument_hint, builtin, drops_queue, entries, is_side_channel, parse, removed, runs,
-    waits_for_jobs, Feature,
+    Feature, argument_hint, builtin, drops_queue, entries, is_side_channel, parse, removed, runs,
+    waits_for_jobs,
 };
-pub use event::{spawn_session, CommandEvent};
+pub use event::{CommandEvent, spawn_session};

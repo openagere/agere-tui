@@ -98,10 +98,11 @@ pub(super) fn update_sessions(app: &mut App) {
         }
         return;
     }
-    if let Some(mouse) = &list.mouse_session_id {
-        if mouse != MAIN_SESSION_ID && !current_ids.contains(mouse.as_str()) {
-            list.mouse_session_id = None;
-        }
+    if let Some(mouse) = &list.mouse_session_id
+        && mouse != MAIN_SESSION_ID
+        && !current_ids.contains(mouse.as_str())
+    {
+        list.mouse_session_id = None;
     }
     // Keep the highlight when the selection did not change and the highlighted
     // row still exists, else jump to the selected row (or Main).
@@ -159,16 +160,15 @@ pub fn refresh(app: &mut App) {
         update_sessions(app);
         return;
     }
-    if let Some(viewed) = app.subagents.viewed_subagent_id.clone() {
-        if !app
+    if let Some(viewed) = app.subagents.viewed_subagent_id.clone()
+        && !app
             .subagents
             .sessions
             .iter()
             .any(|session| session.id == viewed)
-        {
-            show_main_chat(app, true);
-            return;
-        }
+    {
+        show_main_chat(app, true);
+        return;
     }
     update_sessions(app);
 }

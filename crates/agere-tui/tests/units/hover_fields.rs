@@ -3,11 +3,11 @@
 use ratatui::layout::Rect;
 
 use agere_tui::app::App;
-use agere_tui::hooks::form::FormField;
 use agere_tui::hooks::Form;
+use agere_tui::hooks::form::FormField;
 use agere_tui::hover::{self, Hover, Look};
 use agere_tui::mouse::{self, MouseTarget};
-use agere_tui::pointer::{shape, Shape};
+use agere_tui::pointer::{Shape, shape};
 
 const AREA: Rect = Rect::new(0, 0, 60, 12);
 

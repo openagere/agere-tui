@@ -1,7 +1,7 @@
 use ratatui::style::Style;
 use unicode_width::UnicodeWidthStr;
 
-use super::{push_wrapped, Builder};
+use super::{Builder, push_wrapped};
 
 fn wrapped(text: &str, width: u16) -> Vec<String> {
     let mut builder = Builder::new(0, 100, None);
@@ -41,7 +41,8 @@ fn folds_emoji_presentation_runs_by_grapheme_width() {
 fn keeps_every_folded_row_within_the_width() {
     let rows = wrapped(&"\u{644}\u{627}".repeat(8), 4);
     assert!(rows.len() > 1);
-    assert!(rows
-        .iter()
-        .all(|row| UnicodeWidthStr::width(row.as_str()) <= 4));
+    assert!(
+        rows.iter()
+            .all(|row| UnicodeWidthStr::width(row.as_str()) <= 4)
+    );
 }

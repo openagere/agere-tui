@@ -7,7 +7,7 @@ use tokio::sync::mpsc;
 use agere_tui::app::{App, Status};
 use agere_tui::focus::Focus;
 use agere_tui::pointer::{self, Shape};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use agere_tui::ui::{bottom_bar, footer_model, theme};
 
 use crate::support::{click, column, mouse, redraw, row, send_mouse};
@@ -81,8 +81,8 @@ fn the_bottom_bar_names_the_model_with_its_thinking_level_muted_after_the_cwd() 
 }
 
 #[test]
-fn a_narrow_bottom_bar_drops_the_thinking_level_then_elides_then_hides_the_model_but_keeps_the_mode(
-) {
+fn a_narrow_bottom_bar_drops_the_thinking_level_then_elides_then_hides_the_model_but_keeps_the_mode()
+ {
     let mut app = App::default();
     app.session.startup_config.active_model = MODEL.into();
     app.agents.active_policy.display_name = "Accept Edits".into();

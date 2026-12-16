@@ -1,14 +1,14 @@
 //! Regression: hovering an expandable entry or the composer left the pointer
 //! as an arrow instead of a hand or an I-beam.
 
+use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
-use ratatui::Terminal;
 use serde_json::json;
 
 use agere_tui::app::App;
 use agere_tui::mouse::{self, MouseTarget};
-use agere_tui::pointer::{shape, Shape};
+use agere_tui::pointer::{Shape, shape};
 use agere_tui::ui::transcript::Outline;
 
 /// Screen rows the reasoning entry occupies, and a column inside the transcript.

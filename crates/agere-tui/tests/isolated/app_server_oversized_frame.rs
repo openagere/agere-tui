@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::common::self_exec::{reply, self_launch, send};
 use agere_tui::server::frames::MAX_FRAME;
 use agere_tui::server::{Client, RequestFailure};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[test]
 #[ignore]

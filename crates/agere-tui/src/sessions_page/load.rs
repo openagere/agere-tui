@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use super::row::{self, Session};
 use super::{Event, MAX_SESSIONS};
 use crate::app::App;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// The largest page `session/list` serves.
 const PAGE_LIMIT: usize = 500;

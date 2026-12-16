@@ -2,12 +2,12 @@
 
 use super::list_cursor::padded;
 use super::storage_panel::Line;
-use super::storage_rows::{self as rows, styles, Runs};
+use super::storage_rows::{self as rows, Runs, styles};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::server::StorageSnapshot;
 use crate::storage_panel::model::Row;
-use crate::storage_panel::{leftovers, review, ReviewKind};
+use crate::storage_panel::{ReviewKind, leftovers, review};
 use crate::utils::bytes::decimal;
 
 /// The header lines, the checked rows and the estimate line.

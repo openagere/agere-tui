@@ -2,7 +2,7 @@
 
 use ratatui::text::{Line, Span};
 
-use crate::selection::{fold, Fold};
+use crate::selection::{Fold, fold};
 use crate::server::{AgentResultEntry, AgentResultOutcome};
 use crate::ui::markdown::LinkedLines;
 use crate::ui::theme;

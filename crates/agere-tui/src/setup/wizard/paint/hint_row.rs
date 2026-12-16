@@ -1,7 +1,7 @@
 //! The onboarding panel's hint row: the screen's keys, wrapped to the panel instead of cut.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use crate::hints::{self, action, key};
 use crate::setup::wizard::{BrowserSignInState, SignInVariant};

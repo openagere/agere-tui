@@ -2,12 +2,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::server::{PublicChildSession, SessionStatus};
 use crate::subagents::child::{
-    failed_message, ChildTranscript, FetchState, Severity, MAX_CACHED_SUBAGENT_TRANSCRIPTS,
-    READY_MESSAGE,
+    ChildTranscript, FetchState, MAX_CACHED_SUBAGENT_TRANSCRIPTS, READY_MESSAGE, Severity,
+    failed_message,
 };
 use crate::subagents::is_active;
 use crate::transcript::local;
@@ -58,13 +58,12 @@ impl SubagentTranscripts {
     /// Drop the previous selection's completeness and prepared rows,
     /// keep the picked one most recent; false when not cached.
     pub fn select(&mut self, session_id: Option<&str>) -> bool {
-        if self.selected.as_deref() != session_id {
-            if let Some(previous) = self.selected.clone() {
-                if let Some(entry) = self.child_mut(&previous) {
-                    entry.history_complete = false;
-                    entry.markdown_cache = Default::default();
-                }
-            }
+        if self.selected.as_deref() != session_id
+            && let Some(previous) = self.selected.clone()
+            && let Some(entry) = self.child_mut(&previous)
+        {
+            entry.history_complete = false;
+            entry.markdown_cache = Default::default();
         }
         self.selected = session_id.map(str::to_owned);
         let Some(session_id) = session_id else {

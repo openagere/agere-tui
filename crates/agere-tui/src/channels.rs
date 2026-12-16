@@ -6,10 +6,10 @@ use tokio::sync::mpsc;
 use crate::app::App;
 use crate::commands::CommandEvent;
 use crate::config;
-use crate::event_loop::{EventSources, COMMAND_CHANNEL_CAP, VOICE_CHANNEL_CAP};
+use crate::event_loop::{COMMAND_CHANNEL_CAP, EventSources, VOICE_CHANNEL_CAP};
 use crate::server::Notification;
 use crate::startup::StartupEvent;
-use crate::telemetry::{TelemetryEvent, TELEMETRY_CHANNEL_CAP};
+use crate::telemetry::{TELEMETRY_CHANNEL_CAP, TelemetryEvent};
 use crate::ui_event::{self, UiEvent};
 use crate::voice::VoiceEvent;
 

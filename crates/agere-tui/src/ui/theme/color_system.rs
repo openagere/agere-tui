@@ -34,11 +34,7 @@ pub(crate) fn palette_rgb(
 
 /// `color` as the host terminal can render it: RGB falls back to the 256-color palette.
 pub fn for_terminal(color: Color) -> Color {
-    if truecolor() {
-        color
-    } else {
-        downgrade(color)
-    }
+    if truecolor() { color } else { downgrade(color) }
 }
 
 /// Rich `Color.downgrade(ColorSystem.EIGHT_BIT)`; non-RGB colors pass through.

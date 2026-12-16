@@ -10,7 +10,7 @@ use super::{Event, Target};
 use crate::app::App;
 use crate::option_list::{Click, MultiAction, OptionList};
 use crate::search_field::{self, Search};
-use crate::server::{method, Client, TrustFolderCandidate, TrustFolderInspection};
+use crate::server::{Client, TrustFolderCandidate, TrustFolderInspection, method};
 
 /// Candidates a PageUp or PageDown moves by.
 const PAGE: usize = 5;

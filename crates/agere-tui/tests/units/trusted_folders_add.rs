@@ -2,9 +2,9 @@
 
 use agere_tui::app::App;
 use agere_tui::server::{TrustFolderCandidate, TrustFolderInspection, WorkspaceTrustFolders};
-use agere_tui::trusted_folders::add::{apply_inspection, Add};
-use agere_tui::trusted_folders::add_text::{details, help, row, status, Tone};
-use agere_tui::trusted_folders::{apply_event, close, Event, Target};
+use agere_tui::trusted_folders::add::{Add, apply_inspection};
+use agere_tui::trusted_folders::add_text::{Tone, details, help, row, status};
+use agere_tui::trusted_folders::{Event, Target, apply_event, close};
 
 fn candidate(path: &str) -> TrustFolderCandidate {
     TrustFolderCandidate {
@@ -44,9 +44,11 @@ fn enter_trusts_the_highlighted_folder_and_warns_about_its_inside() {
         Some("/srv/project/api")
     );
     assert_eq!(details[0].0, Tone::Warning);
-    assert!(details[0]
-        .1
-        .starts_with("Trusting /srv/project/api trusts every folder inside it too"));
+    assert!(
+        details[0]
+            .1
+            .starts_with("Trusting /srv/project/api trusts every folder inside it too")
+    );
     assert_eq!(keys(&add), ["↑↓", "Enter", "Tab", "Esc"]);
 }
 
@@ -64,9 +66,11 @@ fn untrusted_folders_inside_and_a_trusted_parent_are_named() {
 
     let lines: Vec<String> = details(&add).into_iter().map(|(_, line)| line).collect();
 
-    assert!(lines
-        .iter()
-        .any(|line| line.ends_with("keeps it trusted if that entry is removed.")));
+    assert!(
+        lines
+            .iter()
+            .any(|line| line.ends_with("keeps it trusted if that entry is removed."))
+    );
     assert!(
         lines.contains(&"Stays untrusted: /srv/project/a, /srv/project/b and 1 more".to_owned())
     );

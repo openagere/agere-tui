@@ -2,12 +2,12 @@
 
 use agere_tui::app::{App, Status};
 use agere_tui::server::{
-    notification, server_method, CallbackAddress, Notification, PublicChildSession,
-    PublicSessionState,
+    CallbackAddress, Notification, PublicChildSession, PublicSessionState, notification,
+    server_method,
 };
 use agere_tui::sessions_page::adopt::drop_departed_callbacks;
 use agere_tui::{approval, event_handler, question_app};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::wired::Wired;
 use crate::support::with_status;

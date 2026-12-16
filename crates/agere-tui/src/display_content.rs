@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::collapsed_pastes::{mark, Collapsed, CollapsedPastes};
+use crate::collapsed_pastes::{Collapsed, CollapsedPastes, mark};
 
 /// The queued entry annotation the app server stores as the message's display content.
 pub const ANNOTATION: &str = "agere.userDisplayContent";

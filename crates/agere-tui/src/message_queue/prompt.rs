@@ -6,7 +6,7 @@ use serde_json::json;
 
 use crate::collapsed_pastes::CollapsedPastes;
 use crate::server::{
-    method, Client, ImageAttachment, PreparedPrompt, RequestFailure, TurnInputEntry,
+    Client, ImageAttachment, PreparedPrompt, RequestFailure, TurnInputEntry, method,
 };
 use crate::{display_content, image_placeholders, paste_path};
 

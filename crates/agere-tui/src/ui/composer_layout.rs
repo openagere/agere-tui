@@ -4,7 +4,7 @@ use std::ops::RangeBounds;
 
 use unicode_width::UnicodeWidthStr;
 
-use super::tab_cells::{cells, cells_width, Cell};
+use super::tab_cells::{Cell, cells, cells_width};
 
 #[cfg(test)]
 mod tests;

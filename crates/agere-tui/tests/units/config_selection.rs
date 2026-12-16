@@ -92,11 +92,12 @@ fn failed_refresh_keeps_the_rows_and_selection() {
         assert_eq!(app.config_screen.list.selected(), 1);
         assert_eq!(config::filtered(&app).len(), 2);
         assert_eq!(errors(&app).len(), 1);
-        assert!(app
-            .config_screen
-            .status
-            .as_ref()
-            .is_some_and(|status| status.text.starts_with("Failed to load settings: ")));
+        assert!(
+            app.config_screen
+                .status
+                .as_ref()
+                .is_some_and(|status| status.text.starts_with("Failed to load settings: "))
+        );
     }
 }
 
@@ -128,11 +129,12 @@ fn a_refusal_from_behind_config_shows_on_its_status_line() {
     agere_tui::notices::failed(&mut app, "Failed to switch agent: broken");
 
     assert_eq!(errors(&app), ["Failed to switch agent: broken"]);
-    assert!(app
-        .config_screen
-        .status
-        .as_ref()
-        .is_some_and(|status| status.text == "Failed to switch agent: broken"));
+    assert!(
+        app.config_screen
+            .status
+            .as_ref()
+            .is_some_and(|status| status.text == "Failed to switch agent: broken")
+    );
 }
 
 #[test]

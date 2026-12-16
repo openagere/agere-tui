@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use anyhow::{bail, Context, Result};
-use serde_json::{json, Value};
+use anyhow::{Context, Result, bail};
+use serde_json::{Value, json};
 
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 const HISTORY_PAGE_LIMIT: usize = 500;
 const MAX_HISTORY_ENTRIES: usize = 10_000;

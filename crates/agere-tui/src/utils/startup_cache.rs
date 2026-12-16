@@ -246,10 +246,10 @@ impl StartupConfig {
     }
 
     fn update_at(&self, path: &Path) -> io::Result<bool> {
-        if let Some(existing) = Self::load_from(path) {
-            if existing.same_payload(self) {
-                return Ok(false);
-            }
+        if let Some(existing) = Self::load_from(path)
+            && existing.same_payload(self)
+        {
+            return Ok(false);
         }
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;

@@ -5,7 +5,7 @@ use serde_json::json;
 
 use agere_tui::cli::{Cli, CliCommand};
 use agere_tui::commands::{drops_queue, is_side_channel, parse};
-use agere_tui::logout_command::{cli_message, error_message, tui_message, LogoutResponse};
+use agere_tui::logout_command::{LogoutResponse, cli_message, error_message, tui_message};
 use agere_tui::server::RpcError;
 
 #[test]

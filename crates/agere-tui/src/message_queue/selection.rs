@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::app::{App, Severity, Status};
-use crate::hints::{action, key, Hint};
+use crate::hints::{Hint, action, key};
 use crate::server::Client;
 use crate::ui;
 

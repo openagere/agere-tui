@@ -3,11 +3,11 @@
 use std::sync::Arc;
 
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::App;
 use crate::commands::CommandEvent;
-use crate::server::{method, Client, WorkspaceUntrustedConfigResponse};
+use crate::server::{Client, WorkspaceUntrustedConfigResponse, method};
 use crate::utils::cache_store;
 
 const UNTRUSTED_WARNING_SECTION: &str = "untrusted_config_warning";
@@ -32,7 +32,7 @@ pub(crate) fn submission_waiting(app: &App) -> bool {
 
 mod plan_offer;
 
-pub use plan_offer::{plan_offer, PlanOffer, PLAN_OFFER_TITLE};
+pub use plan_offer::{PLAN_OFFER_TITLE, PlanOffer, plan_offer};
 
 fn active_offer(app: &App) -> Option<PlanOffer> {
     let reads = app.whoami.hit(crate::usage_gauge::account_model(app))?;

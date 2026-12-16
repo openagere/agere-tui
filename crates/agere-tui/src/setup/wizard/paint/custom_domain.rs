@@ -1,10 +1,10 @@
 //! The custom-domain screen: the domain plus the
 //! optional split-horizon browser-auth API base.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
-use super::panel::{render, Hint, Row, Subtitle};
+use super::panel::{Hint, Row, Subtitle, render};
 use crate::app::App;
 use crate::setup::wizard::{InputCard, OnboardingState, ValidationState};
 

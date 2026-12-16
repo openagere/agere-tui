@@ -7,7 +7,7 @@ use ratatui::style::Style;
 
 use agere_tui::app::{App, Selection};
 use agere_tui::selection::{
-    self, region, Granularity, RegionId, ScrollTarget, TableCellHit, TableCellKey, TableCellSpan,
+    self, Granularity, RegionId, ScrollTarget, TableCellHit, TableCellKey, TableCellSpan, region,
 };
 
 fn selected(row: &str, from: u16, to: u16) -> Vec<(u16, u16, u16)> {

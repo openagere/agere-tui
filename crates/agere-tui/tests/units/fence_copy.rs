@@ -5,7 +5,7 @@ use ratatui::layout::Rect;
 use serde_json::json;
 
 use agere_tui::app::{App, Selection};
-use agere_tui::selection::{region, RegionId, ScrollTarget};
+use agere_tui::selection::{RegionId, ScrollTarget, region};
 use agere_tui::ui::markdown;
 use agere_tui::utils::transcript_cache::LayoutEntry;
 
@@ -229,8 +229,9 @@ fn a_narrow_fence_renders_bare() {
         .iter()
         .map(|line| line.spans.iter().map(|s| s.content.as_ref()).collect())
         .collect();
-    assert!(rows
-        .iter()
-        .all(|row| { !row.contains('│') && !row.contains('┌') && !row.contains('└') }));
+    assert!(
+        rows.iter()
+            .all(|row| { !row.contains('│') && !row.contains('┌') && !row.contains('└') })
+    );
     assert!(rows.iter().any(|row| row.contains("let")));
 }

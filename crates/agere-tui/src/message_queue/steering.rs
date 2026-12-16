@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use super::{DeferredPrompt, Prompt, QueueEvent};
 use crate::app::{App, Status};
-use crate::server::{is_steer, method, Client, TurnQueueSteerParams};
+use crate::server::{Client, TurnQueueSteerParams, is_steer, method};
 
 pub fn is_active(app: &App) -> bool {
     app.queue.steering.is_some()

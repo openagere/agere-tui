@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use agere_tui::message_queue::{self as mq, QueueItem};
 use agere_tui::ui_event::UiEvent;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::common::entries::user;
 use crate::support::wired::Wired;

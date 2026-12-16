@@ -2,9 +2,10 @@
 
 use agere_tui::setup::auth::rpc::ProviderView;
 use agere_tui::setup::wizard::context::{
-    browser_auth_account_base, browser_auth_requires_origin_rewrite, configured_custom_api_base,
-    configured_custom_domain, default_provider, is_likely_agere_private_cloud_domain,
-    is_valid_custom_domain, matches_launch_snapshot, resolve_browser_auth_urls, OnboardingContext,
+    OnboardingContext, browser_auth_account_base, browser_auth_requires_origin_rewrite,
+    configured_custom_api_base, configured_custom_domain, default_provider,
+    is_likely_agere_private_cloud_domain, is_valid_custom_domain, matches_launch_snapshot,
+    resolve_browser_auth_urls,
 };
 
 #[test]

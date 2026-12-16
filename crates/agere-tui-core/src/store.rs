@@ -143,11 +143,11 @@ pub fn reduce(store: &mut Store, action: Action) -> Vec<Effect> {
             Vec::new()
         }
         Action::FormSubmit => {
-            if let Some(form) = &mut store.form {
-                if let Ok(values) = form.submit() {
-                    store.form = None;
-                    return vec![Effect::SubmitForm(values)];
-                }
+            if let Some(form) = &mut store.form
+                && let Ok(values) = form.submit()
+            {
+                store.form = None;
+                return vec![Effect::SubmitForm(values)];
             }
             Vec::new()
         }

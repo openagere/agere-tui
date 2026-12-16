@@ -8,11 +8,7 @@ pub const LINUX_MACHINE_ID_FILES: [&str; 2] = ["/etc/machine-id", "/var/lib/dbus
 /// This machine's stable id; the host name when none can be read.
 pub fn machine_id() -> String {
     let found = platform_machine_id();
-    if found.is_empty() {
-        host_name()
-    } else {
-        found
-    }
+    if found.is_empty() { host_name() } else { found }
 }
 
 /// This boot's id; empty when the OS has none or it cannot be read.

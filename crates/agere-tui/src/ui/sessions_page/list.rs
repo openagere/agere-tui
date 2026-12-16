@@ -1,8 +1,8 @@
 //! The grouped session rows: state marker, title, branch, time.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
-use ratatui::Frame;
 use unicode_width::UnicodeWidthStr;
 
 use super::super::{list_cursor, scrollbar, theme};
@@ -48,10 +48,8 @@ pub(super) fn draw(app: &mut App, f: &mut Frame, area: Rect) {
     let mut chrome = Vec::new();
     let page = &app.sessions_page;
     let selected = page.browse.list.selected();
-    if pinned {
-        if let Some((label, count)) = header_above(&page.view.lines, scroll + 1) {
-            header(f, Rect::new(rows.x, rows.y, rows.width, 1), label, count);
-        }
+    if pinned && let Some((label, count)) = header_above(&page.view.lines, scroll + 1) {
+        header(f, Rect::new(rows.x, rows.y, rows.width, 1), label, count);
     }
     for (offset, line) in page
         .view

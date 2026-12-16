@@ -2,9 +2,9 @@
 
 use ratatui::buffer::Buffer;
 
-use super::flow::{resolve, Flow};
+use super::flow::{Flow, resolve};
 use super::fold;
-use super::region::{split, RegionId, RowSpan, ScrollTarget};
+use super::region::{RegionId, RowSpan, ScrollTarget, split};
 use crate::app::App;
 
 /// The highlighted spans, without the pinned prompt and the wrap hangs, as the conversation shows them.

@@ -3,10 +3,10 @@
 use unicode_width::UnicodeWidthStr;
 
 use crate::server::SkillCatalogEntry;
+use crate::skills_browser::State;
 use crate::skills_browser::labels::{cells, latest, sharing};
 use crate::skills_browser::list::Row;
 use crate::skills_browser::pins::{listed, update};
-use crate::skills_browser::State;
 
 pub const NAME_HEADING: &str = "Skill";
 /// The installed columns, dropped from the right when a pane is too narrow.

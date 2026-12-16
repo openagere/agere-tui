@@ -2,14 +2,14 @@
 //! the option list (a leading Default row with a `(currently …)` hint, `›` on
 //! the current choice, no live preview), and a hint.
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::browser_box::{GUTTER, SCROLLBAR_GUTTER};
 use super::theme::on_bg;
 use super::{hint_line, list_cursor, popup_box, scrollbar, search_field};
 use crate::app::App;
-use crate::hints::{self, action, key, Hint};
+use crate::hints::{self, Hint, action, key};
 use crate::model_picker::{self, Row};
 use crate::mouse::MouseTarget;
 use crate::search_field as search_model;

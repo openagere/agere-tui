@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 use agere_tui::app::App;
-use agere_tui::selection::{region, RegionId, ScrollTarget};
-use agere_tui::server::{method, Client};
-use serde_json::{json, Value};
+use agere_tui::selection::{RegionId, ScrollTarget, region};
+use agere_tui::server::{Client, method};
+use serde_json::{Value, json};
 
 use crate::support::{message, redraw, rows};
 

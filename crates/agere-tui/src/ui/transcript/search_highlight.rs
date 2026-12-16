@@ -14,8 +14,8 @@ use super::{entry, sticky};
 use crate::app::App;
 use crate::selection::Fold;
 use crate::transcript::{Transcript, TranscriptEntry, TurnDetails};
-use crate::transcript_search::index::ready_needle;
 use crate::transcript_search::ScrollRequest;
+use crate::transcript_search::index::ready_needle;
 use crate::ui::markdown::MarkdownCache;
 use crate::ui::theme;
 use crate::utils::transcript_cache::TranscriptLayout;
@@ -185,10 +185,10 @@ fn paint_cells(buffer: &mut Buffer, rect: Rect, dy: u16, col: u16, width: u16, s
     let y = rect.y.saturating_add(dy);
     for dx in 0..width {
         let x = rect.x.saturating_add(col).saturating_add(dx);
-        if x < rect.right() {
-            if let Some(cell) = buffer.cell_mut((x, y)) {
-                cell.set_style(style);
-            }
+        if x < rect.right()
+            && let Some(cell) = buffer.cell_mut((x, y))
+        {
+            cell.set_style(style);
         }
     }
 }

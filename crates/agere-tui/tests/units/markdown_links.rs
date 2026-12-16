@@ -1,7 +1,7 @@
 //! Link runs stay on the labels they were rendered for, through composition, wrapping, and hover.
 
 use agere_tui::ui::markdown::{
-    guttered, screen_links, Link, LinkKind, LinkedLines, MarkdownCache, Sc,
+    Link, LinkKind, LinkedLines, MarkdownCache, Sc, guttered, screen_links,
 };
 use agere_tui::ui::theme;
 use ratatui::buffer::Buffer;

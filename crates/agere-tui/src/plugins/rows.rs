@@ -1,8 +1,8 @@
 //! `/plugins` option rows: the filtered plugin list plus what failed to load, or one plugin's detail.
 
-use super::text;
 use super::State;
-use crate::hints::{self, action, key, Hint};
+use super::text;
+use crate::hints::{self, Hint, action, key};
 use crate::search_field;
 use crate::server::PluginCatalogEntry;
 

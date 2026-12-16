@@ -42,9 +42,11 @@ fn wait_stopped(pid: i32, timeout: Duration) -> bool {
 #[test]
 #[ignore]
 fn helper_stop_while_spawning() {
-    std::thread::spawn(|| loop {
-        if let Ok(mut child) = job_control::spawn(Command::new("true").stdout(Stdio::null())) {
-            let _ = child.wait();
+    std::thread::spawn(|| {
+        loop {
+            if let Ok(mut child) = job_control::spawn(Command::new("true").stdout(Stdio::null())) {
+                let _ = child.wait();
+            }
         }
     });
     std::thread::sleep(Duration::from_millis(2));

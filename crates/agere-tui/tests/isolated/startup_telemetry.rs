@@ -2,8 +2,8 @@
 
 use agere_tui::app::App;
 use agere_tui::event_handler::flush_startup_telemetry;
-use agere_tui::startup::{mark_first_draw, StartupRecorder};
-use agere_tui::telemetry::{self, event, TelemetryEvent};
+use agere_tui::startup::{StartupRecorder, mark_first_draw};
+use agere_tui::telemetry::{self, TelemetryEvent, event};
 use serde_json::json;
 use tokio::sync::mpsc;
 

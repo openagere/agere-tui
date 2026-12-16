@@ -1,7 +1,7 @@
 //! Applying vim edits and caret moves to the composer.
 
-use super::motion::{last_char, left, next_word_start, word_end};
 use super::Mode;
+use super::motion::{last_char, left, next_word_start, word_end};
 use crate::app::{App, ChatInput, VerticalColumn};
 use crate::chat_input::clamp_offset;
 use crate::edit_history::Snapshot;

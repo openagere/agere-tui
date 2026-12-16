@@ -12,16 +12,16 @@ use tokio::time::timeout;
 
 use crate::app::App;
 use crate::event_loop::{EventLoop, LoopExit, RunOutcome};
-use crate::server::signal::ShutdownSignal;
 use crate::server::Client;
+use crate::server::signal::ShutdownSignal;
 use crate::startup::{StartupEvent, StartupRecorder};
 use crate::terminal::{TerminalGuard, Tui};
 use crate::utils::history_persist::Persister;
 
 use super::exit;
-use super::wizard::boot::SetupBoot;
 use super::wizard::OnboardingState;
-use super::{onboarding_round, run_setup_round, SetupRound, SetupVerdict};
+use super::wizard::boot::SetupBoot;
+use super::{SetupRound, SetupVerdict, onboarding_round, run_setup_round};
 
 /// How long a cancelled round waits for a pending boot before SIGKILLing
 /// the child (shared with the pre-loop round).
@@ -248,7 +248,7 @@ pub async fn run_rounds(
     loop {
         match run.run().await {
             RunOutcome::Finished { result, summary } => {
-                return Ok(RoundsOutcome::Finished { result, summary })
+                return Ok(RoundsOutcome::Finished { result, summary });
             }
             RunOutcome::NeedsOnboarding {
                 parts,

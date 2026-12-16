@@ -9,7 +9,7 @@ use agere_tui::ui::transcript::GUTTER;
 use agere_tui::ui::user_hint::tip_line;
 use agere_tui::user_hints::catalog::{self, TipContext};
 use agere_tui::user_hints::{
-    Kind, Mode, UserHints, COMPLETION_MIN_TURN, COMPLETION_TURN_SPACING, MAX_COMPLETION_TIPS,
+    COMPLETION_MIN_TURN, COMPLETION_TURN_SPACING, Kind, MAX_COMPLETION_TIPS, Mode, UserHints,
     WORKING_DELAY,
 };
 
@@ -94,9 +94,11 @@ fn catalog_hides_tips_for_recently_ran_commands() {
         recent_commands: catalog::recently_ran(["/continue"]),
         ..full_context()
     };
-    assert!(!catalog::eligible(resumed)
-        .iter()
-        .any(|t| t.contains("`/sessions`")));
+    assert!(
+        !catalog::eligible(resumed)
+            .iter()
+            .any(|t| t.contains("`/sessions`"))
+    );
 }
 
 #[test]
@@ -356,10 +358,11 @@ fn tip_line_preserves_punctuation_styles_code_and_omits_when_too_narrow() {
         "? Tip: Start with ! to run a shell command (e.g. !git status)."
     );
     let code_style = theme::text(theme::secondary());
-    assert!(line
-        .spans
-        .iter()
-        .any(|span| span.content == "!git status" && span.style == code_style));
+    assert!(
+        line.spans
+            .iter()
+            .any(|span| span.content == "!git status" && span.style == code_style)
+    );
     assert!(tip_line(tip, 20).is_none());
 }
 

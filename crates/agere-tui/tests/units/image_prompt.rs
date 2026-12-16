@@ -4,11 +4,12 @@ use agere_tui::server::{ContentBlock, HistoryEntry, MessageContent, PreparedProm
 
 #[test]
 fn file_images_become_session_image_blocks() {
+    let path = std::env::temp_dir().join("session image.png");
     let prepared: PreparedPrompt = serde_json::from_value(serde_json::json!({
         "displayText": "look at @shot.png",
         "promptText": "look at shot.png",
         "images": [{
-            "source": {"kind": "file", "path": "/tmp/session image.png"},
+            "source": {"kind": "file", "path": path.display().to_string()},
             "alias": "shot.png",
             "mimeType": "image/png"
         }],
@@ -24,7 +25,7 @@ fn file_images_become_session_image_blocks() {
         serde_json::to_value(&content[1]).expect("serialize image block"),
         serde_json::json!({
             "type": "image",
-            "uri": "file:///tmp/session%20image.png",
+            "uri": url::Url::from_file_path(&path).expect("file URL").to_string(),
             "mediaType": "image/png",
             "altText": "shot.png"
         })

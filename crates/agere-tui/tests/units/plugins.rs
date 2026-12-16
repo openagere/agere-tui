@@ -2,11 +2,11 @@
 
 use agere_tui::app::App;
 use agere_tui::plugins::rows::{self, Row};
-use agere_tui::plugins::{self, text, Event};
+use agere_tui::plugins::{self, Event, text};
 use agere_tui::server::PluginCatalogState;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEventKind};
 use ratatui::layout::Rect;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::support::wired::Wired;
 use crate::support::{ctrl, key, mouse, stub};

@@ -1,6 +1,6 @@
 //! Laying the list out again after any change, keeping the highlight on its session.
 
-use super::{group, model, preview, SessionsPage, Trigger};
+use super::{SessionsPage, Trigger, group, model, preview};
 use crate::app::App;
 use crate::sessions_page::Session;
 

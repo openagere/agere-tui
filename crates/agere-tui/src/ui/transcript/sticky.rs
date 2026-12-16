@@ -1,8 +1,8 @@
 //! The prompt of the section at the viewport top, pinned over the transcript once it scrolls off.
 
+use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::widgets::Clear;
-use ratatui::Frame;
 
 use super::entry;
 use crate::app::App;

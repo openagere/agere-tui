@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::app::{App, Severity};
-use crate::server::{method, Client, HISTORY_LIMIT};
+use crate::server::{Client, HISTORY_LIMIT, method};
 use crate::transcript::HistoryCursor;
 
 /// One `session/history/list` answer for the cursor that asked for it.

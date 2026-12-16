@@ -5,7 +5,7 @@ use ratatui::text::{Line, Span};
 
 use super::expand_marker;
 use crate::selection::Fold;
-use crate::transcript::{split_loop_prompt, FiredLoop};
+use crate::transcript::{FiredLoop, split_loop_prompt};
 use crate::ui::markdown::{self, LinkedLines, Sc};
 use crate::ui::theme;
 use crate::utils::{datetime, text};

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use serde_json::json;
 
 use crate::app::App;
-use crate::server::{method, Client};
+use crate::server::{Client, method};
 
 /// Shown after the title while the check runs.
 pub const CHECKING_LABEL: &str = "Checking for new models…";

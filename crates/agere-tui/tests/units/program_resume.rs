@@ -5,8 +5,8 @@ use agere_tui::cli::StartModel;
 use agere_tui::event_loop::QuitReason;
 use agere_tui::invocation::Invocation;
 use agere_tui::program_resume::{
+    EncodeError, MAX_ARGV_ELEMENTS, MAX_SEQUENCE_BYTES, ProgramResume, ResumeTarget, ResumeToken,
     compute_mac, current_target, encode_clear, encode_report, has_control_char, take_flush,
-    EncodeError, ProgramResume, ResumeTarget, ResumeToken, MAX_ARGV_ELEMENTS, MAX_SEQUENCE_BYTES,
 };
 use agere_tui::server::signal::SignalKind;
 
@@ -63,9 +63,10 @@ fn matches_spec_vectors() {
     );
     let mac = compute_mac("pid=74877:time=1795543200:clear=1", SPEC_TOKEN);
     assert_eq!(mac.len(), 64);
-    assert!(mac
-        .chars()
-        .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c)));
+    assert!(
+        mac.chars()
+            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
+    );
 }
 
 #[test]
@@ -205,9 +206,11 @@ fn state_machine_dedupes_invalidates_clears_on_unreportable_and_respects_quit_re
         .take_shutdown_clear(QuitReason::User, 42, 1040)
         .unwrap();
     assert!(shutdown_clear.contains("time=1040:clear=1:mac="));
-    assert!(tracker
-        .take_shutdown_clear(QuitReason::Signal(SignalKind::Interrupt), 42, 1041)
-        .is_none());
+    assert!(
+        tracker
+            .take_shutdown_clear(QuitReason::Signal(SignalKind::Interrupt), 42, 1041)
+            .is_none()
+    );
 }
 
 #[test]

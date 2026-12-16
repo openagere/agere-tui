@@ -2,8 +2,8 @@
 
 pub(crate) mod layout;
 
-use ratatui::layout::Rect;
 use ratatui::Frame;
+use ratatui::layout::Rect;
 
 use super::browser_box::{self, GUTTER, SCROLLBAR_GUTTER};
 use super::theme::on_bg;

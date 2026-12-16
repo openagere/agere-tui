@@ -1,9 +1,9 @@
 //! The `environment` object on `agere.startup`: terminal, multiplexer, remote host, shell and capabilities.
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::terminal_capabilities::Capabilities;
-use crate::terminal_detect::{is_ssh, multiplexer, Env, EnvSource};
+use crate::terminal_detect::{Env, EnvSource, is_ssh, multiplexer};
 
 const CONTAINER_MARKERS: [&str; 2] = ["/.dockerenv", "/run/.containerenv"];
 

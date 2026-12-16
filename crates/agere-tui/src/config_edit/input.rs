@@ -2,8 +2,8 @@
 
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use super::{is_multiline, ConfigEdit};
-use crate::chat_input::{apply, Action};
+use super::{ConfigEdit, is_multiline};
+use crate::chat_input::{Action, apply};
 use crate::keymap;
 
 pub(super) fn handle_key(edit: &mut ConfigEdit, key: KeyEvent) {

@@ -9,7 +9,7 @@ use agere_tui::startup::StartupEvent;
 use agere_tui::ui;
 use tokio::sync::mpsc;
 
-use crate::sessions_page_outcomes::{picking, SAVED};
+use crate::sessions_page_outcomes::{SAVED, picking};
 use crate::support::{render, rows, stub};
 
 const WIDTH: u16 = 120;

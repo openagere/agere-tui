@@ -2,7 +2,7 @@
 
 use super::items::{Item, Kind};
 use crate::server::HistoryEntry;
-use crate::transcript::{split_loop_prompt, Transcript};
+use crate::transcript::{Transcript, split_loop_prompt};
 use crate::ui::markdown;
 
 /// Whether `c` has anything to copy: what `c` would copy, so it builds the text; frames read it cached.
@@ -52,13 +52,13 @@ const INTERRUPTED: &str = "Interrupted · What should Agere do instead?";
 /// A checkpoint's status line: a move names both folders, the rest show their message.
 fn checkpoint_text(checkpoint: &crate::server::CheckpointEntry) -> Option<String> {
     let cwd = |key| checkpoint.details.get(key).and_then(|value| value.as_str());
-    if checkpoint.kind == crate::transcript::grouping::RELOCATION {
-        if let Some(to) = cwd("cwd") {
-            return Some(markdown::plain(&crate::commands::cd::moved_text(
-                cwd("previousCwd"),
-                to,
-            )));
-        }
+    if checkpoint.kind == crate::transcript::grouping::RELOCATION
+        && let Some(to) = cwd("cwd")
+    {
+        return Some(markdown::plain(&crate::commands::cd::moved_text(
+            cwd("previousCwd"),
+            to,
+        )));
     }
     checkpoint.message.clone()
 }

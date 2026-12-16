@@ -4,9 +4,9 @@ use agere_tui::app::{App, Status};
 use agere_tui::server::notification;
 use agere_tui::ui;
 use crossterm::event::KeyCode;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::support::wired::{generating, Wired};
+use crate::support::wired::{Wired, generating};
 use crate::support::{ctrl, notify, press, queued, render, rows, send_key};
 
 fn wait_entry(status: &str) -> Value {
@@ -92,8 +92,8 @@ fn a_wait_names_the_subagents_and_background_tasks_still_running() {
 }
 
 #[test]
-fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_before_the_chips_shrink(
-) {
+fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_before_the_chips_shrink()
+ {
     let waiting = || {
         waiting_app(
             vec![wait_entry("running")],

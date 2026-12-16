@@ -4,11 +4,11 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use agere_tui::shared_server::{
-    connect, rendezvous_for, resolved_agere_home, FallbackReason, Outcome,
+    FallbackReason, Outcome, connect, rendezvous_for, resolved_agere_home,
 };
 use serde_json::Value;
 
-use super::shared_server_fake::{self as fake, alive, kill_all, started, MODE_ENV};
+use super::shared_server_fake::{self as fake, MODE_ENV, alive, kill_all, started};
 
 pub(crate) const BUILD: &str = "3.2.0+r.0123456789ab";
 
@@ -44,8 +44,8 @@ impl Home {
             .prefix("vs")
             .tempdir_in("/tmp")
             .unwrap();
-        std::env::set_var("AGERE_HOME", dir.path());
-        std::env::set_var(MODE_ENV, mode);
+        crate::env::set_var("AGERE_HOME", dir.path());
+        crate::env::set_var(MODE_ENV, mode);
         Self(dir)
     }
 
@@ -109,9 +109,11 @@ async fn first_cli_starts_the_server_detached_and_the_next_shares_it() {
     .unwrap();
     assert_eq!(init["environment"]["cwd"], "/work");
     assert!(init["environment"]["vars"]["PATH"].is_string());
-    assert!(init["environment"]["vars"]
-        .get("AGERE_APP_SERVER_BUILD")
-        .is_none());
+    assert!(
+        init["environment"]["vars"]
+            .get("AGERE_APP_SERVER_BUILD")
+            .is_none()
+    );
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -224,10 +226,10 @@ async fn the_server_outlives_a_killed_cli() {
 
 async fn wait_for(path: &Path) -> u32 {
     for _ in 0..200 {
-        if let Ok(text) = std::fs::read_to_string(path) {
-            if let Ok(pid) = text.parse() {
-                return pid;
-            }
+        if let Ok(text) = std::fs::read_to_string(path)
+            && let Ok(pid) = text.parse()
+        {
+            return pid;
         }
         agere_tui::clock::sleep_real(Duration::from_millis(50)).await;
     }

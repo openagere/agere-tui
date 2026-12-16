@@ -3,10 +3,10 @@
 use std::sync::Arc;
 
 use super::simple::add_text;
-use super::{spawn_session, CommandEvent};
+use super::{CommandEvent, spawn_session};
 use crate::app::App;
 use crate::server::request_error::describe;
-use crate::server::{method, AgentSwitchParams, AgentType, Client};
+use crate::server::{AgentSwitchParams, AgentType, Client, method};
 
 pub fn command(app: &mut App, client: &Arc<Client>, name: &str) {
     if name.is_empty() {

@@ -1,6 +1,6 @@
 //! Semantic color bindings for both ANSI themes.
 
-use agere_tui::terminal_probe::{replace_palette, Palette};
+use agere_tui::terminal_probe::{Palette, replace_palette};
 use agere_tui::ui::copy_light::gradient::gradient;
 use agere_tui::ui::theme;
 use ratatui::style::Color;
@@ -70,7 +70,7 @@ const REX_PALETTE: &[u8] = b"\x1b]4;0;rgb:1d/1f/21\x07\x1b]4;4;rgb:81/a2/be\x07\
 
 #[test]
 fn changing_theme_uses_its_own_selection_color_without_flashing_the_text() {
-    std::env::set_var("COLORTERM", "truecolor");
+    crate::env::set_var("COLORTERM", "truecolor");
     replace_palette(Palette::from_response(REX_PALETTE));
     for (name, selection, base) in [
         ("ansi-dark", Color::LightBlue, [122, 166, 218]),
@@ -97,7 +97,7 @@ fn changing_theme_uses_its_own_selection_color_without_flashing_the_text() {
 #[test]
 #[cfg(not(windows))]
 fn a_palette_reply_does_not_make_a_256_color_terminal_truecolor() {
-    std::env::remove_var("COLORTERM");
+    crate::env::remove_var("COLORTERM");
     replace_palette(Palette::from_response(REX_PALETTE));
     theme::set_active("ansi-light");
     assert_eq!(gradient(), None);

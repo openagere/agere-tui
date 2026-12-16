@@ -1,6 +1,6 @@
 //! Test doubles for `Client`, with no app-server behind them.
 
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use serde_json::Value;

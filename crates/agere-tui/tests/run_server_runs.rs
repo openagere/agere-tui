@@ -1,11 +1,12 @@
 //! `agere run-server`'s runs: pooled app-servers, isolation, limits and redaction.
+#![cfg(unix)]
 #![allow(clippy::disallowed_methods)] // Tests drive tasks and real time directly; replay acks never run here.
 
 mod run_server_common;
 
 use std::time::{Duration, Instant};
 
-use run_server_common::{fake_app_server, RunServer, SECRET};
+use run_server_common::{RunServer, SECRET, fake_app_server};
 use serde_json::json;
 
 #[test]
@@ -62,7 +63,6 @@ fn a_run_awaiting_its_close_acknowledgement_takes_no_room() {
     );
 }
 
-#[cfg(unix)]
 #[test]
 fn an_app_server_exits_once_its_last_run_ends() {
     let mut server = RunServer::start("fake", &["--runs-per-app-server", "1"]);
@@ -90,7 +90,6 @@ fn an_app_server_exits_once_its_last_run_ends() {
     assert_eq!(server.app_servers(), 3, "a new run starts a new app-server");
 }
 
-#[cfg(unix)]
 #[test]
 fn new_runs_fill_the_fuller_app_server_so_the_other_drains_and_exits() {
     let mut server = RunServer::start("fake", &["--runs-per-app-server", "3"]);

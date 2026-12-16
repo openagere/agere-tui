@@ -76,7 +76,7 @@ mod unix {
     use std::thread;
 
     use agere_tui::theme_detection::{
-        detect_terminal_dark_from, detect_terminal_dark_in_tmux_from, OSC11_QUERY,
+        OSC11_QUERY, detect_terminal_dark_from, detect_terminal_dark_in_tmux_from,
     };
 
     /// Answer the tmux query, OSC 11 then DA1, with `reply`; returns what the reader sees.

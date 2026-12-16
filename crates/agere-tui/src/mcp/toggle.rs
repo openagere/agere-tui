@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use crate::server::{method, Client, MCPSourceKind, MCPSourceStatus, MCPSourceSummary};
+use crate::server::{Client, MCPSourceKind, MCPSourceStatus, MCPSourceSummary, method};
 use serde_json::json;
 
-use super::rows::{self, Row};
 use super::Event;
+use super::rows::{self, Row};
 use crate::app::{App, Severity};
 
 /// One toggle request, kept to undo its paint on rejection.

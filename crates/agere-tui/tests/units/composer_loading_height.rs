@@ -7,7 +7,7 @@ use agere_tui::turn_summary::NarratorState;
 use agere_tui::ui;
 use agere_tui::ui::notice;
 use agere_tui::user_hints::catalog::TipContext;
-use agere_tui::user_hints::{Mode, UserHints, COMPLETION_MIN_TURN};
+use agere_tui::user_hints::{COMPLETION_MIN_TURN, Mode, UserHints};
 
 use crate::support::{message, render, rows, session_state};
 

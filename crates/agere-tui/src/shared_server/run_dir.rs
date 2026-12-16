@@ -9,7 +9,7 @@ use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsE
 use std::os::unix::io::AsRawFd;
 use std::path::{Path, PathBuf};
 
-use super::endpoint::{published_path, SharedEndpoint};
+use super::endpoint::{SharedEndpoint, published_path};
 
 /// The longest socket path the contract allows in `$AGERE_HOME/run`.
 pub const MAX_SOCKET_PATH: usize = 100;

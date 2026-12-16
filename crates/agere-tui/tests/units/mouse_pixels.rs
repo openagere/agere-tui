@@ -4,8 +4,8 @@ use crossterm::event::{Event, MouseButton, MouseEvent, MouseEventKind};
 use ratatui::layout::Rect;
 
 use agere_tui::mouse::pixels::{
-    cell_size, cells, reported_grid, settle, supports, transition, validated, Coalesce, Grid,
-    ENABLE,
+    Coalesce, ENABLE, Grid, cell_size, cells, reported_grid, settle, supports, transition,
+    validated,
 };
 use agere_tui::ui::scrollbar::State;
 
