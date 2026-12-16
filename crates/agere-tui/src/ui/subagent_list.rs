@@ -138,7 +138,7 @@ fn current_marker(current: bool, marked: bool) -> Span<'static> {
     Span::styled(list_cursor::marker(current), style)
 }
 
-/// A child row: `AgentType (name) [status] · N tokens`.
+/// A child row: `AgentType (name) [status] · model · N tokens` when a model is declared.
 fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'static> {
     let current = rows.selected.as_deref() == Some(session.id.as_str());
     let style = row_style(marked);
@@ -152,7 +152,7 @@ fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'s
         true => list_cursor::styles(true).1,
         false => theme::muted_style(),
     };
-    Line::from(vec![
+    let mut spans = vec![
         current_marker(current, marked),
         Span::styled(
             display_name(&session.agent_type),
@@ -163,14 +163,18 @@ fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'s
             format!("[{}]", status_label(session.status)),
             list_cursor::accent(style, status_color),
         ),
-        Span::styled(
-            format!(
-                " · {} tokens",
-                crate::utils::text::format_compact_count(session.context_tokens())
-            ),
-            muted,
+    ];
+    if let Some(model) = &session.model {
+        spans.push(Span::styled(format!(" · {}", model.display_name), muted));
+    }
+    spans.push(Span::styled(
+        format!(
+            " · {} tokens",
+            crate::utils::text::format_compact_count(session.context_tokens())
         ),
-    ])
+        muted,
+    ));
+    Line::from(spans)
 }
 
 /// A row's text: the list-cursor bar under keyboard focus or the mouse, plain otherwise.

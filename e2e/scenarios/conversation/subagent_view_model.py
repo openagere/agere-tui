@@ -31,7 +31,11 @@ handshake = {
 request_methods = frozenset({"session/read"})
 
 # The child view's banner names the model the child's agent type selects, not the session's.
-screen_contains = ("Viewing Explore 1 read-only", "deepseek[off]")
+screen_contains = (
+    "Viewing Explore 1 read-only",
+    "deepseek[off]",
+    "Explore (Explore 1) [running] · deepseek · 42.2k tokens",
+)
 screen_excludes = ("agere-medium-3.5",)
 
 timeline: Timeline = [
@@ -39,7 +43,9 @@ timeline: Timeline = [
     turn_started(),
     user_msg(_PROMPT),
     subagent(_TASK),
-    child_session_updated(model={"displayName": "deepseek", "thinking": "off"}),
+    child_session_updated(
+        model={"displayName": "deepseek", "thinking": "off"}, context_tokens=42_200
+    ),
     turn_completed(),
     {"release_after": 6},
     "\x18",  # Ctrl+X — navigation mode, on the newest conversation item

@@ -4,6 +4,7 @@ pub mod easter_eggs;
 pub mod failure;
 mod hint;
 mod line;
+mod snake;
 mod wrap;
 
 pub(crate) use hint::queue as queue_hints;
@@ -17,6 +18,7 @@ use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
 
+use self::snake::Snake;
 use super::rng::Rng;
 use super::theme;
 use crate::app::App;
@@ -37,14 +39,10 @@ pub const RELOADING_STATUS: &str = "Reloading";
 pub const SHELL_LOADING_STATUS: &str = "Running command";
 /// Still glyph for later work: an agent waiting on its background work.
 const WAITING_GLYPH: &str = "◷";
-/// Star spinner frames, one per loading tick.
-const SPINNER_FRAMES: [&str; 6] = ["·", "✧", "✦", "✧", "·", "˚"];
-/// How long each spinner frame stays up.
-pub const FRAME_INTERVAL: Duration = Duration::from_millis(140);
 
 /// Spinner glyph + label gradient state, recreated at the start of each turn.
 pub struct LoadingAnim {
-    frame: usize,
+    snake: Snake,
     /// Current label text (`Generating`/`Thinking`), mirroring `_base_status`.
     label: String,
     /// An easter egg shown in place of `label`, rolled whenever `label` changes.
@@ -70,7 +68,7 @@ pub struct LoadingAnim {
 impl Default for LoadingAnim {
     fn default() -> Self {
         let mut anim = Self {
-            frame: 0,
+            snake: Snake::default(),
             label: String::new(),
             egg: None,
             eggs: easter_eggs::mode(),
@@ -162,14 +160,9 @@ impl LoadingAnim {
         1 + self.shown().chars().count() + 1
     }
 
-    /// The current spinner glyph.
-    pub fn spinner(&self) -> &'static str {
-        SPINNER_FRAMES[self.frame % SPINNER_FRAMES.len()]
-    }
-
-    /// Advance one tick: step the spinner and the gradient wipe front.
+    /// Advance one tick: step the snake and the gradient wipe front.
     pub fn tick(&mut self) {
-        self.frame = self.frame.wrapping_add(1);
+        self.snake.tick();
         self.progress += 1;
         if self.progress > self.total_elements() {
             self.color_index = (self.color_index as i32 + self.direction) as usize;
@@ -185,7 +178,7 @@ impl LoadingAnim {
     /// per character, then `suffix` (`…`, or `… ` before more of the line).
     pub fn spans(&self, label: &str, suffix: &str) -> Vec<Span<'static>> {
         let color = |pos: usize| Style::default().fg(self.color_at(pos));
-        let mut spans = vec![Span::styled(self.spinner(), color(0)), Span::raw(" ")];
+        let mut spans = vec![Span::styled(self.snake.render(), color(0)), Span::raw(" ")];
         for (i, ch) in label.chars().enumerate() {
             spans.push(Span::styled(ch.to_string(), color(1 + i)));
         }

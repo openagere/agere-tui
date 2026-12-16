@@ -42,7 +42,6 @@ impl EventLoop {
         let mut frame = clock::interval(ui::banner::puppy::FRAME_INTERVAL);
         let mut blink = clock::interval(std::time::Duration::from_millis(500));
         let mut spin = clock::interval(ui::pulse::TICK_INTERVAL);
-        let mut loading_frame = clock::interval(ui::loading::FRAME_INTERVAL);
         let mut narrator_anim = clock::interval(ui::narrator::ANIMATION_INTERVAL);
         let mut copy_light = clock::interval(ui::copy_light::FRAME);
         let mut voice_tick = clock::interval_real(std::time::Duration::from_millis(50));
@@ -153,13 +152,10 @@ impl EventLoop {
                         && self.app.view.banner.tick();
                     state.redraw_pending |= changed;
                 }
-                _ = loading_frame.tick(), if turn_animating(&self.app) => {
-                    self.app.view.loading.tick();
-                    state.redraw_pending = true;
-                }
                 _ = spin.tick() => {
                     let active = turn_animating(&self.app);
                     if active {
+                        self.app.view.loading.tick();
                         self.app.view.pulse_frame = self.app.view.pulse_frame.wrapping_add(1);
                     }
                     let switching = self.app.agents.switching_indicator;

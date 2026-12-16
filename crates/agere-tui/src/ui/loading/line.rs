@@ -46,7 +46,7 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
         let anim = &app.view.loading;
         let color = |pos: usize| Style::default().fg(anim.color_at(pos));
         return Some(vec![
-            Span::styled(anim.spinner(), color(0)),
+            Span::styled(anim.snake.render(), color(0)),
             Span::raw(" "),
             Span::styled(status.to_owned(), color(1)),
         ]);
@@ -83,7 +83,7 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
             waiting_head(&label)
         }
         false => {
-            // Spinner glyph + gap, then the label one color-cycled span per
+            // Snake spinner glyph + gap, then the label one color-cycled span per
             // character, then the trailing "… ".
             let label = match show_egg {
                 true => anim.shown(),
@@ -96,7 +96,7 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
             };
             let color =
                 |pos: usize| Style::default().fg(anim.color_at(pos * wiped.max(drawn) / drawn));
-            let mut spans = vec![Span::styled(anim.spinner(), color(0)), Span::raw(" ")];
+            let mut spans = vec![Span::styled(anim.snake.render(), color(0)), Span::raw(" ")];
             for (i, ch) in label.chars().enumerate() {
                 spans.push(Span::styled(ch.to_string(), color(1 + i)));
             }

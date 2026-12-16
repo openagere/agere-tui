@@ -1,6 +1,6 @@
 //! A link scrolled under the pinned prompt never takes the hover from a pointer over the prompt.
 
-use agere_tui::app::App;
+use agere_tui::app::{App, Status};
 use agere_tui::ui::theme;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
@@ -22,6 +22,7 @@ fn hovered_rows(at: (u16, u16)) -> Vec<bool> {
         "the official Tokio documentation for the select macro, which waits on multiple branches";
     let reply = format!("{preface}\n\nRead [{label}](https://docs.rs/tokio) now.\n\n{preface}");
     let mut app = App::default();
+    app.set_status(Status::Ready);
     app.view.transcript.load_snapshot(&session_state(
         "s",
         vec![

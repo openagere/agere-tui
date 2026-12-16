@@ -1,7 +1,4 @@
-//! The animated braille puppy: one round per start or click, or looped as a spinner.
-//!
-//! `puppy/frames.data` holds the sitting puppy's starting pose and one round of steps:
-//! a blink, two tail wags, the tongue out, a perked ear, and a blink back to the pose.
+//! Classic Le Chat sprite, played once on startup or click.
 
 #[cfg(test)]
 mod tests;
@@ -19,7 +16,7 @@ pub const WIDTH: i16 = 22;
 pub const HEIGHT: i16 = 12;
 pub const FRAME_INTERVAL: Duration = Duration::from_millis(160);
 
-/// The animated puppy state: one round plays from the starting pose back to it.
+/// The animated cat state: one round plays from the starting pose back to it.
 pub struct Puppy {
     dots: HashSet<(i16, i16)>,
     transition_index: usize,

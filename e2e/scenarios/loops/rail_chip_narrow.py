@@ -6,7 +6,8 @@ import copy
 
 from e2e.app_server.events import scheduled_loop
 from e2e.app_server.scenario import Timeline, resize
-from scenarios.rail._fixtures import SETUP, handshake as _rail_handshake
+from scenarios.rail._fixtures import SETUP
+from scenarios.rail._fixtures import handshake as _rail_handshake
 
 handshake = copy.deepcopy(_rail_handshake)
 handshake["session/start"]["state"]["session"]["loops"] = [
@@ -15,5 +16,5 @@ handshake["session/start"]["state"]["session"]["loops"] = [
 
 timeline: Timeline = [*SETUP, resize(40, 74)]
 
-screen_contains = ("Esc/Ctrl+C to interrupt)", "◐ 1 · ▪ 2 · ▶ goal 4m · ≡ 1/3")
+screen_contains = ("Esc/Ctrl+C to interrupt)", "◐ 1 · ▪ 2 · ▶ 4m · ≡ 1/3")
 screen_excludes = ("◷",)

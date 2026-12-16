@@ -16,9 +16,8 @@ pub(crate) fn draw_loading_area(app: &mut App, f: &mut Frame, area: Rect, screen
     let block = notice_block(app, area.width).min(area.height.saturating_sub(1));
     let [row_area, block_area] =
         Layout::vertical([Constraint::Fill(1), Constraint::Length(block)]).areas(area);
-    // Beside a status rail or tip, a one-row notice takes its own row above instead of squeezing it.
-    let above_rail =
-        block == 0 && notice_above_rail(app, area.width, tip.is_some()) && row_area.height > 1;
+    // A transient notice uses the gap without moving the transcript or the status line.
+    let above_rail = reserve_notice_row(app, tip.is_some()) && row_area.height > 1;
     let [above_area, content_area] = Layout::vertical([
         Constraint::Length(u16::from(above_rail)),
         Constraint::Fill(1),
@@ -87,28 +86,25 @@ fn notice_block(app: &App, width: u16) -> u16 {
     notice::block_rows(app, width.saturating_sub(others), width)
 }
 
-/// Whether a visible one-row notice takes its own row above the loading row instead of squeezing the rail or tip.
-fn notice_above_rail(app: &App, width: u16, tip_shown: bool) -> bool {
-    notice_block(app, width) == 0
-        && notice::width(app) > 0
-        && (crate::rail::has_status_items(app) || tip_shown)
+/// Reserve the gap before a notice arrives, even when the spinner is the only item.
+fn reserve_notice_row(app: &App, tip_shown: bool) -> bool {
+    loading::width(app) > 0 || crate::rail::has_status_items(app) || tip_shown
 }
 
 /// Loading-area height: one row by default, plus rows for wrapping, a notice above the rail, or a failure block.
 pub(crate) fn loading_height(app: &App, width: u16, screen_height: u16) -> u16 {
-    let line = loading_line_width(app, width);
-    let rows = loading::failure::rows(app, width).max(loading::rows(app, line));
     let tip_rows = user_hint::rows(app, Kind::Completion, tip_width(app, width), screen_height);
-    let above = u16::from(notice_above_rail(app, width, tip_rows > 0));
+    let above = reserve_notice_row(app, tip_rows > 0);
+    let line = loading_line_width(app, width, above);
+    let rows = loading::failure::rows(app, width).max(loading::rows(app, line));
     rows.max(tip_rows)
         .max(1)
-        .saturating_add(above)
+        .saturating_add(u16::from(above))
         .saturating_add(notice_block(app, width))
 }
 
 /// The loading line's share of the row once the narrator, rail, notice and feedback take theirs.
-fn loading_line_width(app: &App, width: u16) -> u16 {
-    let above_rail = notice_above_rail(app, width, false);
+fn loading_line_width(app: &App, width: u16, above_rail: bool) -> u16 {
     let notice = match notice_block(app, width) == 0 && !above_rail {
         true => notice::width(app),
         false => 0,

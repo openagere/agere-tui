@@ -62,7 +62,29 @@ fn loading_area_is_one_row_on_empty_and_idle_sessions() {
 }
 
 #[test]
-fn notice_beside_status_rail_expands_loading_area_to_two_rows() {
+fn spinner_reserves_a_stable_copy_row_without_a_rail() {
+    let mut app = App::default();
+    app.set_status(Status::Generating {
+        since: clock::now(),
+    });
+    let before = rows(&render(80, 24, |f| app.draw(f)));
+    let area = app.view.loading_selection_region.area;
+    assert_eq!(area.height, 2);
+    assert!(before[18].trim().is_empty());
+    assert!(before[19].contains("Generating"));
+
+    notice::show(&mut app, Severity::Information, "Copied", 4);
+    let during = rows(&render(80, 24, |f| app.draw(f)));
+    assert_eq!(app.view.loading_selection_region.area, area);
+    assert!(during[18].trim_end().ends_with("Copied"));
+    notice::clear(&mut app);
+    let after = rows(&render(80, 24, |f| app.draw(f)));
+    assert_eq!(app.view.loading_selection_region.area, area);
+    assert!(after[18].trim().is_empty());
+}
+
+#[test]
+fn notice_uses_the_reserved_row_above_the_status_rail() {
     let mut app = App::default();
     app.set_status(Status::Generating {
         since: agere_tui::clock::now(),
@@ -74,7 +96,8 @@ fn notice_beside_status_rail_expands_loading_area_to_two_rows() {
     }]);
 
     let without_notice = rows(&render(80, 24, |f| app.draw(f)));
-    assert_eq!(app.view.loading_selection_region.area.height, 1);
+    assert_eq!(app.view.loading_selection_region.area.height, 2);
+    assert!(without_notice[18].trim().is_empty());
     assert!(without_notice[19].contains("Generating"));
     assert!(without_notice[19].contains("0/1"));
 
@@ -108,7 +131,7 @@ fn narrator_and_short_startup_error_render_on_one_loading_row() {
 }
 
 #[test]
-fn notice_beside_completion_tip_without_status_rail_expands_to_two_rows() {
+fn notice_uses_the_reserved_row_above_a_completion_tip() {
     let mut app = App::default();
     app.set_status(Status::Ready);
     app.user_hints = UserHints::with_mode(Mode::Forced("Press `Ctrl+G` to open editor."));
@@ -120,7 +143,8 @@ fn notice_beside_completion_tip_without_status_rail_expands_to_two_rows() {
     }
 
     let before = rows(&render(80, 24, |f| app.draw(f)));
-    assert_eq!(app.view.loading_selection_region.area.height, 1);
+    assert_eq!(app.view.loading_selection_region.area.height, 2);
+    assert!(before[18].trim().is_empty());
     assert!(before[19].contains("Tip:"), "{:?}", before[19]);
 
     notice::show(&mut app, Severity::Information, "Copied to clipboard", 4);
@@ -144,12 +168,12 @@ fn wrapped_loading_line_with_status_rail_and_notice_never_overlaps() {
 
     let without = rows(&render(36, 24, |f| app.draw(f)));
     let wrapped_height = app.view.loading_selection_region.area.height;
-    assert!(wrapped_height >= 2, "loading line wrapped: {without:#?}");
+    assert!(wrapped_height >= 3, "loading line wrapped: {without:#?}");
 
     notice::show(&mut app, Severity::Information, "Copied", 4);
     let with = rows(&render(36, 24, |f| app.draw(f)));
     let area = app.view.loading_selection_region.area;
-    assert_eq!(area.height, wrapped_height + 1);
+    assert_eq!(area.height, wrapped_height);
     let top = usize::from(area.y);
     assert!(with[top].contains("Copied"), "{:?}", with[top]);
     assert!(!with[top].contains("Generating"), "{:?}", with[top]);
