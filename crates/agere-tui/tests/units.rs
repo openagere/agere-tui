@@ -161,6 +161,8 @@ mod copy_light;
 mod count_format;
 #[path = "units/credentials.rs"]
 mod credentials;
+#[path = "units/credentials_manifest.rs"]
+mod credentials_manifest;
 #[path = "units/cron_effect.rs"]
 mod cron_effect;
 #[path = "units/crossterm_keys.rs"]

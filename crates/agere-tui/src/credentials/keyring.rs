@@ -2,18 +2,33 @@
 //! only: macOS shells out to `security`; Linux and Windows use the keyring
 //! crates. Writes stay server-side through setup/store-credential.
 
-const KEYRING_SERVICE: &str = "ai.openagere.com";
-const OIDC_KEYRING_SERVICE: &str = "ai.openagere.com.oidc";
+/// Where API keys are read when the credentials manifest names no services:
+/// the current service first, then the legacy one the server still migrates.
+pub const DEFAULT_KEYRING_SERVICES: &[&str] = &["ai.agere.app", "agere"];
+const OIDC_KEYRING_SERVICE: &str = "ai.agere.app.oidc";
 const OIDC_KEYRING_ENTRY: &str = "cli-oidc:v1:tokens";
 const DISABLE_KEYRING_ENV_VAR: &str = "AGERE_TEST_DISABLE_KEYRING";
 
-/// Read `env_key`'s API key from the keyring, or `None` when absent/disabled.
-/// Single service only: the legacy `agere` migration stays on the server path.
+/// Read `env_key`'s API key from the default keyring services, or `None`
+/// when absent/disabled.
 pub fn get_api_key_from_keyring(env_key: &str) -> Option<String> {
+    get_api_key_from_services(env_key, DEFAULT_KEYRING_SERVICES)
+}
+
+/// Read `env_key`'s API key from the first of `services` that holds it, or
+/// `None` when absent/disabled.
+pub fn get_api_key_from_services<S: AsRef<str>>(env_key: &str, services: &[S]) -> Option<String> {
     if env_key.is_empty() || keyring_disabled() {
         return None;
     }
-    find_generic_password(KEYRING_SERVICE, env_key)
+    lookup_api_key(services, |service| find_generic_password(service, env_key))
+}
+
+fn lookup_api_key<S: AsRef<str>>(
+    services: &[S],
+    mut read: impl FnMut(&str) -> Option<String>,
+) -> Option<String> {
+    services.iter().find_map(|service| read(service.as_ref()))
 }
 
 /// Whether the OS keyring holds a CLI OIDC token bundle (false when disabled).
@@ -144,3 +159,6 @@ where
         .join()
         .map_err(|_| "keyring thread panicked".to_string())?
 }
+
+#[cfg(test)]
+mod tests;

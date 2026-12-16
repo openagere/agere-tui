@@ -100,6 +100,8 @@ class Scenario:
     startup_snapshot: str | None = None
     """Label of the golden SVG taken once startup settles, if any."""
     env: Mapping[str, str] = field(default_factory=dict)
+    home_files: Mapping[str, str] = field(default_factory=dict)
+    """Files written into the isolated home before launch, by name."""
     handshake: Mapping[str, Any] = field(default_factory=dict)
     on_request: Mapping[str, list[AppServerEvent]] = field(default_factory=dict)
     """Events the server would emit while answering a request, by method."""
@@ -238,6 +240,7 @@ def _build_scenario(module: ModuleType, name: str, origin: str) -> Scenario:
         steps=steps,
         startup_snapshot=startup_snapshot,
         env=getattr(module, "env", {}),
+        home_files=getattr(module, "home_files", {}),
         handshake=getattr(module, "handshake", {}),
         on_request=getattr(module, "on_request", {}),
         request_methods=frozenset(getattr(module, "request_methods", ())),

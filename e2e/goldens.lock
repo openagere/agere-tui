@@ -1283,6 +1283,10 @@ oidc_migration/prompt_payg_non_deprecation a69a2c586a35
 
 oidc_migration/prompt_typing_dismisses 2315906f19a5
 
+onboarding/manifest_keyed 3ae069b25a4f
+
+onboarding/manifest_missing_key 49d42c728c7c
+
 onboarding/onboarding_acp_entrypoint 0121ab675077
 
 onboarding/onboarding_api_key c2ede55309a0

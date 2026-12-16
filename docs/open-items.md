@@ -4,15 +4,9 @@
 
 ## 一、需要先决定的两项
 
-### 1. 钥匙串读写名不一致
+### 1. 钥匙串服务名已统一
 
-- **现状**:客户端读取服务名 `ai.openagere.com`(OIDC 为 `ai.openagere.com.oidc`),见 `crates/agere-tui/src/credentials/keyring.rs`。客户端从不写钥匙串,写入由服务端的 `setup/store-credential` 完成。原代码注释(`git show 4b2a2e4:crates/agere-tui/src/credentials/keyring.rs`,Windows 段)写明服务端以 `ai.agere` 写入。
-- **影响**:应用里保存的密钥,以及旧的 `ai.agere` 条目,客户端的本地查找都读不到。受影响的是启动前探测(`default_key_present`)和音频/TTS 的客户端凭据(`resolve_request_credential`)。服务端用自己的密钥握手,理论上聊天仍能用,但没有在真实服务端上验证。
-- **选项**:
-  - (a) 客户端同时读取新旧两个服务名,过渡期后删除旧名。改动最小,**推荐**。
-  - (b) 服务端改为写入新名。服务端是外部 Agere 代码,本仓库改不了;也可以在 bridge 层映射。
-  - (c) 维持现状。旧密钥要重新录入,但录入后客户端本地仍读不到,直到 (a) 或 (b) 完成。
-- **下一步**:确认服务端实际写入的服务名(需要看 agere-app-server 源码),再选 (a) 或 (b)。
+API Key 优先读取 `ai.agere.app`，兼容旧服务名 `agere`。写入和迁移由服务端负责。启动时用哪个变量名、读哪些钥匙串服务，由后端写出的凭据清单决定，见 [credentials-manifest.md](credentials-manifest.md)。
 
 ### 2. 默认目录迁移与 `AGERE_HOME` 传递
 

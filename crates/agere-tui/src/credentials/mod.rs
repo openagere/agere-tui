@@ -4,6 +4,7 @@
 
 pub use agere_client::credentials::dotenv;
 pub mod keyring;
+pub mod manifest;
 pub mod oidc;
 
 /// Credential carried by client-owned first-party requests (audio/TTS).
@@ -29,8 +30,8 @@ pub fn resolve_request_credential(
 }
 
 /// A non-empty process env value first (empty reads as absent), then the OS
-/// keyring: the `ai.openagere.com` service only. The legacy `agere` migration
-/// stays on the server path.
+/// keyring: `ai.agere.app`, then the legacy `agere` service (the server
+/// migrates legacy entries; the client only reads).
 pub fn resolve_api_key(env_key: &str) -> Option<String> {
     resolve_local_api_key(env_key)
 }
@@ -48,15 +49,45 @@ pub fn resolve_local_api_key(env_key: &str) -> Option<String> {
     keyring::get_api_key_from_keyring(env_key)
 }
 
-/// Whether `AGERE_API_KEY` resolves at all (env or keyring): the cheap
-/// pre-spawn probe that lets a
-/// normal launch skip the pre-session `setup/status` and overlap the child
-/// boot with the first draw. A positive probe never decides the key IS
-/// valid: it only skips the pre-session check and defers to the session
-/// handshake's typed missing-key verdict — the universal backstop that
-/// session start, resume, continue, and fork all raise server-side.
+/// [`resolve_local_api_key`] reading the keyring services `services` names,
+/// or the defaults when `None`.
+fn resolve_manifest_api_key(env_key: &str, services: Option<&[String]>) -> Option<String> {
+    if let Some(value) = std::env::var_os(env_key).filter(|value| !value.is_empty()) {
+        return Some(value.to_string_lossy().into_owned());
+    }
+    match services {
+        Some(services) => keyring::get_api_key_from_services(env_key, services),
+        None => keyring::get_api_key_from_keyring(env_key),
+    }
+}
+
+/// Whether the active provider's key resolves: the cheap pre-spawn probe
+/// that lets a normal launch skip the pre-session `setup/status` and overlap
+/// the child boot with the first draw, while a negative one opens the
+/// onboarding welcome at once. The credentials manifest names the variable
+/// and the keyring services (see [`manifest`]); with no usable manifest,
+/// `AGERE_API_KEY` or a stored OIDC session decides. A positive probe never
+/// decides the key IS valid: it only skips the pre-session check and defers
+/// to the session handshake's typed missing-key verdict — the universal
+/// backstop that session start, resume, continue, and fork all raise
+/// server-side. A negative one is corrected by the pre-session
+/// `setup/status` before any choice is asked.
 pub fn default_key_present() -> bool {
-    if resolve_local_api_key("AGERE_API_KEY").is_some() || oidc::has_stored_oidc_session() {
+    key_present_with(manifest::load().as_ref())
+}
+
+/// [`default_key_present`] with the manifest `manifest` (`None`: no usable one).
+pub fn key_present_with(manifest: Option<&manifest::Manifest>) -> bool {
+    let key_present = match manifest {
+        Some(manifest) if manifest.needs_no_key() => true,
+        Some(manifest) => resolve_manifest_api_key(
+            &manifest.api_key_env_var,
+            manifest.keyring_services.as_deref(),
+        )
+        .is_some(),
+        None => resolve_local_api_key("AGERE_API_KEY").is_some() || oidc::has_stored_oidc_session(),
+    };
+    if key_present {
         return true;
     }
     // When AGERE_ACTIVE_MODEL is set, the active provider may not need a key

@@ -115,7 +115,7 @@ class HeadlessCapture:
 
 def capture_scenario(scenario: Scenario, launch: Launcher = exec_launch) -> Capture:
     """Capture one Agere scenario with the client binary."""
-    with _isolated_home() as home, replay_fixture(scenario) as fixture:
+    with _isolated_home(scenario.home_files) as home, replay_fixture(scenario) as fixture:
         step_dir, step_fifo, step_fd = (
             _step_fifo() if _has_releases(scenario) else (None, None, None)
         )
@@ -210,7 +210,7 @@ def capture_headless_scenario(scenario: Scenario) -> HeadlessCapture:
     """Capture JSONL before releasing the final `turn/completed`, or all stdout without any."""
     events = _headless_events(scenario)
 
-    with _isolated_home() as home, replay_fixture(scenario) as fixture:
+    with _isolated_home(scenario.home_files) as home, replay_fixture(scenario) as fixture:
         step_dir, step_fifo, step_fd = _step_fifo()
         action_log = Path(home, "actions.jsonl")
         request_log = Path(home, "requests.jsonl")
@@ -274,9 +274,11 @@ def _step_fifo() -> tuple[str, str, int]:
 
 
 @contextmanager
-def _isolated_home() -> Iterator[str]:
+def _isolated_home(files: Mapping[str, str] | None = None) -> Iterator[str]:
     home = tempfile.mkdtemp(prefix="e2e_home_")
     Path(home, "config.toml").write_text(MINIMAL_HOME_CONFIG)
+    for name, text in (files or {}).items():
+        Path(home, name).write_text(text)
     try:
         yield home
     finally:
