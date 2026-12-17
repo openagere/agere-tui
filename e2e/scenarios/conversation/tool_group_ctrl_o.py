@@ -10,7 +10,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 _PROMPT = "inspect and run"
 
@@ -25,7 +25,8 @@ timeline: Timeline = [
     read_file("notes.txt", "   1→a note", num_lines=1),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1500),
     "\x0f",
     "\x0f",
-    take_snapshot(),
+    take_snapshot("step2"),
 ]

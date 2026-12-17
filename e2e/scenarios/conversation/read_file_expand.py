@@ -7,7 +7,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 _PROMPT = "show the selected file"
 _CONTENT = "   1→first selected line\n   2→second selected line"
@@ -22,6 +22,7 @@ timeline: Timeline = [
     read_file("selection.txt", _CONTENT, num_lines=2),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1500),
     _CLICK,
-    take_snapshot(),
+    take_snapshot("step1"),
 ]

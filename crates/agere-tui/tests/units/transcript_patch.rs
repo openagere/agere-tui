@@ -340,7 +340,7 @@ fn unknown_kinds_fall_back_to_generic_tool_labels() {
 }
 
 #[test]
-fn edit_preview_folds_do_not_change_the_settled_default() {
+fn edit_previews_only_the_completed_result() {
     let mut transcript = Transcript::default();
     transcript.set_active_turn(Some("turn".into()));
     transcript.add(&json!({"entry": {
@@ -351,22 +351,16 @@ fn edit_preview_folds_do_not_change_the_settled_default() {
         "state": {"status": "running"}
     }}));
     let mut expanded = std::collections::HashSet::new();
-    assert!(transcript.entry_by_id("edit").unwrap().is_open(&expanded));
-    assert_eq!(transcript.toggle_fold(&mut expanded, "edit"), Some(false));
     assert!(!transcript.entry_by_id("edit").unwrap().is_open(&expanded));
+    assert_eq!(transcript.toggle_fold(&mut expanded, "edit"), None);
     transcript.update(&json!({"entryId": "edit", "patch": [
         {"op": "replace", "path": "/generationStatus", "value": "completed"},
         {"op": "replace", "path": "/state", "value": {
             "status": "completed", "output": {"oldString": "before", "newString": "after"}
         }}
     ]}));
-    assert!(!transcript.entry_by_id("edit").unwrap().is_open(&expanded));
-    assert!(
-        transcript
-            .entry_by_id("edit")
-            .unwrap()
-            .is_open(&Default::default())
-    );
+    assert!(transcript.entry_by_id("edit").unwrap().is_open(&expanded));
+    assert_eq!(transcript.toggle_fold(&mut expanded, "edit"), Some(false));
     transcript.set_active_turn(None);
     assert!(!transcript.entry_by_id("edit").unwrap().is_open(&expanded));
     assert_eq!(transcript.toggle_fold(&mut expanded, "edit"), Some(true));

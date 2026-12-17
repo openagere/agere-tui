@@ -31,6 +31,8 @@ pub use patch::apply_json_patch;
 pub use scheduled_loop::{FiredLoop, split_prompt as split_loop_prompt};
 pub use turn_details::{KEY_PREFIX as TURN_DETAILS_PREFIX, TurnDetails};
 
+const FILE_PREVIEW_DURATION_MS: u64 = 1500;
+
 #[derive(Default)]
 pub struct Transcript {
     entries: Vec<StoredEntry>,
@@ -49,6 +51,7 @@ pub struct Transcript {
     live_tail_open: bool,
     /// The running turn: a group off the tail stays live while one of its calls still runs.
     active_turn: Option<String>,
+    file_preview: Option<(String, crate::clock::UiInstant)>,
     /// Highest `[Image #N]` a user message has shown, so a new paste numbers past it.
     highest_image_label: usize,
     /// Where paging resumes when older server history is not loaded yet.
@@ -96,8 +99,8 @@ pub struct TranscriptEntry<'a> {
     pub local: bool,
     /// Aggregate tool/reasoning group this entry belongs to.
     pub group: Option<Group<'a>>,
-    /// Proposed diff while editing, then the actual result until the next step.
-    pub(crate) preview_edit: bool,
+    /// A live file result shown without a manual expansion.
+    pub(crate) file_preview: bool,
     /// Queued prompt the server has accepted but not promoted to a turn yet.
     pub pending: bool,
     /// This prompt is visually packed against the previous user prompt.
@@ -120,20 +123,20 @@ pub struct TranscriptEntry<'a> {
 }
 
 impl TranscriptEntry<'_> {
-    /// A folded group keeps running calls visible, plus the most recent edit result.
+    /// A folded group keeps running calls visible, plus the current file preview.
     pub(crate) fn preview_tool(&self) -> bool {
-        self.group.as_ref().is_some_and(|group| !group.finalized)
-            && matches!(self.entry, HistoryEntry::Effect(effect)
-                if !effect.is_terminal() || self.preview_edit)
+        self.file_preview
+            || (self.group.as_ref().is_some_and(|group| !group.finalized)
+                && matches!(self.entry, HistoryEntry::Effect(effect) if !effect.is_terminal()))
     }
 
     fn preview_fold_key(&self) -> String {
-        format!("folded-edit-preview:{}", self.id)
+        format!("folded-file-preview:{}", self.id)
     }
 
     /// Whether the body shows: `expanded` flips the default, and questions and `!` commands default open.
     pub fn is_open(&self, expanded: &HashSet<String>) -> bool {
-        if self.preview_edit {
+        if self.file_preview {
             return expanded.is_empty() || !expanded.contains(&self.preview_fold_key());
         }
         expanded.contains(self.id) != grouping::opens_unfolded(self.entry)
@@ -167,6 +170,7 @@ impl Transcript {
     }
 
     pub fn restore(&mut self, snapshot: Snapshot) {
+        self.file_preview = None;
         self.entries.clear();
         self.indices.clear();
         self.hidden = snapshot.hidden;
@@ -181,6 +185,7 @@ impl Transcript {
 
     /// Discard all visible entries for an optimistic `/clear`.
     pub fn clear(&mut self) {
+        self.file_preview = None;
         self.entries.clear();
         self.indices.clear();
         self.dismissed.clear();
@@ -199,7 +204,6 @@ impl Transcript {
     pub fn set_active_turn(&mut self, turn: Option<String>) {
         if self.active_turn != turn {
             self.active_turn = turn;
-            // A completed edit at the tail closes even without another history event.
             self.next_rev += 1;
         }
     }
@@ -263,6 +267,7 @@ impl Transcript {
     /// A rebuild settles every group, including the trailing one.
     pub fn load_snapshot(&mut self, state: &crate::server::PublicSessionState) {
         let local_entries = local::preserve(self);
+        self.file_preview = None;
         self.entries.clear();
         self.indices.clear();
         self.hidden.clear();
@@ -304,6 +309,7 @@ impl Transcript {
                 }
             },
         };
+        self.file_preview = None;
         self.entries.clear();
         self.indices.clear();
         self.hidden.clear();
@@ -321,6 +327,9 @@ impl Transcript {
     pub fn add(&mut self, params: &Value) {
         if let Some(entry) = params.get("entry") {
             self.live_tail_open = self.insert(entry.clone(), false);
+            if let Some(index) = entry["id"].as_str().and_then(|id| self.indices.get(id)) {
+                self.on_tool_change(*index, true);
+            }
         }
         self.bump_event(params);
     }
@@ -334,6 +343,8 @@ impl Transcript {
             return;
         };
         let stored = &mut self.entries[index];
+        let running =
+            matches!(&stored.typed, HistoryEntry::Effect(effect) if !effect.is_terminal());
         if let Some(ops) = params.get("patch").and_then(Value::as_array) {
             apply_json_patch(&mut stored.raw, ops);
             // The stream line shows the patch's own append, and a patch without one
@@ -346,7 +357,45 @@ impl Transcript {
         stored.typed = HistoryEntry::from_value(&stored.raw);
         self.next_rev += 1;
         stored.rev = self.next_rev;
+        if running {
+            self.on_tool_change(index, false);
+        }
         self.bump_event(params);
+    }
+
+    fn on_tool_change(&mut self, index: usize, added: bool) {
+        let stored = &self.entries[index];
+        let HistoryEntry::Effect(effect) = &stored.typed else {
+            return;
+        };
+        if stored.local
+            || stored.historical
+            || self.active_turn.is_none()
+            || stored.raw["turnId"].as_str() != self.active_turn.as_deref()
+        {
+            return;
+        }
+        if added {
+            self.file_preview = None;
+        }
+        if grouping::is_file(effect)
+            && effect.status() == Some("completed")
+            && effect.success()
+            && effect.has_body()
+        {
+            let until =
+                crate::clock::now() + std::time::Duration::from_millis(FILE_PREVIEW_DURATION_MS);
+            self.file_preview = Some((stored.id.clone(), until));
+        }
+    }
+
+    pub(crate) fn file_preview_deadline(&self) -> Option<crate::clock::UiInstant> {
+        self.file_preview.as_ref().map(|(_, until)| *until)
+    }
+
+    pub(crate) fn expire_file_preview(&mut self) {
+        self.file_preview = None;
+        self.next_rev += 1;
     }
 
     /// Insert one entry, returning whether it can join a tool group.
@@ -611,15 +660,16 @@ impl Transcript {
             rev: stored.rev,
             local: stored.local,
             group,
-            preview_edit: !stored.local
-                && !stored.historical
-                && matches!(&stored.typed, HistoryEntry::Effect(effect)
-                    if effect.kind() == Some("file_edit")
-                        && self.active_turn.is_some()
-                        && stored.raw["turnId"].as_str() == self.active_turn.as_deref()
-                        && (!effect.is_terminal()
-                            || (effect.status() == Some("completed")
-                                && effect.success() && index + 1 == self.entries.len()))),
+            file_preview: self
+                .file_preview
+                .as_ref()
+                .is_some_and(|(id, _)| id == &stored.id)
+                || (!stored.local
+                    && !stored.historical
+                    && matches!(&stored.typed,
+                    HistoryEntry::Effect(effect) if grouping::is_file(effect)
+                        && (effect.status() == Some("failed")
+                            || (effect.status() == Some("completed") && !effect.success())))),
             pending: stored.pending,
             follows_user: stored.follows_user,
             followed_by_user: stored.followed_by_user,
@@ -864,8 +914,7 @@ impl Transcript {
             // An effect whose section has nothing to unfold gives a click nothing to reveal.
             Some(stored) => match &stored.typed {
                 HistoryEntry::Effect(effect) => {
-                    grouping::has_edit_input(effect)
-                        || effect.has_body()
+                    effect.has_body()
                         || stored
                             .attached_output
                             .as_deref()
@@ -898,8 +947,8 @@ impl Transcript {
     }
 
     /// Ctrl+O closes the current previews without changing defaults for later edits.
-    pub(crate) fn close_edit_previews(&self, expanded: &mut HashSet<String>) {
-        for entry in self.lines().filter(|entry| entry.preview_edit) {
+    pub(crate) fn close_file_previews(&self, expanded: &mut HashSet<String>) {
+        for entry in self.lines().filter(|entry| entry.file_preview) {
             expanded.insert(entry.preview_fold_key());
         }
     }

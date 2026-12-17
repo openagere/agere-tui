@@ -9,7 +9,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 env = {"AGERE_THEME": "textual-dark"}
 handshake = {
@@ -29,6 +29,7 @@ timeline: Timeline = [
     edit_file("job.py", [(10, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1500),
     _EXPAND_EDIT,
-    take_snapshot(),
+    take_snapshot("step1"),
 ]

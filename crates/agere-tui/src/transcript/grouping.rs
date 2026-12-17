@@ -120,18 +120,11 @@ pub fn groups_with_tools(entry: &HistoryEntry) -> bool {
     }
 }
 
-/// A pending edit can show its proposed changes before there is a result body.
-pub(crate) fn has_edit_input(effect: &EffectEntry) -> bool {
-    if effect.is_terminal() || effect.kind() != Some("file_edit") {
-        return false;
-    }
-    let pair = |value: &Value| value["oldString"].is_string() && value["newString"].is_string();
-    effect
-        .input()
-        .is_some_and(|input| match input["changes"].as_array() {
-            Some(changes) => changes.iter().any(pair),
-            None => pair(input),
-        })
+pub(crate) fn is_file(effect: &EffectEntry) -> bool {
+    matches!(
+        effect.kind(),
+        Some("file_read" | "file_write" | "file_edit")
+    )
 }
 
 /// An `ask_user_question` call, which shows open by default.

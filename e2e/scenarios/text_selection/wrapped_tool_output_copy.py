@@ -10,7 +10,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline
+from e2e.app_server.scenario import Timeline, advance
 
 env = {"SSH_TTY": "/dev/pts/0"}
 
@@ -42,6 +42,7 @@ timeline: Timeline = [
     edit_file("notes.py", [(1, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1500),
     _EXPAND_GROUP,
     _EXPAND_EDIT,
     _EXPAND_BASH,

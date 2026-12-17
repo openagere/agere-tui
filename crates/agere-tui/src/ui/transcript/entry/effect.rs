@@ -14,6 +14,8 @@ use crate::server::BodyLine;
 use crate::ui::markdown::LinkedLines;
 use crate::utils::{clean::clean_output, text};
 
+const FILE_PREVIEW_MAX_ROWS: usize = 36;
+
 pub(super) struct EffectView<'a> {
     /// Entry position and revision: the result-body cache key.
     pub index: usize,
@@ -21,6 +23,7 @@ pub(super) struct EffectView<'a> {
     pub in_progress: bool,
     pub local: bool,
     pub expanded: bool,
+    pub automatic: bool,
     /// The latest text appended to a running effect's `state.outputText`.
     pub stream_delta: Option<&'a str>,
 }
@@ -30,9 +33,6 @@ pub(super) struct EffectView<'a> {
 pub(super) fn diff_gutter(effect: &crate::server::EffectEntry, expanded: bool) -> Option<u16> {
     if !expanded {
         return None;
-    }
-    if crate::transcript::grouping::has_edit_input(effect) {
-        return Some(diff::gutter_width(&[]));
     }
     let output = effect.file_edit_output()?;
     Some(diff::gutter_width(&diff::occurrences(&output)))
@@ -53,6 +53,7 @@ pub(super) fn push_effect(
         in_progress,
         local,
         expanded,
+        automatic,
         stream_delta,
     } = view;
     let (verb, message, suffix) = effect.summary();
@@ -71,9 +72,8 @@ pub(super) fn push_effect(
             })
             .unwrap_or_default()
     };
-    let has_body = crate::transcript::grouping::has_edit_input(effect)
-        || effect.has_body()
-        || attached_output.is_some_and(|text| !clean_output(text).is_empty());
+    let has_body =
+        effect.has_body() || attached_output.is_some_and(|text| !clean_output(text).is_empty());
     let shown = expanded && has_body;
     // A settled result with nothing to unfold shows the inert marker in the
     // disclosure slot instead of the fold triangle.
@@ -184,7 +184,7 @@ pub(super) fn push_effect(
     // The stream widget: a running call's latest `/state/outputText` append,
     // one gutter in (cleared on settle). It holds
     // the last patch's own delta, never the accumulated state text.
-    if in_progress && !local {
+    if in_progress && !local && !crate::transcript::grouping::is_file(effect) {
         let stream_delta = clean_output(stream_delta.unwrap_or(""));
         if !stream_delta.is_empty() {
             for line in format!("→ {stream_delta}").lines() {
@@ -196,17 +196,36 @@ pub(super) fn push_effect(
         }
     }
     let mut result = LinkedLines::default();
-    match cache.filter(|_| shown) {
-        Some(cache) => {
-            let prepared = cache.prepare_lines(index, rev, width, theme::active_index(), || {
-                let mut result = LinkedLines::default();
-                push_result(&mut result, effect, &body(), width);
-                result
-            });
-            result.append(prepared.linked().clone());
+    if shown {
+        let render = || {
+            let mut body_lines = LinkedLines::default();
+            push_result(&mut body_lines, effect, &body(), width);
+            body_lines
+        };
+        let prepared;
+        let uncached;
+        let rows = if let Some(cache) = cache {
+            prepared = cache.prepare_lines(index, rev, width, theme::active_index(), render);
+            prepared.linked()
+        } else {
+            uncached = render();
+            &uncached
+        };
+        if automatic
+            && effect.status() == Some("completed")
+            && effect.success()
+            && rows.len() > FILE_PREVIEW_MAX_ROWS
+        {
+            result.push(Line::from(vec![
+                prefix(true, theme::muted_style()),
+                Span::styled(
+                    format!("\u{2026} {} lines omitted \u{2026}", rows.len()),
+                    theme::muted_style(),
+                ),
+            ]));
+        } else {
+            result.append(rows.clone());
         }
-        None if shown => push_result(&mut result, effect, &body(), width),
-        None => {}
     }
     // A body's border climbs through those rows up to the header's arrow.
     let gutter = if result.is_empty() {
@@ -226,12 +245,7 @@ fn push_result(
     body: &[BodyLine],
     width: u16,
 ) {
-    let edit = if crate::transcript::grouping::has_edit_input(effect) {
-        effect.input().and_then(diff::edit_input)
-    } else {
-        effect.file_edit_output()
-    };
-    if let Some(output) = edit {
+    if let Some(output) = effect.file_edit_output() {
         push_edit_diff(
             lines,
             &diff::render_edit_diff(&diff::occurrences(&output), diff::language(&output.file)),

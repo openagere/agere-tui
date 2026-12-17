@@ -67,6 +67,7 @@ pub(super) fn build<'a>(
             if entry.pending && queue_top.is_none() {
                 queue_top = Some(top);
             }
+            let automatic = entry.file_preview && !expanded.contains(entry.id);
             let entry_expanded = entry.is_open(expanded);
             let pastes = entry.pastes_open(expanded);
             let group_expanded = entry
@@ -82,7 +83,8 @@ pub(super) fn build<'a>(
                 group_first,
                 entry.queue_header,
             )
-            .wrapping_mul(16)
+            .wrapping_mul(32)
+            .wrapping_add(u64::from(automatic) * 16)
             .wrapping_add(u64::from(step.is_some()) * 8)
             .wrapping_add(u64::from(step.is_some_and(|step| step.expanded)) * 4)
             .wrapping_add(u64::from(step.is_some_and(|step| step.first(entry.index))) * 2)
@@ -94,6 +96,7 @@ pub(super) fn build<'a>(
                     width,
                     entry::ExpansionView {
                         entry: entry_expanded,
+                        automatic,
                         pastes,
                         group: group_expanded,
                         raw,

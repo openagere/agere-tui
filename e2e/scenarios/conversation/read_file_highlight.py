@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from e2e.app_server.events import read_file, turn_completed, turn_started, user_msg
-from e2e.app_server.scenario import Timeline
+from e2e.app_server.scenario import Timeline, advance
 
 _PROMPT = "show the app file"
 _CONTENT = (
@@ -23,5 +23,6 @@ timeline: Timeline = [
     user_msg(_PROMPT),
     read_file("app.py", _CONTENT, num_lines=2),
     turn_completed(),
+    advance(1500),
     _EXPAND_RESULT,
 ]

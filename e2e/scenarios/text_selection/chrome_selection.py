@@ -9,7 +9,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 env = {"SSH_TTY": "/dev/pts/0"}
 
@@ -22,6 +22,7 @@ timeline: Timeline = [
     read_file("selection.txt", "visible tool result", num_lines=1),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1500),
     _HEADER_DRAG,
-    take_snapshot(),
+    take_snapshot("step1"),
 ]

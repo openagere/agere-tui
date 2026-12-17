@@ -165,7 +165,7 @@ conversation/ask_user_question_tabs_ellipsis c774d4977819
 
 conversation/ask_user_question_tabs_wrap c774d4977819
 
-conversation/ask_user_question_transcript_click f0234a28a786
+conversation/ask_user_question_transcript_click 22b5cb508dbf
 
 conversation/ask_user_question_wrap afd86506a98d
 
@@ -237,6 +237,14 @@ conversation/edit_write_expand 9fdb72ec547f
 
 conversation/effect_header_long_path 62b646150986
 
+conversation/file_preview_boundary c774d4977819
+
+conversation/file_preview_failure c774d4977819
+
+conversation/file_preview_limit c774d4977819
+
+conversation/file_preview_reopen c774d4977819
+
 conversation/history_nav_up_loading fb712c86cb3c
 
 conversation/history_scroll_top_loading e2710b74b24d
@@ -271,7 +279,7 @@ conversation/interrupt_marker_after_live_snapshot d94e6a75cdcb
 
 conversation/live_command_preview d180b109258d
 
-conversation/live_edit_preview 1d2125aae798
+conversation/live_edit_preview d5ff9c96c17c
 
 conversation/multi_turn 6be49a45139d
 
@@ -437,7 +445,7 @@ conversation/user_message_tabs c774d4977819
 
 conversation/user_message_wrap c774d4977819
 
-conversation/waiting_line_narrow c25269adb07d
+conversation/waiting_line_narrow b1e41bc6a78c
 
 conversation/web_connector 71990e423209
 
@@ -1497,7 +1505,7 @@ queue/retry_with_paused_queue 92ba93095049
 
 queue/select_queued_prompt 31aebebf1f5a
 
-queue/server_steers_into_waiting_turn 26cf801be468
+queue/server_steers_into_waiting_turn 26be968cf93f
 
 queue/steer_keeps_output_order 134d23156f51
 
@@ -2245,7 +2253,7 @@ startup/resume_picker_start_kind 159d8c7dfccd
 
 startup/resume_picker_typeahead e87b41ffe1a9
 
-startup/resume_waiting_turn 2c0964aa369e
+startup/resume_waiting_turn 0e7f6d81544a
 
 startup/session_id_flag 7eb0e7e96caa
 

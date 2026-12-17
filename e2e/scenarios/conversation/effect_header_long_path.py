@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from e2e.app_server.events import turn_completed, turn_started, user_msg, write_file
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 _PROMPT = "write it"
 
@@ -18,5 +18,6 @@ timeline: Timeline = [
     user_msg(_PROMPT),
     write_file(_PATH, "x = 1\n"),
     turn_completed(),
-    take_snapshot(),
+    advance(1500),
+    take_snapshot("step0"),
 ]

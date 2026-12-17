@@ -10,7 +10,7 @@ from e2e.app_server.events import (
     user_msg,
     write_file,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 _PROMPT = "edit then write"
 
@@ -32,10 +32,11 @@ timeline: Timeline = [
     write_file("greet.py", _CONTENT),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1500),
     _click(11),
     _click(12),
     _click(17),
     _click(12),
     _click(13),
-    take_snapshot(),
+    take_snapshot("step5"),
 ]

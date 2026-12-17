@@ -15,14 +15,17 @@ impl Transcript {
             return None;
         }
         let entry = self.entry_by_id(id);
-        if let Some(preview) = entry.as_ref().filter(|entry| entry.preview_edit) {
-            // A click during execution must not invert the settled result's default.
+        if let Some(preview) = entry.as_ref().filter(|entry| entry.file_preview) {
             let key = preview.preview_fold_key();
-            let opening = expanded.remove(&key);
-            if !opening {
+            if preview.is_open(expanded) {
+                expanded.remove(id);
                 expanded.insert(key);
+                return Some(false);
             }
-            return Some(opening);
+            expanded.remove(&key);
+            if let Some(group) = &preview.group {
+                expanded.insert(group.key.clone());
+            }
         }
         let lone = entry.is_none_or(|entry| entry.group.is_none());
         let flip = !expanded.remove(id);

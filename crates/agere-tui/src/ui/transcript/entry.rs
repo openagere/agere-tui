@@ -128,6 +128,7 @@ fn render_entry(
                     in_progress,
                     local: entry.local,
                     expanded: expansion.entry,
+                    automatic: expansion.automatic,
                     stream_delta: entry.stream_delta,
                 },
                 entry.attached_output,

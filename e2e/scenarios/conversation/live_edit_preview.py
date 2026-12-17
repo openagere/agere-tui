@@ -1,4 +1,4 @@
-"""Show proposed edits and parallel tools, then real occurrences and a folded group."""
+"""Show running paths, preview completed files, then fold the group."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 _edit = edit_file(
     "settings.toml",
@@ -55,6 +55,8 @@ timeline: Timeline = [
     {"release": 1},
     take_snapshot(),
     {"release": 1},
+    take_snapshot(),
+    advance(1500),
     take_snapshot(),
     {"release": 2},
     take_snapshot(),

@@ -9,7 +9,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 _PROMPT = "edit the file"
 _OLD = "alpha\nbeta\ngamma\ndelta\n"
@@ -31,15 +31,16 @@ timeline: Timeline = [
     edit_file("notes.txt", [(3, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
-    take_snapshot(),
+    advance(1500),
+    take_snapshot("step0"),
     _EXPAND_EDIT,
-    take_snapshot(),
+    take_snapshot("step1"),
     "/theme",
-    take_snapshot(),
+    take_snapshot("step2"),
     "\r",
-    take_snapshot(),
+    take_snapshot("step3"),
     "\x1b[A" * 14,
-    take_snapshot(),
+    take_snapshot("step4"),
     "\r",
-    take_snapshot(),
+    take_snapshot("step5"),
 ]

@@ -9,7 +9,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 env = {"SSH_TTY": "/dev/pts/0"}
 # Only the two selection steps are compared; diff content is pinned by
@@ -35,8 +35,9 @@ timeline: Timeline = [
     edit_file("notes.txt", [(3, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1500),
     _EXPAND_EDIT,
     _DRAG,
     _DOUBLE,
-    take_snapshot(),
+    take_snapshot("step3"),
 ]

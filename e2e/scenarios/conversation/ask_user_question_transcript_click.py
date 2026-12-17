@@ -9,7 +9,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 env = {"AGERE_TYPING_GRACE_PERIOD_MS": "0"}
 handshake = {"callback/result": {"accepted": True}}
@@ -31,6 +31,7 @@ timeline: Timeline = [
     ask_user_question_added(_QUESTION),
     ask_user_question(_QUESTION),
     {"release": 6},
+    advance(1500),
     _CLICK,
-    take_snapshot(),
+    take_snapshot("step2"),
 ]

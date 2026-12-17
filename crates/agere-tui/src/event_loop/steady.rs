@@ -268,6 +268,10 @@ impl EventLoop {
                 _ = clock::sleep_until(next_loop_deadline(&self.app)) => {
                     state.redraw_pending = true;
                 }
+                _ = clock::sleep_until(self.app.view.transcript.file_preview_deadline()) => {
+                    self.app.view.transcript.expire_file_preview();
+                    state.redraw_pending = true;
+                }
                 _ = clock::sleep_until(self.app.feedback.hide_at) => {
                     crate::feedback::hide_expired(&mut self.app);
                     state.redraw_pending = true;

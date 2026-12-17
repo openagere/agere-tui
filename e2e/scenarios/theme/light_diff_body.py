@@ -9,7 +9,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 env = {"AGERE_THEME": "atom-one-light"}
 handshake = {
@@ -29,7 +29,8 @@ timeline: Timeline = [
     edit_file("notes.txt", [(3, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
-    take_snapshot(),
+    advance(1500),
+    take_snapshot("step0"),
     _EXPAND_EDIT,
-    take_snapshot(),
+    take_snapshot("step1"),
 ]

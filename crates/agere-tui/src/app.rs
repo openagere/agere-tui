@@ -1305,7 +1305,7 @@ impl App {
                 expanded.extend(self.view.transcript.details_keys());
             }
         } else {
-            self.view.transcript.close_edit_previews(&mut expanded);
+            self.view.transcript.close_file_previews(&mut expanded);
         }
         // Every mounted section flips; the viewed child's transcript is only
         // swapped in at render time, so its ids and cache are handled here — in
@@ -1317,7 +1317,7 @@ impl App {
             if expand {
                 expanded.extend(child.transcript.expandable_ids());
             } else {
-                child.transcript.close_edit_previews(&mut expanded);
+                child.transcript.close_file_previews(&mut expanded);
             }
             child.transcript_cache.invalidate_layout();
         }
