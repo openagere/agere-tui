@@ -13,6 +13,8 @@ pub const MERGED: Color = Color::Rgb(0xA3, 0x71, 0xF7);
 
 /// The brand orange ramp the loading label ping-pongs through.
 pub const LOADING_GRADIENT: [Color; 3] = [ORANGE_LIGHT, ORANGE, ORANGE_DARK];
+/// The loading label's wipe front: a light tint of Brand Orange Light, so the sweep reads brighter than any ramp step.
+pub const LOADING_HIGHLIGHT: Color = Color::Rgb(0xFF, 0xD3, 0x73);
 
 /// Onboarding heading; not the selection orange.
 pub const ONBOARDING_TITLE: Color = ORANGE_DARK;

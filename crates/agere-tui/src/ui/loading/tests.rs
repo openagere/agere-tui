@@ -99,6 +99,22 @@ fn a_long_startup_error_wraps_so_its_closing_hint_is_visible() {
     assert!(screen.contains("Set both, or neither."), "{screen}");
 }
 
+#[test]
+fn the_wipe_front_outshines_every_ramp_step() {
+    let anim = super::LoadingAnim {
+        progress: 2,
+        ..Default::default()
+    };
+    let highlight = crate::ui::theme::LOADING_HIGHLIGHT;
+    assert_eq!(anim.color_at(0), highlight);
+    assert_eq!(anim.color_at(1), highlight);
+    assert_eq!(
+        anim.color_at(2),
+        crate::ui::theme::LOADING_GRADIENT[anim.color_index]
+    );
+    assert!(!crate::ui::theme::LOADING_GRADIENT.contains(&highlight));
+}
+
 mod easter_eggs {
     use super::super::easter_eggs::{Mode, available, hatch, pick};
     use super::super::{

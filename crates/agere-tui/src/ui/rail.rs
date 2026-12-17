@@ -30,7 +30,7 @@ pub fn width(app: &App, max: u16) -> u16 {
     layout(app, max, false).2
 }
 
-/// The rail's width on a loading row of `row` columns, `others` of them already taken; the loading text keeps all it shows unless status chips need the room: a waiting line shrinks to `◉ Waiting…` before a status chip does, and pinned chips take what their short form needs.
+/// The rail's width on a loading row of `row` columns, `others` of them already taken; the loading text keeps all it shows unless status chips need the room: a waiting line shrinks to `Waiting…` before a status chip does, and pinned chips take what their short form needs.
 pub fn width_beside(app: &App, row: u16, others: u16) -> u16 {
     let free = row.saturating_sub(others);
     let items = rail::items(app);

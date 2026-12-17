@@ -1,4 +1,4 @@
-//! A turn that only waits: its wait is hidden, its group reads as done, and a still grey line names what it waits for.
+//! A turn that only waits: its wait is hidden, its group reads as done, and its spinner names what it waits for.
 
 use agere_tui::app::{App, Status};
 use agere_tui::server::notification;
@@ -68,17 +68,17 @@ fn a_wait_names_the_subagents_and_background_tasks_still_running() {
                 child("c", "idle")
             ]),
             json!([]),
-            "◉ Waiting for 2 subagents…",
+            "Waiting for 2 subagents…",
         ),
         (
             json!([]),
             json!([process("p", "running"), process("q", "completed")]),
-            "◉ Waiting for 1 background task…",
+            "Waiting for 1 background task…",
         ),
         (
             json!([child("a", "running")]),
             json!([process("p", "running"), process("q", "running")]),
-            "◉ Waiting for 1 subagent and 2 background tasks…",
+            "Waiting for 1 subagent and 2 background tasks…",
         ),
     ];
     for (children, processes, expected) in cases {
@@ -89,6 +89,23 @@ fn a_wait_names_the_subagents_and_background_tasks_still_running() {
         assert!(!screen.contains("· send a message"), "{screen}");
         assert!(screen.contains("❯ Send a message to steer"), "{screen}");
     }
+}
+
+#[test]
+fn a_waiting_line_leads_with_the_spinner() {
+    let mut app = waiting_app(
+        vec![wait_entry("running")],
+        json!([child("a", "running")]),
+        json!([]),
+    );
+    let screen = screen(&mut app);
+    assert!(!screen.contains('◉'), "{screen}");
+    let row = screen
+        .lines()
+        .find(|line| line.contains("Waiting"))
+        .expect("a waiting line");
+    let head = row.chars().next().expect("a glyph");
+    assert!(('\u{2800}'..='\u{28ff}').contains(&head), "{row}");
 }
 
 #[test]
@@ -109,12 +126,12 @@ fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_
         ),
         (
             80,
-            "◉ Waiting… (0s Esc/Ctrl+C to interrupt)",
+            "Waiting… (0s Esc/Ctrl+C to interrupt)",
             "◐ 1 agent · ▪ 1 task",
         ),
-        (40, "◉ Waiting… (0s)", "◐ 1 agent · ▪ 1 task"),
-        (34, "◉ Waiting…  ", "◐ 1 agent · ▪ 1 task"),
-        (25, "◉ Waiting…  ", "◐ 1 · ▪ 1"),
+        (40, "Waiting… (0s)", "◐ 1 agent · ▪ 1 task"),
+        (35, "Waiting…  ", "◐ 1 agent · ▪ 1 task"),
+        (25, "Waiting…  ", "◐ 1 · ▪ 1"),
     ];
     for (width, line, rail) in cases {
         let mut app = waiting();
@@ -125,7 +142,7 @@ fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_
     let mut tiny = waiting();
     let screen = rows(&render(12, 12, |frame| ui::draw(&mut tiny, frame))).join("\n");
     assert!(
-        screen.contains("◉ Waiting…") && !screen.contains("(0s"),
+        screen.contains("Waiting…") && !screen.contains("(0s"),
         "{screen}"
     );
     let app = waiting();
@@ -144,7 +161,7 @@ fn a_shortened_waiting_line_keeps_its_typing_note() {
     app.approval.enqueue(approval).unwrap();
     let screen = rows(&render(95, 12, |frame| ui::draw(&mut app, frame))).join("\n");
     assert!(
-        screen.contains("◉ Waiting… (0s Esc/Ctrl+C to interrupt) typing detected, waiting…"),
+        screen.contains("Waiting… (0s Esc/Ctrl+C to interrupt) typing detected, waiting…"),
         "{screen}"
     );
 }
@@ -188,7 +205,7 @@ fn the_wait_is_hidden_and_its_group_reads_as_done() {
         !waiting.contains("Waiting for background work"),
         "{waiting}"
     );
-    assert!(waiting.contains("◉ Waiting for 1 subagent…"), "{waiting}");
+    assert!(waiting.contains("Waiting for 1 subagent…"), "{waiting}");
 }
 
 #[test]
@@ -227,7 +244,7 @@ fn a_wait_an_earlier_turn_left_unsettled_is_not_live() {
     let screen = screen(&mut app);
     // The stale wait paints like any call, and the line is not a waiting one.
     assert!(!app.view.transcript.only_model_waiting("turn"));
-    assert!(!screen.contains("◉ Waiting for"), "{screen}");
+    assert!(!screen.contains("Waiting for"), "{screen}");
 }
 
 #[test]
@@ -251,7 +268,7 @@ fn a_notice_outside_any_turn_keeps_the_wait_live() {
     assert_eq!(group.label(), "Ran 2 subagents");
     let screen = screen(&mut app);
     assert!(!screen.contains("background work"), "{screen}");
-    assert!(screen.contains("◉ Waiting for 1 subagent…"), "{screen}");
+    assert!(screen.contains("Waiting for 1 subagent…"), "{screen}");
 }
 
 #[test]

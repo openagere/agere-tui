@@ -37,8 +37,6 @@ pub const OPENING_SESSION_STATUS: &str = "Opening session";
 pub const CLEARING_STATUS: &str = "Starting a new conversation";
 pub const RELOADING_STATUS: &str = "Reloading";
 pub const SHELL_LOADING_STATUS: &str = "Running command";
-/// Still glyph for later work: an agent waiting on its background work.
-const WAITING_GLYPH: &str = "◉";
 
 /// Spinner glyph + label gradient state, recreated at the start of each turn.
 pub struct LoadingAnim {
@@ -189,13 +187,12 @@ impl LoadingAnim {
         spans
     }
 
-    /// The color for a position: before the wipe front shows the next color.
+    /// The color for a position: before the wipe front shows the highlight.
     fn color_at(&self, pos: usize) -> Color {
-        let g = theme::LOADING_GRADIENT;
         if pos < self.progress {
-            g[(self.color_index as i32 + self.direction) as usize]
+            theme::LOADING_HIGHLIGHT
         } else {
-            g[self.color_index]
+            theme::LOADING_GRADIENT[self.color_index]
         }
     }
 }
@@ -233,7 +230,7 @@ pub fn width(app: &App) -> u16 {
     spans_width(&line::measured(app, None).unwrap_or_default())
 }
 
-/// The columns a waiting line shrinks to (`◉ Waiting…`); `None` for a line that does not shrink.
+/// The columns a waiting line shrinks to (`Waiting…`); `None` for a line that does not shrink.
 pub fn narrow_width(app: &App) -> Option<u16> {
     let narrow = spans_width(&line::measured(app, Some(0)).unwrap_or_default());
     (narrow < width(app)).then_some(narrow)
