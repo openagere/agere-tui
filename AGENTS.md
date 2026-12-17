@@ -63,6 +63,17 @@ Do not waste resources: when changes are focused, only run related test suites.
 - When running tests as an automated check (an agent verifying a change, a pre-push gate), pass `QUIET=1` (`make test_rust QUIET=1`, `make test QUIET=1`): nextest prints only failures and the summary, and the golden pytest run gets `-q`. Keep the full output for interactive debugging.
 - When running terminal-lifecycle and golden tests in parallel, pick a worker count that fits the machine rather than a fixed `-n 10`: on CI run unconstrained (`-n auto`), locally use `-n max(cpu_threads/2 - 1, 1)`.
 
+## Version bumps
+
+The steps for a bump, and what a bump does and does not move.
+
+- The number lives in exactly one place: `version` under `[workspace.package]` in the root `Cargo.toml`. Every crate takes `version.workspace = true` (`bridges/agere-vibe-bridge` keeps its own 0.1.0) and every use reads `env!("CARGO_PKG_VERSION")`, so no source, doc or test spells it out. `grep -rn '"X\.Y\.Z"' --exclude-dir=target --exclude-dir=.git --exclude-dir=goldens .` (the old number) should list `Cargo.toml` and its five `Cargo.lock` entries and nothing else; a file outside those two means something hardcoded the version, and that file is what to fix before bumping.
+- `Cargo.lock` carries the five workspace packages and follows the manifest on the next build, so rebuild before committing and land both files in one `chore: bump version to X` commit. A build in WSL updates the Linux clone's lock: copy it back to the Windows checkout rather than editing it by hand.
+- Goldens must not move. The welcome banner prints the version the app server reports in the handshake, not the client's, and the fixture reports `0.0.0-eval`; `requests.json` normalizes `clientInfo.version` to `<client-version>`. So a bump leaves every SVG and request untouched — if one changes, something else in the tree changed and the bump is not the cause.
+- Prove it before pushing: in the LF clone (`make build_test`, then `make test_golden QUIET=1`), expect 1475 passed and the 19 documented `docs/architecture.md` A14 skips, with `Cargo.lock` the only modified file afterwards.
+- Sync the WSL clone with git (`git fetch /mnt/<drive>/Github/agere-tui +main:refs/remotes/win/main` then `git reset --hard win/main`), never with rsync: rsync copies the Windows checkout's CRLF bytes over the LF files and breaks the `goldens.lock` hashes.
+- A bump does not install itself. `agere` runs whatever `AGERE_TUI_BIN` names (on this machine `D:\Dev\rust\cargo-target\release\agere-tui.exe`), so the installed binary keeps reporting the old version until the release build is rebuilt and swapped in; the in-use file cannot be overwritten, rename it aside first (see the pitfalls below). Already running sessions keep the code they started with.
+
 ## Local build and test pitfalls (Windows + WSL)
 
 Learned the hard way on a Windows machine with WSL; check this list before diagnosing a "broken" build or test run.
