@@ -43,10 +43,7 @@ pub(super) fn push_group_header(
 ) {
     let label_style = theme::dim(theme::effect_message());
     let (marker, marker_style) = if running {
-        (
-            pulse::glyph(pulse_frame).to_string(),
-            theme::text(theme::foreground()),
-        )
+        (pulse::GLYPH.to_string(), pulse::style(pulse_frame))
     } else {
         (expand_marker(expanded).to_owned(), label_style)
     };

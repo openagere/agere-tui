@@ -8,4 +8,4 @@ from e2e.app_server.scenario import Timeline
 timeline: Timeline = ["first\r", "second\r", "\x03"]
 
 screen_contains = ("Esc/Ctrl+C to interrupt",)
-screen_excludes = ("> second", "cancel last queued message")
+screen_excludes = ("❯ second", "cancel last queued message")

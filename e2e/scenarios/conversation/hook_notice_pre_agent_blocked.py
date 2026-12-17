@@ -32,6 +32,6 @@ timeline: Timeline = [
 ]
 
 screen_contains = (
-    f"> {_PROMPT}",
+    f"❯ {_PROMPT}",
     "  └ ✗ [no-secrets] Blocked the message: secrets stay out of the chat",
 )

@@ -14,7 +14,17 @@ impl Transcript {
         if !self.is_expandable(id) {
             return None;
         }
-        let lone = self.group_of(id).is_none();
+        let entry = self.entry_by_id(id);
+        if let Some(preview) = entry.as_ref().filter(|entry| entry.preview_edit) {
+            // A click during execution must not invert the settled result's default.
+            let key = preview.preview_fold_key();
+            let opening = expanded.remove(&key);
+            if !opening {
+                expanded.insert(key);
+            }
+            return Some(opening);
+        }
+        let lone = entry.is_none_or(|entry| entry.group.is_none());
         let flip = !expanded.remove(id);
         let reveal = flip != self.opens_unfolded(id);
         // A lone call carries its fold into the group a later call may open under its id.

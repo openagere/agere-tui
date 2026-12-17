@@ -13,4 +13,4 @@ timeline: Timeline = [
     take_snapshot(),
 ]
 
-screen_contains = ("> more", "b24")
+screen_contains = ("❯ more", "b24")

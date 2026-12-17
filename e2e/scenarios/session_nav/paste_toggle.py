@@ -10,5 +10,5 @@ _CTRL_X = "\x18"
 _UP = "\x1b[A"
 
 timeline: Timeline = [*sent_turn(), _CTRL_X, _UP, " "]
-screen_contains = ("> summarize row 0", "  row 11", "Space/Enter toggle")
+screen_contains = ("❯ summarize row 0", "  row 11", "Space/Enter toggle")
 screen_excludes = ("[Pasted 74 characters]",)

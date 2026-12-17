@@ -28,8 +28,8 @@ def child_user_msg(text: str) -> dict:
 
 screen_contains = ("Read 3 files, ran 1 subagent, called 1 tool", _RESULT)
 screen_excludes = (
-    f"> {_TASK}",
-    "> Runtime notification:",
+    f"❯ {_TASK}",
+    "❯ Runtime notification:",
     "Subagent explore-1 completed turn 1.",
 )
 

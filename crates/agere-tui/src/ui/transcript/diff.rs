@@ -13,6 +13,7 @@ pub use wrap::{banded, wrap_row};
 
 use super::super::theme;
 use super::difflib;
+use crate::server::{FileEditEffectOccurrence, FileEditEffectOutput};
 
 /// The row tint over the backdrop, per theme brightness.
 const BAND_ALPHA_DARK: f32 = 0.10;
@@ -36,6 +37,39 @@ pub struct DiffRow {
     pub band: Option<Color>,
     pub gutter_width: u16,
     pub spans: Vec<Span<'static>>,
+}
+
+/// Proposed changes shared by approval and live transcript views. No line numbers are inferred.
+pub(crate) fn edit_input(input: &serde_json::Value) -> Option<FileEditEffectOutput> {
+    let file = input
+        .get("filePath")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default()
+        .to_owned();
+    if let Some(changes) = input.get("changes").and_then(serde_json::Value::as_array) {
+        let occurrences = changes
+            .iter()
+            .filter_map(|change| {
+                Some(FileEditEffectOccurrence {
+                    start_line: None,
+                    old_text: change.get("oldString")?.as_str()?.to_owned(),
+                    new_text: change.get("newString")?.as_str()?.to_owned(),
+                })
+            })
+            .collect::<Vec<_>>();
+        return (!occurrences.is_empty()).then_some(FileEditEffectOutput {
+            file,
+            old_string: None,
+            new_string: None,
+            occurrences,
+        });
+    }
+    Some(FileEditEffectOutput {
+        file,
+        old_string: Some(input.get("oldString")?.as_str()?.to_owned()),
+        new_string: Some(input.get("newString")?.as_str()?.to_owned()),
+        occurrences: Vec::new(),
+    })
 }
 
 /// The reported occurrences, else the bare strings.

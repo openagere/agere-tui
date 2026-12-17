@@ -28,7 +28,7 @@ handshake = {
     },
 }
 
-screen_contains = ("> ask @devtools to lint", "Linted.")
+screen_contains = ("❯ ask @devtools to lint", "Linted.")
 
 # The plugins land after `@`; typing on then puts the best plugin first.
 timeline: Timeline = [

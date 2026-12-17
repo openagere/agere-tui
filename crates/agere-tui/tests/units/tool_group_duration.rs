@@ -32,7 +32,7 @@ fn a_settled_group_spans_its_first_creation_to_its_last_update() {
         effect("e2", 11_000, 82_500),
         reply("m1"),
     ]);
-    assert_eq!(header(&settled), "Ran 2 commands · 1m 12s");
+    assert_eq!(header(&settled), "Ran 2 commands · 1:12");
     assert_eq!(settled.entry(1).unwrap().group.unwrap().elapsed_ms, None);
 }
 
@@ -84,4 +84,22 @@ fn a_group_never_updated_after_creation_or_without_timestamps_shows_no_duration(
         header(&live(&[untimed("e1"), untimed("e2"), reply("m1")])),
         "Ran 2 commands"
     );
+}
+
+#[test]
+fn elapsed_time_switches_to_a_clock_at_one_minute() {
+    for (seconds, expected) in [
+        (1, "1s"),
+        (59, "59s"),
+        (60, "1:00"),
+        (61, "1:01"),
+        (62, "1:02"),
+        (3599, "59:59"),
+        (3600, "1:00:00"),
+    ] {
+        assert_eq!(
+            agere_tui::utils::datetime::elapsed_seconds(seconds),
+            expected
+        );
+    }
 }

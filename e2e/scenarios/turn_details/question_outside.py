@@ -38,6 +38,6 @@ screen_contains = (
     "⏷ Answered Focus → agere/core",
     f"│ {_QUESTION}",
     "└ → agere/core",
-    "⏵ Worked for 1m 2s · 1 tool call",
+    "⏵ Worked for 1:02 · 1 tool call",
 )
 screen_excludes = ("pytest test_auth.py",)

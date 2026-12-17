@@ -5,10 +5,11 @@ use std::time::Duration;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::Span;
 
-use super::{WAITING_GLYPH, failure, format_elapsed, hint};
+use super::{WAITING_GLYPH, failure, hint};
 use crate::app::{App, Status};
 use crate::hints::Hint;
 use crate::ui::theme;
+use crate::utils::datetime::elapsed_seconds;
 
 /// The loading line's spans drawn at `width`; `None` when there is nothing to show or a startup failure shows instead.
 pub(super) fn spans(app: &App, width: u16) -> Option<Vec<Span<'static>>> {
@@ -121,7 +122,7 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
         _ => Duration::default(),
     };
     let hints = queue_hints.map_or_else(|| hint::running(app), <[_]>::to_vec);
-    let timer = format!("{} ", format_elapsed(elapsed.as_secs()));
+    let timer = format!("{} ", elapsed_seconds(elapsed.as_secs()));
     hint::push(&mut spans, timer.clone(), &hints);
     // A callback is waiting for the user to stop typing.
     let note = (crate::question_app::waiting(app)

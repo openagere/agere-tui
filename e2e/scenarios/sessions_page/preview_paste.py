@@ -63,5 +63,5 @@ timeline: Timeline = [
     take_snapshot("shown"),
     _CTRL_O,
 ]
-screen_contains = ("> summarize row 0", "  row 1")
+screen_contains = ("❯ summarize row 0", "  row 1")
 screen_excludes = ("[Pasted 73 characters]",)

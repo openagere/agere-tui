@@ -174,10 +174,10 @@ pub fn list(
         }
         let mut parent = turn.map(|turn| turn.key.clone());
         if let Some(group) = entry.group.as_ref() {
-            if group.first && !header(&group.key, Kind::ToolGroup, parent.clone(), &mut top) {
-                continue;
+            if group.first {
+                header(&group.key, Kind::ToolGroup, parent.clone(), &mut top);
             }
-            if !expanded.contains(&group.key) {
+            if !expanded.contains(&group.key) && !entry.preview_tool() {
                 continue;
             }
             parent = Some(group.key.clone());

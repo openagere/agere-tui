@@ -44,6 +44,6 @@ handshake = {
     }
 }
 
-screen_contains = ("> ask @devtools and @docs",)
+screen_contains = ("❯ ask @devtools and @docs",)
 
 timeline: Timeline = [take_snapshot()]

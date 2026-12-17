@@ -31,6 +31,9 @@ pub(super) fn diff_gutter(effect: &crate::server::EffectEntry, expanded: bool) -
     if !expanded {
         return None;
     }
+    if crate::transcript::grouping::has_edit_input(effect) {
+        return Some(diff::gutter_width(&[]));
+    }
     let output = effect.file_edit_output()?;
     Some(diff::gutter_width(&diff::occurrences(&output)))
 }
@@ -68,8 +71,9 @@ pub(super) fn push_effect(
             })
             .unwrap_or_default()
     };
-    let has_body =
-        effect.has_body() || attached_output.is_some_and(|text| !clean_output(text).is_empty());
+    let has_body = crate::transcript::grouping::has_edit_input(effect)
+        || effect.has_body()
+        || attached_output.is_some_and(|text| !clean_output(text).is_empty());
     let shown = expanded && has_body;
     // A settled result with nothing to unfold shows the inert marker in the
     // disclosure slot instead of the fold triangle.
@@ -82,7 +86,7 @@ pub(super) fn push_effect(
     let (marker, marker_color) = if in_progress && local {
         ("✕".to_string(), theme::error())
     } else if in_progress {
-        (pulse::glyph(pulse_frame).to_string(), theme::foreground())
+        (pulse::GLYPH.to_string(), theme::foreground())
     } else if effect.status() == Some("failed") {
         (settled_marker, theme::foreground())
     } else if effect.is_muted() {
@@ -92,7 +96,9 @@ pub(super) fn push_effect(
     } else {
         (settled_marker, theme::error())
     };
-    let marker_style = if effect.is_muted() || inert {
+    let marker_style = if in_progress && !local {
+        pulse::style(pulse_frame)
+    } else if effect.is_muted() || inert {
         theme::muted_style()
     } else if effect.status() == Some("failed") {
         theme::dim(marker_color)
@@ -220,7 +226,12 @@ fn push_result(
     body: &[BodyLine],
     width: u16,
 ) {
-    if let Some(output) = effect.file_edit_output() {
+    let edit = if crate::transcript::grouping::has_edit_input(effect) {
+        effect.input().and_then(diff::edit_input)
+    } else {
+        effect.file_edit_output()
+    };
+    if let Some(output) = edit {
         push_edit_diff(
             lines,
             &diff::render_edit_diff(&diff::occurrences(&output), diff::language(&output.file)),

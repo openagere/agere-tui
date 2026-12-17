@@ -34,6 +34,6 @@ timeline: Timeline = [
 ]
 
 screen_contains = (
-    f"> {_PROMPT}",
+    f"❯ {_PROMPT}",
     "  └ ⚠ [pr-watch-gate] Could not obtain a complete PR snapshot",
 )

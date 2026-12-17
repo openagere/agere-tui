@@ -41,7 +41,7 @@ timeline: Timeline = [
 ]
 
 screen_contains = (
-    "⏵ Worked for 1m 10s · 1 message · 1 tool call",
+    "⏵ Worked for 1:10 · 1 message · 1 tool call",
     "⏷ Answered Focus → agere/core",
     "⏵ Worked for 42s · 1 tool call",
 )

@@ -93,7 +93,7 @@ fn render_entry(
                 width,
             );
         }
-        if !expansion.group {
+        if !expansion.group && !entry.preview_tool() {
             return RenderedEntry::owned(lines);
         }
     }
@@ -157,7 +157,11 @@ fn render_entry(
         H::Message(_) | H::Unknown => {}
     }
     if let Some(group) = &entry.group {
-        prefix_group_body(&mut content, group.last);
+        if expansion.group {
+            prefix_group_body(&mut content, group.last);
+        } else {
+            content.prefix(|_| ratatui::text::Span::raw("  "));
+        }
     }
     lines.append(content);
     RenderedEntry::owned(lines)

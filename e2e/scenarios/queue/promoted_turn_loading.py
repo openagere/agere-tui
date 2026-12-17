@@ -6,7 +6,7 @@ from e2e.app_server.events import assistant_msg, turn_completed, turn_started, u
 from e2e.app_server.scenario import Timeline
 
 # Ends on the promoted turn's loading frame; queue/queued_turn_promoted covers its reply.
-screen_contains = ("> say ho", "Generating")
+screen_contains = ("❯ say ho", "Generating")
 screen_excludes = ("Queued", "Ho. Ready when you are.")
 
 # Each turn releases five events: start, the harness queue drain, the user echo, the reply, completion.

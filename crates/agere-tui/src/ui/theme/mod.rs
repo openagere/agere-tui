@@ -155,6 +155,14 @@ pub fn surface() -> Color {
     active().surface
 }
 
+/// The full-width background of a sent prompt; the ANSI palettes have no wash to tint with.
+pub fn sent_prompt_bg() -> Color {
+    match is_ansi() {
+        true => background(),
+        false => blend(surface(), foreground(), 0.04),
+    }
+}
+
 /// $border-blurred — an unfocused border, ANSI black on the terminal-color themes.
 pub fn border_blurred() -> Color {
     match is_ansi() {

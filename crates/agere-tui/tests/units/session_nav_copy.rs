@@ -175,7 +175,7 @@ fn the_band_covers_a_whole_open_group_and_a_prompt_without_its_rule() {
     let buffer = redraw(&mut app);
     assert_eq!(
         banded(&buffer, 0),
-        ["> fix it"],
+        ["❯ fix it"],
         "the prompt's rule stays unmarked"
     );
 }

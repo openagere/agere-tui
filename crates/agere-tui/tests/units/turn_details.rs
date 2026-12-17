@@ -135,7 +135,7 @@ fn the_label_reads_the_time_from_the_prompt_to_the_answer() {
     assert_eq!(details.elapsed_ms, Some(72_500));
     assert_eq!(
         details.label(),
-        "Worked for 1m 12s · 1 message · 2 tool calls"
+        "Worked for 1:12 · 1 message · 2 tool calls"
     );
 }
 
@@ -154,7 +154,7 @@ fn the_label_formats_short_and_long_durations() {
     assert_eq!(details(12_000).label(), "Worked for 12s · 1 tool call");
     assert_eq!(
         details(3_723_000).label(),
-        "Worked for 1h 2m 3s · 1 tool call"
+        "Worked for 1:02:03 · 1 tool call"
     );
 }
 

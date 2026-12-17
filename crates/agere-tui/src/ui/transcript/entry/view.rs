@@ -53,6 +53,7 @@ impl<'a> ExpansionView<'a> {
 
     /// Whether the entry's own rows show: not folded into a tool group or a turn's `Worked for` group.
     pub fn content_visible(&self, entry: &TranscriptEntry<'_>) -> bool {
-        (entry.group.is_none() || self.group) && self.details.is_none_or(|view| view.expanded)
+        (entry.group.is_none() || self.group || entry.preview_tool())
+            && self.details.is_none_or(|view| view.expanded)
     }
 }

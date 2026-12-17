@@ -15,7 +15,7 @@ _GROUP_OUTLINE = "\x1b[<0;3;17M\x1b[<0;3;17m"
 timeline: Timeline = [*worked_turn(), _EXPAND, _OPEN_GROUP, _GROUP_OUTLINE]
 
 screen_rows = {
-    10: "⏷ Worked for 1m 12s · 2 messages · 3 tool calls",
+    10: "⏷ Worked for 1:12 · 2 messages · 3 tool calls",
     14: "│ ⏵ Ran 2 commands",
 }
 screen_excludes = ("Ran cat test_auth.py",)

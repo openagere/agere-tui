@@ -96,6 +96,8 @@ pub struct TranscriptEntry<'a> {
     pub local: bool,
     /// Aggregate tool/reasoning group this entry belongs to.
     pub group: Option<Group<'a>>,
+    /// Proposed diff while editing, then the actual result until the next step.
+    pub(crate) preview_edit: bool,
     /// Queued prompt the server has accepted but not promoted to a turn yet.
     pub pending: bool,
     /// This prompt is visually packed against the previous user prompt.
@@ -118,8 +120,22 @@ pub struct TranscriptEntry<'a> {
 }
 
 impl TranscriptEntry<'_> {
+    /// A folded group keeps running calls visible, plus the most recent edit result.
+    pub(crate) fn preview_tool(&self) -> bool {
+        self.group.as_ref().is_some_and(|group| !group.finalized)
+            && matches!(self.entry, HistoryEntry::Effect(effect)
+                if !effect.is_terminal() || self.preview_edit)
+    }
+
+    fn preview_fold_key(&self) -> String {
+        format!("folded-edit-preview:{}", self.id)
+    }
+
     /// Whether the body shows: `expanded` flips the default, and questions and `!` commands default open.
     pub fn is_open(&self, expanded: &HashSet<String>) -> bool {
+        if self.preview_edit {
+            return expanded.is_empty() || !expanded.contains(&self.preview_fold_key());
+        }
         expanded.contains(self.id) != grouping::opens_unfolded(self.entry)
     }
 }
@@ -181,7 +197,11 @@ impl Transcript {
 
     /// Track the running turn; set through `App::set_active_turn`.
     pub fn set_active_turn(&mut self, turn: Option<String>) {
-        self.active_turn = turn;
+        if self.active_turn != turn {
+            self.active_turn = turn;
+            // A completed edit at the tail closes even without another history event.
+            self.next_rev += 1;
+        }
     }
 
     /// Most recent non-empty assistant text, for `/copy`, skipping hidden entries
@@ -591,6 +611,15 @@ impl Transcript {
             rev: stored.rev,
             local: stored.local,
             group,
+            preview_edit: !stored.local
+                && !stored.historical
+                && matches!(&stored.typed, HistoryEntry::Effect(effect)
+                    if effect.kind() == Some("file_edit")
+                        && self.active_turn.is_some()
+                        && stored.raw["turnId"].as_str() == self.active_turn.as_deref()
+                        && (!effect.is_terminal()
+                            || (effect.status() == Some("completed")
+                                && effect.success() && index + 1 == self.entries.len()))),
             pending: stored.pending,
             follows_user: stored.follows_user,
             followed_by_user: stored.followed_by_user,
@@ -646,7 +675,7 @@ impl Transcript {
         let (first_index, first_entry) = span.visible.first()?;
         let first = index == *first_index;
         let finalized = stored.local || stored.historical || !span.open;
-        let (running, kinds) = if first {
+        let (running, kinds, failed) = if first {
             let effects = span
                 .visible
                 .iter()
@@ -656,7 +685,7 @@ impl Transcript {
                 });
             grouping::count_kinds(effects, !finalized)
         } else {
-            (Vec::new(), Vec::new())
+            (Vec::new(), Vec::new(), 0)
         };
         Some(Group {
             key: format!("{}{}", grouping::KEY_PREFIX, first_entry.id),
@@ -668,6 +697,7 @@ impl Transcript {
             reasoning: span.reasoning,
             thinking: !finalized && span.thinking,
             hooks: span.hooks,
+            failed,
             elapsed_ms: span
                 .elapsed_ms
                 .filter(|&ms| first && finalized && ms >= 1_000),
@@ -834,7 +864,8 @@ impl Transcript {
             // An effect whose section has nothing to unfold gives a click nothing to reveal.
             Some(stored) => match &stored.typed {
                 HistoryEntry::Effect(effect) => {
-                    effect.has_body()
+                    grouping::has_edit_input(effect)
+                        || effect.has_body()
                         || stored
                             .attached_output
                             .as_deref()
@@ -864,6 +895,13 @@ impl Transcript {
             .get(id)
             .and_then(|&index| self.entries.get(index))
             .is_some_and(|stored| grouping::opens_unfolded(&stored.typed))
+    }
+
+    /// Ctrl+O closes the current previews without changing defaults for later edits.
+    pub(crate) fn close_edit_previews(&self, expanded: &mut HashSet<String>) {
+        for entry in self.lines().filter(|entry| entry.preview_edit) {
+            expanded.insert(entry.preview_fold_key());
+        }
     }
 
     /// Every toggle key Ctrl+O unfolds: each folded group plus each entry a click can

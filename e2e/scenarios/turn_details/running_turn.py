@@ -25,5 +25,5 @@ _RUNNING = [
 
 timeline: Timeline = [*worked_turn(), *_RUNNING, take_snapshot()]
 
-screen_contains = ("Worked for 1m 12s", "Checking the other tests.", "All green.")
+screen_contains = ("Worked for 1:12", "Checking the other tests.", "All green.")
 screen_excludes = ("Let me look at the test first.",)

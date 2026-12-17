@@ -67,7 +67,7 @@ timeline: Timeline = [
 screen_contains = (
     "Worked for 10s · 1 message",
     "◆ Goal set · Migrate every settings screen",
-    "Worked for 1m 2s · 2 tool calls",
+    "Worked for 1:02 · 2 tool calls",
     "✓ Goal complete · 40K tokens · 1m",
     "goal: Ship the release notes",
 )

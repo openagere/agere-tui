@@ -11,4 +11,4 @@ timeline: Timeline = [
     take_snapshot(),
 ]
 
-screen_excludes = ("> hi",)
+screen_excludes = ("❯ hi",)

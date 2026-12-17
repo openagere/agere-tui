@@ -13,5 +13,5 @@ _RAIL = "\x1b[<0;1;13M\x1b[<0;1;13m"
 
 timeline: Timeline = [*worked_turn(), _EXPAND, _RAIL]
 
-screen_rows = {10: "⏵ Worked for 1m 12s · 2 messages · 3 tool calls"}
+screen_rows = {10: "⏵ Worked for 1:12 · 2 messages · 3 tool calls"}
 screen_excludes = ("Let me look at the test first.",)

@@ -272,6 +272,7 @@ fn group_of(kinds: Vec<(&'static str, usize)>, reasoning: bool) -> Group<'static
         reasoning,
         thinking: false,
         hooks: 0,
+        failed: 0,
         elapsed_ms: None,
     }
 }
@@ -336,4 +337,37 @@ fn unknown_kinds_fall_back_to_generic_tool_labels() {
     assert_eq!(group.label(), "Called 2 tools");
     let group = running_group_of(vec![("custom_tool", 2)], false);
     assert_eq!(group.label(), "Calling 2 tools");
+}
+
+#[test]
+fn edit_preview_folds_do_not_change_the_settled_default() {
+    let mut transcript = Transcript::default();
+    transcript.set_active_turn(Some("turn".into()));
+    transcript.add(&json!({"entry": {
+        "id": "edit", "type": "effect", "turnId": "turn", "generationStatus": "in_progress",
+        "detail": {"kind": "file_edit", "input": {
+            "filePath": "test.rs", "changes": [{"oldString": "before", "newString": "after"}]
+        }},
+        "state": {"status": "running"}
+    }}));
+    let mut expanded = std::collections::HashSet::new();
+    assert!(transcript.entry_by_id("edit").unwrap().is_open(&expanded));
+    assert_eq!(transcript.toggle_fold(&mut expanded, "edit"), Some(false));
+    assert!(!transcript.entry_by_id("edit").unwrap().is_open(&expanded));
+    transcript.update(&json!({"entryId": "edit", "patch": [
+        {"op": "replace", "path": "/generationStatus", "value": "completed"},
+        {"op": "replace", "path": "/state", "value": {
+            "status": "completed", "output": {"oldString": "before", "newString": "after"}
+        }}
+    ]}));
+    assert!(!transcript.entry_by_id("edit").unwrap().is_open(&expanded));
+    assert!(
+        transcript
+            .entry_by_id("edit")
+            .unwrap()
+            .is_open(&Default::default())
+    );
+    transcript.set_active_turn(None);
+    assert!(!transcript.entry_by_id("edit").unwrap().is_open(&expanded));
+    assert_eq!(transcript.toggle_fold(&mut expanded, "edit"), Some(true));
 }

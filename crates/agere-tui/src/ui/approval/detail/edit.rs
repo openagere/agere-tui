@@ -5,7 +5,7 @@ use serde_json::Value;
 
 use super::window::{Builder, push_prefixed_wrapped};
 use super::{MAX_EAGER_DETAIL_BYTES, push_description, push_fields};
-use crate::server::{FileEditEffectOccurrence, FileEditEffectOutput};
+use crate::server::FileEditEffectOutput;
 use crate::ui::{theme, transcript::diff};
 
 pub(super) fn push(
@@ -23,7 +23,7 @@ pub(super) fn push(
             push_large_output(rows, output, width);
         }
     } else if edit_bytes(input) <= MAX_EAGER_DETAIL_BYTES {
-        if let Some(output) = edit_input(input) {
+        if let Some(output) = diff::edit_input(input) {
             push_diff(rows, &output, width);
         }
     } else {
@@ -47,38 +47,6 @@ fn push_diff(rows: &mut Builder, output: &FileEditEffectOutput, width: u16) {
             }
         }
     }
-}
-
-fn edit_input(input: &Value) -> Option<FileEditEffectOutput> {
-    let file = input
-        .get("filePath")
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .to_owned();
-    if let Some(changes) = input.get("changes").and_then(Value::as_array) {
-        let occurrences = changes
-            .iter()
-            .filter_map(|change| {
-                Some(FileEditEffectOccurrence {
-                    start_line: None,
-                    old_text: change.get("oldString")?.as_str()?.to_owned(),
-                    new_text: change.get("newString")?.as_str()?.to_owned(),
-                })
-            })
-            .collect::<Vec<_>>();
-        return (!occurrences.is_empty()).then_some(FileEditEffectOutput {
-            file,
-            old_string: None,
-            new_string: None,
-            occurrences,
-        });
-    }
-    Some(FileEditEffectOutput {
-        file,
-        old_string: Some(input.get("oldString")?.as_str()?.to_owned()),
-        new_string: Some(input.get("newString")?.as_str()?.to_owned()),
-        occurrences: Vec::new(),
-    })
 }
 
 fn edit_bytes(input: &Value) -> usize {

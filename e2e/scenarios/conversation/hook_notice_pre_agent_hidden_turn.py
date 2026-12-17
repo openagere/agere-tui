@@ -52,6 +52,6 @@ timeline: Timeline = [
 
 screen_contains = (
     "✗ [qa-gate] Blocked the scheduled tick",
-    f"> {_PROMPT}\n  └ ✓ [context] Added the PR checks",
+    f"❯ {_PROMPT}\n  └ ✓ [context] Added the PR checks",
 )
 screen_excludes = ("┝ ✗ [qa-gate]", "└ ✗ [qa-gate]")

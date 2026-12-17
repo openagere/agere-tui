@@ -256,18 +256,5 @@ pub fn min_width(app: &App) -> u16 {
     u16::try_from(widest).unwrap_or(u16::MAX)
 }
 
-/// `Ns`, then `NmNs`, then `NhNmNs`.
-pub(super) fn format_elapsed(seconds: u64) -> String {
-    if seconds < 60 {
-        return format!("{seconds}s");
-    }
-    let (minutes, secs) = (seconds / 60, seconds % 60);
-    if minutes < 60 {
-        return format!("{minutes}m{secs}s");
-    }
-    let (hours, mins) = (minutes / 60, minutes % 60);
-    format!("{hours}h{mins}m{secs}s")
-}
-
 #[cfg(test)]
 mod tests;

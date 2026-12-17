@@ -43,7 +43,7 @@ pub(super) fn push_edges(
         .filter(|_| railed)
         .map(|step| &step.details.key);
     let group = (value.group.as_ref())
-        .filter(|_| visible)
+        .filter(|_| visible && expansion.group)
         .map(|group| &group.key);
     push_outlines(outlines, rows, left, (rail, group));
 }

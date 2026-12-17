@@ -35,7 +35,7 @@ screen_rows = {
     11: "",
     12: "↳ also check the docs",
     13: "",
-    14: "⏵ Worked for 1m 2s · 1 tool call",
+    14: "⏵ Worked for 1:02 · 1 tool call",
     15: "",
     16: "  Fixed, and the docs match.",
 }

@@ -14,7 +14,7 @@ _ROW_2 = ((3, 10), (7, 10))
 _ROW_4 = (5, 12)
 
 clipboard_contains = ("row 2",)
-screen_contains = ("> summarize row 0", "  row 11")
+screen_contains = ("❯ summarize row 0", "  row 11")
 screen_excludes = ("[Pasted 74 characters]",)
 
 timeline: Timeline = [*sent_turn(), click(*_PLACEHOLDER), drag(*_ROW_2), click(*_ROW_4)]

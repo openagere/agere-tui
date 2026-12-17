@@ -8,7 +8,7 @@ from e2e.app_server.scenario import Timeline, advance
 typeahead = "fix the\rtests\r"
 
 request_methods = ("workspace/prompt/prepare",)
-screen_contains = ("> fix the", "tests", "On it.")
+screen_contains = ("❯ fix the", "tests", "On it.")
 
 timeline: Timeline = [
     advance(100),

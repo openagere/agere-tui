@@ -12,13 +12,10 @@ from e2e.app_server.scenario import Request
 from e2e.pty.screen import Cell, Snapshot
 
 _BRAILLE = re.compile(r"[\u2800-\u28ff]")
-# The pulse spinner alternates filled/hollow squares on an unsynced 100 ms clock,
-# so canonicalize the hollow frame to the filled one before comparing.
-_PULSE_HOLLOW, _PULSE_FILLED = "\u25a1", "\u25a0"
 # The loading hint's turn-elapsed counter (`Generating… (0s …` or `(0s)` alone)
-# is wall-clock, so a slower host renders `12s` or `1m5s` where a fast one
+# is wall-clock, so a slower host renders `12s` or `1:05` where a fast one
 # renders `0s`. Collapse it to a fixed-width `#s` so the golden is host-independent.
-_ELAPSED = re.compile(r"(?<=… \()(?:\d+h)?(?:\d+m)?\d+s(?=[ )])")
+_ELAPSED = re.compile(r"(?<=… \()(?:\d+s|\d+:\d{2}(?::\d{2})?)(?=[ )])")
 # Mask the update dialog's `<client version> → <latest>` digits so goldens
 # survive a version bump; the `semver → semver` lookahead keeps fixture
 # versions, IPs, and the pinned latest intact. The mask keeps the width, so a
@@ -175,7 +172,7 @@ def _collapse_elapsed(cells: list[Cell]) -> list[Cell]:
     if (match := _ELAPSED.search(text)) is None:
         return cells
     start, end = match.span()
-    counter = [replace(cells[start], character="#"), cells[end - 1]]
+    counter = [replace(cells[start], character=c) for c in "#s"]
     normalized = cells[:start] + counter + cells[end:]
     padding = replace(cells[-1], character=" ", hyperlink=None)
     return (normalized + [padding] * len(cells))[: len(cells)]
@@ -196,16 +193,6 @@ def _normalized_cells(
         for x, cell in enumerate(cell_row):
             if not keep_braille and _BRAILLE.match(cell.character):
                 row.append(Cell(" ", "default", "default", frozenset()))
-            elif cell.character == _PULSE_HOLLOW:
-                row.append(
-                    Cell(
-                        _PULSE_FILLED,
-                        cell.foreground,
-                        cell.background,
-                        cell.attrs,
-                        cell.hyperlink,
-                    )
-                )
             elif x in version_columns:
                 row.append(
                     Cell(

@@ -14,6 +14,6 @@ _SELECT = "\x1b[<0;1;8M\x1b[<32;60;13M\x1b[<0;60;13m"
 timeline: Timeline = [*worked_turn(), _SELECT]
 
 expected_clipboard = (
-    f"{PROMPT}\nWorked for 1m 12s · 2 messages · 3 tool calls\n"
+    f"{PROMPT}\nWorked for 1:12 · 2 messages · 3 tool calls\n"
     "Fixed: the token now refreshes before the retry."
 )

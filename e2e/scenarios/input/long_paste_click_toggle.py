@@ -14,7 +14,7 @@ _BESIDE_ROW_5 = (60, 13)
 _PROMPT_TEXT = (5, 8)
 
 
-screen_contains = ("> summarize [Pasted 74 characters]",)
+screen_contains = ("❯ summarize [Pasted 74 characters]",)
 screen_excludes = ("row 5",)
 
 timeline: Timeline = [

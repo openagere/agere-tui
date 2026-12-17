@@ -36,5 +36,5 @@ timeline: Timeline = [
     turn_completed(session_id=CLEARED_SESSION_ID),
 ]
 
-screen_contains = ("> fix the tests", "Fixing them.")
+screen_contains = ("❯ fix the tests", "Fixing them.")
 screen_excludes = ("Hi. What do you need?",)

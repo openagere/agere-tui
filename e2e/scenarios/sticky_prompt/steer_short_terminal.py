@@ -7,5 +7,5 @@ from scenarios.sticky_prompt.steer import STEERED_TURN
 
 timeline: Timeline = [resize(28, 120), *STEERED_TURN, take_snapshot()]
 
-screen_contains = ("> word001",)
+screen_contains = ("❯ word001",)
 screen_excludes = ("↳ also check the docs",)

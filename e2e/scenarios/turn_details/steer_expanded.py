@@ -17,7 +17,7 @@ screen_rows = {
     17: "",
     18: "↳ also check the docs",
     19: "",
-    20: "⏷ Worked for 1m 2s · 1 tool call",
+    20: "⏷ Worked for 1:02 · 1 tool call",
     23: "└ └ # Auth",
     24: "",
     25: "",

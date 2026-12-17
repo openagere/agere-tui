@@ -78,7 +78,7 @@ pub(super) fn build<'a>(
                 entry.rev,
                 entry_expanded,
                 entry.group.is_some(),
-                group_expanded,
+                group_expanded || entry.preview_tool(),
                 group_first,
                 entry.queue_header,
             )

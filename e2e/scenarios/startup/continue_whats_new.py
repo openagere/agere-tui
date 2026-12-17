@@ -23,7 +23,7 @@ Path(_home, "cache.toml").write_text(
 env = {"AGERE_HOME": _home, "AGERE_WHATS_NEW_DIR": os.fspath(WHATS_NEW_FIXTURE)}
 client_args = ("--continue",)
 
-screen_contains = ("> Continue the implementation", "Saved session restored.")
+screen_contains = ("❯ Continue the implementation", "Saved session restored.")
 screen_excludes = ("Release notes",)
 
 timeline: Timeline = ["x", take_snapshot()]

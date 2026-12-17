@@ -75,7 +75,7 @@ fn expanded_style() -> ratatui::style::Style {
     theme::text(theme::text_primary())
 }
 
-/// `⏵ Worked for 1m 12s · 2 messages · 3 tool calls` on one row, primary once unfolded.
+/// `⏵ Worked for 1:12 · 2 messages · 3 tool calls` on one row, primary once unfolded.
 fn push_header(lines: &mut LinkedLines, view: DetailsView<'_>, width: u16) {
     let style = match view.expanded {
         true => expanded_style(),

@@ -9,4 +9,4 @@ _PROMPT = " ".join(f"word{index:03d}" for index in range(1, 81))
 
 timeline: Timeline = [*turn(_PROMPT, tall_reply("a", 24)), take_snapshot()]
 
-screen_contains = ("> word001", "…")
+screen_contains = ("❯ word001", "…")

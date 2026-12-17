@@ -27,16 +27,16 @@ pub(super) fn push_compact_status(
     failed: bool,
     pulse_frame: usize,
 ) {
-    let (glyph, color) = if in_progress {
-        (pulse::glyph(pulse_frame).to_string(), theme::foreground())
+    let (glyph, style) = if in_progress {
+        (pulse::GLYPH, pulse::style(pulse_frame))
     } else if failed || text.starts_with("Error:") {
-        ("✕".to_string(), theme::error())
+        ("✕", theme::text(theme::error()))
     } else {
-        ("✓".to_string(), theme::status_ready())
+        ("✓", theme::text(theme::status_ready()))
     };
     lines.push_gap();
     lines.push(Line::from(vec![
-        Span::styled(format!("{glyph} "), theme::text(color)),
+        Span::styled(format!("{glyph} "), style),
         Span::styled(text.to_string(), theme::text(theme::foreground())),
     ]));
 }

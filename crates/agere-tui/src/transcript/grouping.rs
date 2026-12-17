@@ -26,6 +26,7 @@ pub struct Group<'a> {
     pub thinking: bool,
     /// Hook lines in the group: the header counts them when it has nothing else.
     pub hooks: usize,
+    pub failed: usize,
     /// How long the settled group took; `None` while a call has no result, off its first entry, under a second,
     /// or without a real end (no timestamps, or history rebuilt with each entry stamped once).
     pub elapsed_ms: Option<u64>,
@@ -52,6 +53,9 @@ impl Group<'_> {
             let noun = if self.hooks == 1 { "hook" } else { "hooks" };
             let verb = if self.finalized { "ran" } else { "running" };
             labels.push(format!("{verb} {} {noun}", self.hooks));
+        }
+        if self.failed > 0 {
+            labels.push(format!("{} failed", self.failed));
         }
         let mut label = labels.join(", ");
         if let Some(first) = label.get_mut(0..1) {
@@ -114,6 +118,20 @@ pub fn groups_with_tools(entry: &HistoryEntry) -> bool {
         }
         _ => false,
     }
+}
+
+/// A pending edit can show its proposed changes before there is a result body.
+pub(crate) fn has_edit_input(effect: &EffectEntry) -> bool {
+    if effect.is_terminal() || effect.kind() != Some("file_edit") {
+        return false;
+    }
+    let pair = |value: &Value| value["oldString"].is_string() && value["newString"].is_string();
+    effect
+        .input()
+        .is_some_and(|input| match input["changes"].as_array() {
+            Some(changes) => changes.iter().any(pair),
+            None => pair(input),
+        })
 }
 
 /// An `ask_user_question` call, which shows open by default.
@@ -229,15 +247,21 @@ pub fn label_kind(kind: Option<&str>) -> &str {
     }
 }
 
-/// Kinds in first-seen order, as `(running, settled)`: a live group's call runs until it settles.
+/// Kinds in first-seen order, as `(running, settled, failed count)`: a live group's call runs until it settles.
 pub(super) fn count_kinds<'a>(
     effects: impl Iterator<Item = &'a EffectEntry>,
     live: bool,
-) -> (KindCounts<'a>, KindCounts<'a>) {
+) -> (KindCounts<'a>, KindCounts<'a>, usize) {
+    let mut failed = 0;
     let mut running = KindCounts::new();
     let mut settled = KindCounts::new();
     let mut paths = HashSet::new();
     for effect in effects {
+        if effect.status() == Some("failed")
+            || (effect.status() == Some("completed") && !effect.success())
+        {
+            failed += 1;
+        }
         let kind = match effect.is_model_wait() {
             true => "wait",
             false => label_kind(effect.kind()),
@@ -252,7 +276,7 @@ pub(super) fn count_kinds<'a>(
             None => kinds.push((kind, 1)),
         }
     }
-    (running, settled)
+    (running, settled, failed)
 }
 
 /// The target of a call whose kind counts files (`read 2 files`).

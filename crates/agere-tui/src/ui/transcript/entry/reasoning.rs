@@ -17,17 +17,22 @@ pub(super) fn push_reasoning(
     pulse_frame: usize,
     width: u16,
 ) {
-    let marker = if in_progress {
-        pulse::glyph(pulse_frame).to_string()
-    } else if local {
-        "■".to_string()
+    let marker = if in_progress || local {
+        pulse::GLYPH.to_string()
     } else {
         expand_marker(expanded).to_string()
     };
     let label = if in_progress { "Thinking" } else { "Thought" };
     let style = theme::muted_style();
     lines.push(Line::from(vec![
-        Span::styled(format!("{marker} "), style),
+        Span::styled(
+            format!("{marker} "),
+            if in_progress {
+                pulse::style(pulse_frame)
+            } else {
+                style
+            },
+        ),
         Span::styled(label, style),
     ]));
     if !expanded {

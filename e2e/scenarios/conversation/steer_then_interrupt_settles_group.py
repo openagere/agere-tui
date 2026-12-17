@@ -25,4 +25,4 @@ timeline: Timeline = [
 ]
 
 screen_contains = ("⏵ Ran 2 commands",)
-screen_excludes = ("■ Running", "□ Running")
+screen_excludes = ("Running 1 command", "nh os build .")

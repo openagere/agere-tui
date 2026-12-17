@@ -22,20 +22,20 @@ fn copied(rows: &[&str]) -> String {
 
 #[test]
 fn the_prompt_marker_is_not_copied() {
-    assert_eq!(copied(&["> hello"]), "hello");
+    assert_eq!(copied(&["❯ hello"]), "hello");
 }
 
 #[test]
 fn a_wrapped_lone_closing_bracket_is_copied() {
-    assert_eq!(copied(&["> <tag path=\"x\"", "  >"]), "<tag path=\"x\"\n>");
+    assert_eq!(copied(&["❯ <tag path=\"x\"", "  >"]), "<tag path=\"x\"\n>");
 }
 
 #[test]
 fn a_quote_marker_opening_the_prompt_is_copied() {
-    assert_eq!(copied(&["> > quoted"]), "> quoted");
+    assert_eq!(copied(&["❯ > quoted"]), "> quoted");
 }
 
 #[test]
 fn a_wrapped_row_opening_with_a_lone_slash_is_copied() {
-    assert_eq!(copied(&["> cd", "  / tmp"]), "cd\n/ tmp");
+    assert_eq!(copied(&["❯ cd", "  / tmp"]), "cd\n/ tmp");
 }

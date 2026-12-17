@@ -13,8 +13,8 @@ use crate::server::MessageEntry;
 use crate::transcript::{FiredLoop, paste_key, split_loop_prompt};
 use crate::utils::text;
 
-/// The marker before a prompt's first row.
-pub(super) const PROMPT_MARKER: &str = "> ";
+/// The marker before a prompt's first row: the composer's own prefix.
+pub(super) const PROMPT_MARKER: &str = "❯ ";
 /// The marker before a steer's first row: it continues the running turn.
 pub(super) const STEER_MARKER: &str = "↳ ";
 
@@ -123,7 +123,7 @@ pub(super) fn push(
     collapsed
 }
 
-/// The pinned prompt cut to one row (a loop pins as `⏵ title`), the `steer` on one row, then the separator.
+/// The pinned prompt cut to one row (a loop pins as `⏵ title`), the `steer` on one row, then a gap.
 pub(in crate::ui::transcript) fn sticky(
     message: &MessageEntry,
     fired_loop: Option<&FiredLoop>,
@@ -158,7 +158,8 @@ pub(in crate::ui::transcript) fn sticky(
             None,
         );
     }
-    super::user::push_separator(&mut lines, width);
+    super::user::shade_prompt(&mut lines, 0, width);
+    lines.push_gap();
     lines
 }
 

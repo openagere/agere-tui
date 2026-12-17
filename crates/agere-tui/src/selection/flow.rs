@@ -12,13 +12,13 @@ use crate::selection::snap::snap;
 use crate::ui::theme;
 
 /// Leading chrome glyphs, each followed by its own padding column (body text may open with one too).
-const CHROME_GLYPHS: [&str; 4] = ["⏵", "⏷", "■", QUOTE_BAR];
+const CHROME_GLYPHS: [&str; 4] = ["⏵", "⏷", crate::ui::pulse::GLYPH, QUOTE_BAR];
 /// A markdown quote's bar, one per nesting level.
 const QUOTE_BAR: &str = "▌";
 /// Entry border glyphs, chrome only inside the entry's border columns: tool output often draws them too.
 const BORDER_GLYPHS: [&str; 2] = ["│", "└"];
-/// Prompt and settled markers, chrome only in the first column: deeper in, a wrapped `>` or `/ path` row is content.
-const MARKER_GLYPHS: [&str; 3] = [">", "/", "✓"];
+/// Prompt, quote and settled markers, chrome only in the first column: deeper in, a wrapped `❯` or `/ path` row is content.
+const MARKER_GLYPHS: [&str; 4] = ["❯", ">", "/", "✓"];
 const CHROME_WIDTH: u16 = 2;
 /// Assistant markdown is inset by two display-only cells. Selection starts
 /// after that inset but keeps any additional, content-owned indentation.

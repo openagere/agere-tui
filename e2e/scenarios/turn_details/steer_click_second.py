@@ -15,7 +15,7 @@ timeline: Timeline = [*steer_outside.timeline[:-1], _CLICK]
 screen_rows = {
     10: "⏵ Worked for 10s · 1 message · 1 tool call",
     12: "↳ also check the docs",
-    14: "⏷ Worked for 1m 2s · 1 tool call",
+    14: "⏷ Worked for 1:02 · 1 tool call",
     16: "└ ⏵ Ran cat docs/auth.md",
     17: "",
     18: "",

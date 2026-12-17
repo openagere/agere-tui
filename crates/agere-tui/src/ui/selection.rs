@@ -154,7 +154,7 @@ fn paint_row(buf: &mut Buffer, chat: Rect, style: Style, (y, x0, x1): RowSpan) {
 /// A folded group header row: its status indicator glyph at the row's first cell.
 fn is_group_header(buf: &Buffer, chat: Rect, y: u16) -> bool {
     buf.cell((chat.x, y))
-        .is_some_and(|cell| matches!(cell.symbol(), "⏵" | "⏷" | "■" | "□"))
+        .is_some_and(|cell| matches!(cell.symbol(), "⏵" | "⏷" | super::pulse::GLYPH))
 }
 
 /// Selected group-header label: selection text at 55% opacity, or SGR dim on ANSI themes.

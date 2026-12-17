@@ -12,7 +12,7 @@ handshake = TWO_HANDSHAKE
 _SECOND = (45, 8)
 
 
-screen_contains = ("> compare [Pasted 73 characters] with line 0", "  line 11")
+screen_contains = ("❯ compare [Pasted 73 characters] with line 0", "  line 11")
 screen_excludes = ("row 5",)
 
 timeline: Timeline = [

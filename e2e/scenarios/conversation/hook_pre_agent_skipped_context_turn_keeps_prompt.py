@@ -17,4 +17,4 @@ on_request = {"session/turn/enqueue": [_CONTEXT_SKIPPED]}
 
 timeline: Timeline = [f"{_PROMPT}\r"]
 
-screen_contains = (f"> {_PROMPT}",)
+screen_contains = (f"❯ {_PROMPT}",)

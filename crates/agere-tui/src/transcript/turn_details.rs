@@ -36,7 +36,7 @@ impl TurnDetails {
         (self.first..=self.last).contains(&index)
     }
 
-    /// `Worked for 1m 12s · 2 messages · 3 tool calls`, leaving out an unknown duration and zero counts.
+    /// `Worked for 1:12 · 2 messages · 3 tool calls`, leaving out an unknown duration and zero counts.
     pub fn label(&self) -> String {
         let counts = [(self.messages, "message"), (self.tools, "tool call")];
         let mut parts: Vec<String> = self.elapsed_ms.map(worked_for).into_iter().collect();
@@ -58,7 +58,7 @@ impl TurnDetails {
     }
 }
 
-/// `Worked for <1s`, `Worked for 12s`, `Worked for 1m 12s`, `Worked for 1h 2m 3s`.
+/// `Worked for <1s`, `Worked for 12s`, `Worked for 1:12`, `Worked for 1:02:03`.
 fn worked_for(elapsed_ms: u64) -> String {
     format!("Worked for {}", crate::utils::datetime::elapsed(elapsed_ms))
 }

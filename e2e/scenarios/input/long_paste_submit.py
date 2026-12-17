@@ -15,7 +15,7 @@ _BACKSPACE = "\x7f"
 request_methods = ("workspace/prompt/prepare",)
 handshake = HANDSHAKE
 
-screen_contains = ("> summarize [Pasted 74 characters]", "Twelve rows.")
+screen_contains = ("❯ summarize [Pasted 74 characters]", "Twelve rows.")
 screen_excludes = ("row 5",)
 
 # One Backspace after the placeholder removes it whole; the second paste then submits.

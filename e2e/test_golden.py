@@ -378,7 +378,7 @@ def test_svg_preserves_unicode_and_decorated_spaces(
     assert visible == expected
 
 
-@pytest.mark.parametrize("elapsed", ["12s", "1m5s", "2h1m0s"])
+@pytest.mark.parametrize("elapsed", ["1s", "59s", "1:00", "1:01", "2:01:00"])
 def test_elapsed_counter_normalizes_to_one_width(elapsed: str) -> None:
     def svg(counter: str) -> str:
         terminal = Terminal(40, 120)

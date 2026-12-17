@@ -26,7 +26,7 @@ timeline: Timeline = [*worked_turn(), *_RUNNING, "/sessions", "\r"]
 
 screen_contains = (
     "Sessions",
-    "Worked for 1m 12s",
+    "Worked for 1:12",
     "Checking the other tests.",
     "Ran pytest",
     "All green so far.",

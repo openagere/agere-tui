@@ -9,4 +9,4 @@ _CTRL_X = "\x18"
 
 timeline: Timeline = [*TURNS, resize(9, 120), HOME, _CTRL_X]
 
-screen_contains = ("> hi", "r rewind")
+screen_contains = ("❯ hi", "r rewind")

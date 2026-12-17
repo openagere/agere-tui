@@ -9,4 +9,4 @@ handshake = {"runtime/read": {"runtime": {"config": {"enableStickyPrompt": False
 
 timeline: Timeline = [*turn("hi", tall_reply("a", 24)), take_snapshot()]
 
-screen_excludes = ("> hi",)
+screen_excludes = ("❯ hi",)

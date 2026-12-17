@@ -103,7 +103,7 @@ fn running_header_wraps_long_lines_under_the_message_column() {
     let rows: Vec<String> = lines.lines().iter().map(ToString::to_string).collect();
     assert_eq!(rows.len(), 3, "{rows:?}");
     assert!(fits(&rows), "{rows:?}");
-    let hang = " ".repeat("■ Running ".chars().count());
+    let hang = " ".repeat(1 + " Running ".len());
     assert!(
         rows[1..].iter().all(|row| row.starts_with(&hang)),
         "{rows:?}"
