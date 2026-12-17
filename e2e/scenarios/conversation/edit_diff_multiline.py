@@ -29,7 +29,7 @@ timeline: Timeline = [
     edit_file("job.py", [(10, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     _EXPAND_EDIT,
     take_snapshot("step1"),
 ]

@@ -31,7 +31,7 @@ timeline: Timeline = [
     ask_user_question_added(_QUESTION),
     ask_user_question(_QUESTION),
     {"release": 6},
-    advance(1500),
+    advance(2500),
     _CLICK,
     take_snapshot("step2"),
 ]

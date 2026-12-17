@@ -21,6 +21,6 @@ timeline: Timeline = [
     # No start line: the gutter drops its line numbers.
     edit_file("unanchored.txt", [(None, "left\n", "right\n")]),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     take_snapshot("step0"),
 ]

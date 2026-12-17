@@ -10,7 +10,7 @@ timeline: Timeline = [
     turn_started(),
     user_msg("read file"),
     failed,
-    advance(1600),
+    advance(2600),
 ]
 
 screen_contains = ("missing.txt", "Error: Missing file")

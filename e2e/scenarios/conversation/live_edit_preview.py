@@ -56,7 +56,7 @@ timeline: Timeline = [
     take_snapshot(),
     {"release": 1},
     take_snapshot(),
-    advance(1500),
+    advance(2500),
     take_snapshot(),
     {"release": 2},
     take_snapshot(),

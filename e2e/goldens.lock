@@ -165,7 +165,7 @@ conversation/ask_user_question_tabs_ellipsis c774d4977819
 
 conversation/ask_user_question_tabs_wrap c774d4977819
 
-conversation/ask_user_question_transcript_click 22b5cb508dbf
+conversation/ask_user_question_transcript_click a9a6d818f8eb
 
 conversation/ask_user_question_wrap afd86506a98d
 
@@ -279,7 +279,7 @@ conversation/interrupt_marker_after_live_snapshot d94e6a75cdcb
 
 conversation/live_command_preview d180b109258d
 
-conversation/live_edit_preview d5ff9c96c17c
+conversation/live_edit_preview 2b7c06735af3
 
 conversation/multi_turn 6be49a45139d
 

@@ -20,6 +20,6 @@ timeline: Timeline = [
     read_file(_FILE, _CONTENT, num_lines=1),
     assistant_msg("The file contains a single line: 'hello world'."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     take_snapshot("step0"),
 ]

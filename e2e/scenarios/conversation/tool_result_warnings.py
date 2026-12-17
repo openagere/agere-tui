@@ -22,7 +22,7 @@ timeline: Timeline = [
         warnings=["File is 95% of the quota", "Cleanup recommended"],
     ),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     _CLICK,
     take_snapshot("step1"),
 ]

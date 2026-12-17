@@ -15,6 +15,6 @@ timeline: Timeline = [
     user_msg(_PROMPT),
     edit_file("greet.py", [(3, _OLD, _NEW)]),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     take_snapshot("step0"),
 ]

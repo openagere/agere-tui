@@ -42,7 +42,7 @@ timeline: Timeline = [
     edit_file("notes.py", [(1, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     _EXPAND_GROUP,
     _EXPAND_EDIT,
     _EXPAND_BASH,

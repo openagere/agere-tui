@@ -18,6 +18,6 @@ timeline: Timeline = [
     user_msg(_PROMPT),
     write_file(_PATH, "x = 1\n"),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     take_snapshot("step0"),
 ]

@@ -32,7 +32,7 @@ timeline: Timeline = [
     write_file("greet.py", _CONTENT),
     assistant_msg("Done."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     _click(11),
     _click(12),
     _click(17),

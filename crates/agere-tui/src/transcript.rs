@@ -31,7 +31,7 @@ pub use patch::apply_json_patch;
 pub use scheduled_loop::{FiredLoop, split_prompt as split_loop_prompt};
 pub use turn_details::{KEY_PREFIX as TURN_DETAILS_PREFIX, TurnDetails};
 
-const FILE_PREVIEW_DURATION_MS: u64 = 1500;
+const FILE_PREVIEW_DURATION_MS: u64 = 2500;
 
 #[derive(Default)]
 pub struct Transcript {

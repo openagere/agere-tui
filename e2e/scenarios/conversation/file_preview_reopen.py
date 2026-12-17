@@ -9,9 +9,9 @@ timeline: Timeline = [
     user_msg("read file"),
     read_file("large.txt", "\n".join(f"visible-row-{i}" for i in range(37)), 37),
     resize(65, 100),
-    advance(1500),
+    advance(2500),
     "\x0f",
-    advance(1600),
+    advance(2600),
 ]
 
 screen_contains = ("visible-row-0", "visible-row-36")

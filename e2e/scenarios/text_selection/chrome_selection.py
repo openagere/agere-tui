@@ -22,7 +22,7 @@ timeline: Timeline = [
     read_file("selection.txt", "visible tool result", num_lines=1),
     assistant_msg("Done."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     _HEADER_DRAG,
     take_snapshot("step1"),
 ]

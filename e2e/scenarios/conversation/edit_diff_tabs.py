@@ -23,6 +23,6 @@ timeline: Timeline = [
     edit_file("Makefile", [(16, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     take_snapshot("step0"),
 ]

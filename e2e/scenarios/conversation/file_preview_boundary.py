@@ -9,7 +9,7 @@ timeline: Timeline = [
     turn_started(),
     user_msg("read file"),
     read_file("limit.txt", "\n".join(f"row-{i}" for i in range(36)), 36),
-    advance(1400),
+    advance(2400),
 ]
 
 screen_contains = ("row-0", "row-35")

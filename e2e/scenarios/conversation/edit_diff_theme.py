@@ -23,7 +23,7 @@ timeline: Timeline = [
     edit_file("notes.txt", [(3, _OLD, _NEW)]),
     assistant_msg("Done."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     "/theme",
     "\r",
     "\x1b[B",

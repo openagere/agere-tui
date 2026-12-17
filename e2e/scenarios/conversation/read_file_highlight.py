@@ -23,6 +23,6 @@ timeline: Timeline = [
     user_msg(_PROMPT),
     read_file("app.py", _CONTENT, num_lines=2),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     _EXPAND_RESULT,
 ]

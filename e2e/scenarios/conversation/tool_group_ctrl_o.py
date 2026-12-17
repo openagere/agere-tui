@@ -25,7 +25,7 @@ timeline: Timeline = [
     read_file("notes.txt", "   1→a note", num_lines=1),
     assistant_msg("Done."),
     turn_completed(),
-    advance(1500),
+    advance(2500),
     "\x0f",
     "\x0f",
     take_snapshot("step2"),
