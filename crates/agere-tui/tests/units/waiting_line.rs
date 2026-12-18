@@ -68,17 +68,17 @@ fn a_wait_names_the_subagents_and_background_tasks_still_running() {
                 child("c", "idle")
             ]),
             json!([]),
-            "Waiting for 2 subagents…",
+            "Waiting for 2 subagents ⠄⠄⠄",
         ),
         (
             json!([]),
             json!([process("p", "running"), process("q", "completed")]),
-            "Waiting for 1 background task…",
+            "Waiting for 1 background task ⠄⠄⠄",
         ),
         (
             json!([child("a", "running")]),
             json!([process("p", "running"), process("q", "running")]),
-            "Waiting for 1 subagent and 2 background tasks…",
+            "Waiting for 1 subagent and 2 background tasks ⠄⠄⠄",
         ),
     ];
     for (children, processes, expected) in cases {
@@ -104,8 +104,7 @@ fn a_waiting_line_leads_with_the_spinner() {
         .lines()
         .find(|line| line.contains("Waiting"))
         .expect("a waiting line");
-    let head = row.chars().next().expect("a glyph");
-    assert!(('\u{2800}'..='\u{28ff}').contains(&head), "{row}");
+    assert!(row.starts_with("  \u{2800}⡀⡀⡀⡀ Waiting "), "{row}");
 }
 
 #[test]
@@ -120,18 +119,18 @@ fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_
     };
     let cases = [
         (
-            100,
-            "1 background task… (0s Esc/Ctrl+C to interrupt)",
+            104,
+            "1 background task ⠄⠄⠄ (0s Esc/Ctrl+C to interrupt)",
             "◐ 1 agent · ▪ 1 task",
         ),
         (
             80,
-            "Waiting… (0s Esc/Ctrl+C to interrupt)",
+            "Waiting ⠄⠄⠄ (0s Esc/Ctrl+C to interrupt)",
             "◐ 1 agent · ▪ 1 task",
         ),
-        (40, "Waiting… (0s)", "◐ 1 agent · ▪ 1 task"),
-        (35, "Waiting…  ", "◐ 1 agent · ▪ 1 task"),
-        (25, "Waiting…  ", "◐ 1 · ▪ 1"),
+        (44, "Waiting ⠄⠄⠄ (0s)", "◐ 1 agent · ▪ 1 task"),
+        (39, "Waiting ⠄⠄⠄  ", "◐ 1 agent · ▪ 1 task"),
+        (29, "Waiting ⠄⠄⠄  ", "◐ 1 · ▪ 1"),
     ];
     for (width, line, rail) in cases {
         let mut app = waiting();
@@ -142,7 +141,7 @@ fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_
     let mut tiny = waiting();
     let screen = rows(&render(12, 12, |frame| ui::draw(&mut tiny, frame))).join("\n");
     assert!(
-        screen.contains("Waiting…") && !screen.contains("(0s"),
+        screen.contains("Waiti ⠄⠄⠄") && !screen.contains("(0s"),
         "{screen}"
     );
     let app = waiting();
@@ -159,9 +158,9 @@ fn a_shortened_waiting_line_keeps_its_typing_note() {
     let approval: agere_tui::server::ApprovalCallback =
         serde_json::from_value(json!({"callbackId": "a", "detail": {"kind": "approval"}})).unwrap();
     app.approval.enqueue(approval).unwrap();
-    let screen = rows(&render(95, 12, |frame| ui::draw(&mut app, frame))).join("\n");
+    let screen = rows(&render(99, 12, |frame| ui::draw(&mut app, frame))).join("\n");
     assert!(
-        screen.contains("Waiting… (0s Esc/Ctrl+C to interrupt) typing detected, waiting…"),
+        screen.contains("Waiting ⠄⠄⠄ (0s Esc/Ctrl+C to interrupt) typing detected, waiting…"),
         "{screen}"
     );
 }
@@ -205,7 +204,7 @@ fn the_wait_is_hidden_and_its_group_reads_as_done() {
         !waiting.contains("Waiting for background work"),
         "{waiting}"
     );
-    assert!(waiting.contains("Waiting for 1 subagent…"), "{waiting}");
+    assert!(waiting.contains("Waiting for 1 subagent ⠄⠄⠄"), "{waiting}");
 }
 
 #[test]
@@ -268,7 +267,7 @@ fn a_notice_outside_any_turn_keeps_the_wait_live() {
     assert_eq!(group.label(), "Ran 2 subagents");
     let screen = screen(&mut app);
     assert!(!screen.contains("background work"), "{screen}");
-    assert!(screen.contains("Waiting for 1 subagent…"), "{screen}");
+    assert!(screen.contains("Waiting for 1 subagent ⠄⠄⠄"), "{screen}");
 }
 
 #[test]

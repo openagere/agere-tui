@@ -100,19 +100,54 @@ fn a_long_startup_error_wraps_so_its_closing_hint_is_visible() {
 }
 
 #[test]
-fn the_wipe_front_outshines_every_ramp_step() {
-    let anim = super::LoadingAnim {
-        progress: 2,
-        ..Default::default()
-    };
-    let highlight = crate::ui::theme::LOADING_HIGHLIGHT;
-    assert_eq!(anim.color_at(0), highlight);
-    assert_eq!(anim.color_at(1), highlight);
-    assert_eq!(
-        anim.color_at(2),
-        crate::ui::theme::LOADING_GRADIENT[anim.color_index]
+fn wave_retraces_its_path_without_moving_the_label() {
+    let mut anim = super::LoadingAnim::default();
+    // At 1.3x, 500 ticks cover exactly 13 round trips.
+    let frames: Vec<_> = (0..=500)
+        .map(|_| {
+            let row = ratatui::text::Line::from(anim.spans("Running command", 80));
+            assert_eq!(row.width(), 26);
+            anim.tick();
+            row
+        })
+        .collect();
+    for (outward, returning) in frames.iter().zip(frames.iter().rev()) {
+        assert_eq!(outward.spans[5..], returning.spans[5..]);
+    }
+    assert_ne!(frames[0].spans[..5], frames[500].spans[..5]);
+    assert!(
+        frames[0]
+            .to_string()
+            .starts_with("\u{2800}⡀⡀⡀⡀ Running command")
     );
-    assert!(!crate::ui::theme::LOADING_GRADIENT.contains(&highlight));
+    assert!(frames[3].to_string().starts_with("⡆⡄"));
+    assert!(frames[8].to_string().contains("⡆ Running command"));
+    assert!(frames[19].to_string().ends_with("⠁ "));
+    assert!(frames[250].to_string().ends_with("⠄⠂⠁ "));
+    for width in 26..=29 {
+        assert_eq!(super::inset(&frames[0], width), (width - 26).min(2));
+    }
+}
+
+#[test]
+fn loading_keeps_three_moving_dots_and_no_repeated_ellipsis() {
+    let mut anim = super::LoadingAnim::default();
+    let mut heights = std::collections::HashSet::new();
+    for _ in 0..50 {
+        for label in ["正在生成...", "正在生成…", "正在生成很长的内容"] {
+            let spans = anim.spans(label, 15);
+            let row = ratatui::text::Line::from(spans);
+            assert_eq!(row.width(), 15);
+            let text = row.to_string();
+            assert!(text.contains(" 正在生成 "), "{text}");
+            let dots = text.split_whitespace().last().unwrap();
+            assert_eq!(dots.chars().count(), 3);
+            assert!(dots.chars().all(|c| "⠁⠂⠄".contains(c)));
+            heights.insert(dots.to_owned());
+        }
+        anim.tick();
+    }
+    assert!(heights.len() > 3);
 }
 
 mod easter_eggs {
@@ -202,7 +237,11 @@ mod easter_eggs {
         anim.set_label(THINKING_LOADING_STATUS);
         assert_eq!(anim.shown(), egg);
         assert_eq!(anim.label(), THINKING_LOADING_STATUS);
-        assert_eq!(anim.total_elements(), egg.chars().count() + 2);
+        assert!(
+            ratatui::text::Line::from(anim.spans(anim.shown(), 200))
+                .to_string()
+                .contains(egg)
+        );
 
         anim.set_label(RETRYING_LOADING_STATUS);
         assert_eq!(anim.shown(), RETRYING_LOADING_STATUS);
@@ -233,7 +272,7 @@ mod easter_eggs {
         let egg = hatched(&mut app.view.loading, DEFAULT_LOADING_STATUS);
         let spans = super::super::line::spans(&app, 200).expect("a loading line");
         let text: String = spans.iter().map(|span| span.content.as_ref()).collect();
-        assert!(text.contains(&format!("{egg}…")), "{text}");
+        assert!(text.contains(&format!("{egg} ")), "{text}");
         assert!(!text.contains(DEFAULT_LOADING_STATUS), "{text}");
     }
 
@@ -253,17 +292,23 @@ mod easter_eggs {
         let longer = (egg.chars().count() - DEFAULT_LOADING_STATUS.len()) as u16;
         let drawn = super::super::line::spans(&app, 200).expect("a loading line");
         assert_eq!(super::super::spans_width(&drawn), natural + longer);
-        let width = natural + longer - 1;
+        for saved in 1..=3 {
+            let compact = super::super::line::spans(&app, natural + longer - saved).unwrap();
+            let row = ratatui::text::Line::from(compact);
+            assert!(row.to_string().contains(egg));
+            assert_eq!(row.width(), usize::from(natural + longer - saved));
+        }
+        let width = natural + longer - 4;
         let spans = super::super::line::spans(&app, width).expect("a loading line");
         let text: String = spans.iter().map(|span| span.content.as_ref()).collect();
         assert!(
-            text.contains(&format!("{DEFAULT_LOADING_STATUS}…")),
+            text.contains(&format!("{DEFAULT_LOADING_STATUS} ")),
             "{text}"
         );
         assert_eq!(super::super::rows(&app, width), 1);
         let wide = super::super::line::spans(&app, natural + longer).expect("a loading line");
         let text: String = wide.iter().map(|span| span.content.as_ref()).collect();
-        assert!(text.contains(&format!("{egg}…")), "{text}");
+        assert!(text.contains(&format!("{egg} ")), "{text}");
     }
 
     #[test]
@@ -289,7 +334,7 @@ mod easter_eggs {
                 break egg;
             }
         };
-        let width = 3 + DEFAULT_LOADING_STATUS.len() as u16 + 2;
+        let width = DEFAULT_LOADING_STATUS.len() as u16 + 8;
         let spans = super::super::line::spans(&app, width).expect("a loading line");
         let text: String = spans.iter().map(|span| span.content.as_ref()).collect();
         assert!(!text.contains(egg), "{text}");
@@ -297,30 +342,16 @@ mod easter_eggs {
     }
 
     #[test]
-    fn the_plain_fallback_keeps_the_wipe_moving_across_its_own_label() {
+    fn the_plain_fallback_keeps_the_same_animation_phase() {
         let mut app = App::default();
         app.session.status = Status::Generating {
             since: crate::clock::now(),
         };
-        let egg = loop {
-            let egg = hatched(&mut app.view.loading, DEFAULT_LOADING_STATUS);
-            if egg.chars().count() > DEFAULT_LOADING_STATUS.len() + 8 {
-                break egg;
-            }
-        };
-        let plain_elements = DEFAULT_LOADING_STATUS.len() + 2;
-        assert!(
-            app.view.loading.total_elements() > plain_elements + 1,
-            "{egg}"
-        );
-        app.view.loading.progress = plain_elements + 1;
-        let width = 3 + DEFAULT_LOADING_STATUS.len() as u16 + 2;
-        let spans = super::super::line::spans(&app, width).expect("a loading line");
-        let ellipsis = spans
-            .iter()
-            .find(|span| span.content.starts_with('…'))
-            .expect("the ellipsis");
-        let current = crate::ui::theme::LOADING_GRADIENT[app.view.loading.color_index];
-        assert_eq!(ellipsis.style.fg, Some(current));
+        app.view.loading.set_label(DEFAULT_LOADING_STATUS);
+        app.view.loading.egg = Some("A much longer loading label");
+        app.view.loading.frame = 16;
+        let width = DEFAULT_LOADING_STATUS.len() as u16 + 8;
+        let spans = super::super::line::spans(&app, width).unwrap();
+        assert!(spans.starts_with(&app.view.loading.spans(DEFAULT_LOADING_STATUS, width)));
     }
 }

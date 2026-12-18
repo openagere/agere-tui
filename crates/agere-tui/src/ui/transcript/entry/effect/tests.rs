@@ -18,6 +18,7 @@ fn rows(message: &str, suffix: &str, expanded: bool) -> Vec<String> {
     }))
     .unwrap();
     let view = EffectView {
+        group_marker: None,
         index: 0,
         rev: 0,
         in_progress: false,
@@ -86,6 +87,7 @@ fn running(message: &str, suffix: &str) -> LinkedLines {
     }))
     .unwrap();
     let view = EffectView {
+        group_marker: None,
         index: 0,
         rev: 0,
         in_progress: true,

@@ -10,5 +10,5 @@ handshake = {"session/resume": RESUMED}
 on_request = ON_REQUEST
 timeline: Timeline = []
 
-screen_contains = ("User input required…", "│ Which color?", "│   1. Red")
-screen_excludes = ("Generating…",)
+screen_contains = ("User input required", "│ Which color?", "│   1. Red")
+screen_excludes = ("Generating",)

@@ -12,7 +12,7 @@ mod registry;
 pub(crate) mod syntax;
 
 pub use context::{context_buffer, context_palette, context_track};
-pub use fixed::{LOADING_GRADIENT, LOADING_HIGHLIGHT, ORANGE};
+pub use fixed::ORANGE;
 pub use markdown::{
     code_plain, md_accent, md_code_inline, md_fence_border, md_heading, md_keyline, md_link,
     md_table_header, md_widget_code_inline, md_widget_fence_bg, md_widget_marker,

@@ -5,7 +5,7 @@ use std::time::Duration;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::Span;
 
-use super::{LoadingAnim, failure, hint};
+use super::{failure, hint};
 use crate::app::{App, Status};
 use crate::hints::Hint;
 use crate::utils::datetime::elapsed_seconds;
@@ -43,13 +43,7 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
     // shows the subagent's own status instead (Running / Waiting for input).
     if let Some(child) = app.subagents.viewed_child() {
         let status = crate::subagents::subagent_loading_status(child.status)?;
-        let anim = &app.view.loading;
-        let color = |pos: usize| Style::default().fg(anim.color_at(pos));
-        return Some(vec![
-            Span::styled(anim.snake.render(), color(0)),
-            Span::raw(" "),
-            Span::styled(status.to_owned(), color(1)),
-        ]);
+        return Some(app.view.loading.spans(status, width.unwrap_or(u16::MAX)));
     }
     if failure::rows(app, width.unwrap_or(0)) > 0 {
         return None;
@@ -84,12 +78,13 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
         (None, true) => anim.shown(),
         (None, false) => anim.label(),
     };
-    // The wipe runs over the anim's own label; a label drawn in its place stretches onto it.
-    let wiped = match (&wait_label, show_egg) {
-        (None, true) => 1,
-        _ => anim.total_elements(),
+    let available = width.filter(|&w| w > 0).unwrap_or(u16::MAX);
+    let limit = if waiting || (show_egg && anim.egg.is_some()) {
+        u16::MAX
+    } else {
+        available
     };
-    let mut spans = gradient_head(anim, label, wiped);
+    let mut spans = anim.spans(label, limit);
 
     // Background slash commands have no timer or controls; manual shell commands do.
     // Startup offers no turn interruption; the queue header carries its cancellation.
@@ -122,29 +117,40 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
     match (waiting, width) {
         (true, Some(width)) => Some(shrink(
             spans,
-            gradient_head(anim, "Waiting", anim.total_elements()),
+            anim.spans("Waiting", available),
             &timer,
             &hints,
             note,
             width,
         )),
+        (false, Some(width)) => {
+            fit_bars(&mut spans, width);
+            Some(spans)
+        }
         _ => Some(spans),
     }
 }
 
-/// Snake spinner, then `label` and `… ` in the moving gradient, its wipe stretched from `wiped` positions onto the drawn width.
-fn gradient_head(anim: &LoadingAnim, label: &str, wiped: usize) -> Vec<Span<'static>> {
-    let drawn = label.chars().count() + 2;
-    let color = |pos: usize| Style::default().fg(anim.color_at(pos * wiped.max(drawn) / drawn));
-    let mut spans = vec![Span::styled(anim.snake.render(), color(0)), Span::raw(" ")];
-    for (i, ch) in label.chars().enumerate() {
-        spans.push(Span::styled(ch.to_string(), color(1 + i)));
+/// Shorten the wave before wrapping a timer or dropping a hint.
+fn fit_bars(spans: &mut Vec<Span<'static>>, width: u16) -> bool {
+    let excess = super::spans_width(spans).saturating_sub(width) as usize;
+    if excess == 0 {
+        return true;
     }
-    spans.push(Span::styled("… ", color(1 + label.chars().count())));
-    spans
+    let bars = spans.iter().take_while(|s| s.content != " ").count();
+    if bars < excess + 2 {
+        return false;
+    }
+    // Sample the whole wave so both endpoints survive on narrow rows.
+    let remaining = bars - excess;
+    for i in 0..remaining {
+        spans.swap(i, i * (bars - 1) / (remaining - 1));
+    }
+    spans.drain(remaining..bars);
+    true
 }
 
-/// A waiting line too wide for `width` first reads `Waiting…`, then drops its typing note, its hints, then its timer: it never wraps.
+/// A waiting line too wide for `width` first reads `Waiting`, then drops its typing note, its hints, then its timer: it never wraps.
 fn shrink(
     full: Vec<Span<'static>>,
     short: Vec<Span<'static>>,
@@ -159,9 +165,8 @@ fn shrink(
         spans.extend(note);
         spans
     };
-    let fits = |spans: &Vec<Span>| super::spans_width(spans) <= width;
     [full, with(hints, note), with(hints, None), with(&[], None)]
         .into_iter()
-        .find(fits)
+        .find_map(|mut line| fit_bars(&mut line, width).then_some(line))
         .unwrap_or(short)
 }

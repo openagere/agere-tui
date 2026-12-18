@@ -13,5 +13,5 @@ _QUESTION = {
 }
 timeline: Timeline = switch_after(ask_user_question([_QUESTION], session_id=SESSION_ID))
 
-screen_contains = ("Generating…",)
-screen_excludes = ("User input required…", "Which color?")
+screen_contains = ("Generating",)
+screen_excludes = ("User input required", "Which color?")

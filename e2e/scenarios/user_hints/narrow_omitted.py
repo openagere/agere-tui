@@ -9,7 +9,7 @@ _TIP = "Run `/branch` to fork this conversation into a new session without chang
 
 env = {"AGERE_REPLAY_USER_HINT": _TIP}
 
-screen_contains = ("Generating…",)
+screen_contains = ("Generating",)
 screen_excludes = ("Tip:",)
 
 timeline: Timeline = [

@@ -7,7 +7,7 @@ from e2e.app_server.scenario import Timeline
 
 env = {"AGERE_REPLAY_EASTER_EGG": "Eating a chocolatine"}
 
-screen_contains = ("Eating a chocolatine…",)
+screen_contains = ("Eating a chocolatine ⠄⠄⠄",)
 screen_excludes = ("Generating",)
 
 timeline: Timeline = ["hi\r", turn_started(), user_msg("hi"), {"release": 3}]

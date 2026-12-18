@@ -7,7 +7,7 @@ from e2e.app_server.scenario import Timeline
 
 env = {"AGERE_REPLAY_EASTER_EGG": "Eating a chocolatine"}
 
-screen_contains = ("Running command…",)
+screen_contains = ("Running command",)
 screen_excludes = ("Eating a chocolatine", "Generating")
 
 timeline: Timeline = [

@@ -11,5 +11,5 @@ timeline: Timeline = switch_after(
     tool_approval("bash", "shell", {"command": "echo hello"})
 )
 
-screen_contains = ("Generating…",)
+screen_contains = ("Generating",)
 screen_excludes = ("Waiting for approval", "echo hello")

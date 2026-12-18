@@ -7,7 +7,7 @@ from e2e.app_server.scenario import Timeline, resize
 
 env = {"AGERE_REPLAY_EASTER_EGG": "Eating a pain au chocolat"}
 
-screen_contains = ("Generating…",)
+screen_contains = ("Generating",)
 screen_excludes = ("Eating a pain au chocolat",)
 
 timeline: Timeline = [
@@ -15,5 +15,5 @@ timeline: Timeline = [
     turn_started(),
     user_msg("hi"),
     {"release": 3},
-    resize(30, 46),
+    resize(30, 48),
 ]

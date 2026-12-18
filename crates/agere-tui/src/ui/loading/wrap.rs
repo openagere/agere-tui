@@ -3,11 +3,11 @@
 use ratatui::text::{Line, Span};
 use unicode_width::UnicodeWidthStr;
 
-/// Where a row may start: a ` · ` separator, an opening ` · ` or ` typing` note, or the `(` opening the timer right after the label's `… `.
+/// Where a row may start: a ` · ` separator, an opening ` · ` or ` typing` note, or the `(` opening the timer right after the dots.
 fn breaks_before(span: &Span, after_label: bool) -> bool {
     span.content.starts_with(" · ")
         || span.content.starts_with(" typing")
-        || (after_label && span.content.starts_with('('))
+        || (after_label && span.content.len() > 1 && span.content.starts_with('('))
 }
 
 /// The spans laid out in rows of at most `width` columns, breaking only where [`breaks_before`] allows.
@@ -18,7 +18,7 @@ pub(super) fn rows(spans: Vec<Span<'static>>, width: u16) -> Vec<Line<'static>> 
         if breaks_before(&span, after_label) {
             units.push(Vec::new());
         }
-        after_label = span.content.ends_with("… ");
+        after_label = span.content.ends_with(' ');
         if let Some(unit) = units.last_mut() {
             unit.push(span);
         }

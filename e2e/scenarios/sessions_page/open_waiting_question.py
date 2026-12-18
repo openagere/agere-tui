@@ -15,5 +15,5 @@ handshake = {
 on_request = ON_REQUEST
 timeline: Timeline = ["/sessions", "\r", "\x1b[B", "\r"]
 
-screen_contains = ("User input required…", "│ Which color?")
-screen_excludes = ("Generating…",)
+screen_contains = ("User input required", "│ Which color?")
+screen_excludes = ("Generating",)

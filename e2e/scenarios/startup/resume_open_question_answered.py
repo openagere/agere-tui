@@ -12,4 +12,4 @@ on_request = ON_REQUEST
 request_methods = {"callback/result"}
 timeline: Timeline = ["\r"]
 
-screen_excludes = ("│ Which color?", "User input required…")
+screen_excludes = ("│ Which color?", "User input required")

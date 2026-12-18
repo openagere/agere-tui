@@ -34,7 +34,7 @@ client_args = ("--resume", _SAVED)
 timeline: Timeline = [take_snapshot()]
 
 screen_contains = (
-    "Waiting for background work…",
+    "Waiting for background work",
     "Esc/Ctrl+C to interrupt",
     "❯ Send a message to steer",
 )

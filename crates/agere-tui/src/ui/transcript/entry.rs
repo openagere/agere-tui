@@ -123,6 +123,10 @@ fn render_entry(
                 &mut content,
                 effect,
                 EffectView {
+                    group_marker: entry
+                        .group
+                        .as_ref()
+                        .map(|_| if expansion.group { "▪" } else { "└" }),
                     index: entry.index,
                     rev: entry.rev,
                     in_progress,

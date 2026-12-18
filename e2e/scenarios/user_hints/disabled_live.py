@@ -11,7 +11,7 @@ _update["params"]["runtime"]["config"]["enableUserHints"] = False
 
 env = {"AGERE_REPLAY_USER_HINT": _TIP}
 
-screen_contains = ("Generating…",)
+screen_contains = ("Generating",)
 screen_excludes = ("Tip:",)
 
 timeline: Timeline = [

@@ -137,9 +137,11 @@ fn loader(app: &App, f: &mut Frame, area: Rect) {
         true => "Starting Agere",
         false => "Loading sessions",
     };
-    let line = ratatui::text::Line::from(app.view.loading.spans(label, "…"));
+    let line = ratatui::text::Line::from(app.view.loading.spans(label, area.width));
     let y = area.bottom().saturating_sub(1).max(area.y);
-    f.buffer_mut().set_line(area.x, y, &line, area.width);
+    let pad = crate::ui::loading::inset(&line, area.width);
+    f.buffer_mut()
+        .set_line(area.x + pad, y, &line, area.width - pad);
 }
 
 /// A group header: its label cut to leave room for the count, never past the row.

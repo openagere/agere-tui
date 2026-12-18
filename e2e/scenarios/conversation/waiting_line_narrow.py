@@ -1,4 +1,4 @@
-"""A narrow waiting line reads `Waiting…`, then drops its hints and timer, before the subagents chip shrinks."""
+"""A narrow waiting line reads `Waiting`, then drops its hints and timer, before the subagents chip shrinks."""
 
 from __future__ import annotations
 
@@ -27,4 +27,4 @@ timeline: Timeline = [
     take_snapshot(),
 ]
 
-screen_contains = ("Waiting… (", "◐ 1 agent")
+screen_contains = ("Waiting ", "◐ 1 agent")

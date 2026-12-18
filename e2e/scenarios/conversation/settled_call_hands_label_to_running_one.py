@@ -21,4 +21,4 @@ timeline: Timeline = [
 ]
 
 screen_contains = ("Running command",)
-screen_excludes = ("Searching the web…", "Generating")
+screen_excludes = ("Searching the web", "Generating")

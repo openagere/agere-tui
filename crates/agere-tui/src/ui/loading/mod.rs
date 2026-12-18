@@ -4,7 +4,6 @@ pub mod easter_eggs;
 pub mod failure;
 mod hint;
 mod line;
-mod snake;
 mod wrap;
 
 pub(crate) use hint::queue as queue_hints;
@@ -15,10 +14,11 @@ use crate::clock::UiInstant;
 
 use ratatui::Frame;
 use ratatui::layout::Rect;
-use ratatui::style::{Color, Style};
+use ratatui::style::Style;
 use ratatui::text::{Line, Span};
+use unicode_segmentation::UnicodeSegmentation;
+use unicode_width::UnicodeWidthStr;
 
-use self::snake::Snake;
 use super::rng::Rng;
 use super::theme;
 use crate::app::App;
@@ -40,7 +40,7 @@ pub const SHELL_LOADING_STATUS: &str = "Running command";
 
 /// Spinner glyph + label gradient state, recreated at the start of each turn.
 pub struct LoadingAnim {
-    snake: Snake,
+    frame: usize,
     /// Current label text (`Generating`/`Thinking`), mirroring `_base_status`.
     label: String,
     /// An easter egg shown in place of `label`, rolled whenever `label` changes.
@@ -55,18 +55,12 @@ pub struct LoadingAnim {
     paused_total: Duration,
     /// When the elapsed counter was paused, or `None` while it runs.
     pause_start: Option<UiInstant>,
-    /// Index into `theme::LOADING_GRADIENT` of the current base color.
-    color_index: usize,
-    /// Wipe direction through the palette: +1 up, -1 down. Ping-pongs at the ends.
-    direction: i32,
-    /// How many leading positions have flipped to the next color this cycle.
-    progress: usize,
 }
 
 impl Default for LoadingAnim {
     fn default() -> Self {
         let mut anim = Self {
-            snake: Snake::default(),
+            frame: 0,
             label: String::new(),
             egg: None,
             eggs: easter_eggs::mode(),
@@ -75,9 +69,6 @@ impl Default for LoadingAnim {
             label_before_action_required: None,
             paused_total: Duration::default(),
             pause_start: None,
-            color_index: 0,
-            direction: 1,
-            progress: 0,
         };
         anim.assign(DEFAULT_LOADING_STATUS);
         anim
@@ -153,48 +144,101 @@ impl LoadingAnim {
         running.saturating_sub(self.paused_total)
     }
 
-    /// Colored positions: the spinner (0), each label char, then the ellipsis.
-    fn total_elements(&self) -> usize {
-        1 + self.shown().chars().count() + 1
-    }
-
-    /// Advance one tick: step the snake and the gradient wipe front.
     pub fn tick(&mut self) {
-        self.snake.tick();
-        self.progress += 1;
-        if self.progress > self.total_elements() {
-            self.color_index = (self.color_index as i32 + self.direction) as usize;
-            let last = theme::LOADING_GRADIENT.len() - 1;
-            if !(0 < self.color_index && self.color_index < last) {
-                self.direction = -self.direction;
-            }
-            self.progress = 0;
-        }
+        self.frame = self.frame.wrapping_add(1);
     }
 
-    /// The spinner and `label` in this animation's moving gradient, one span
-    /// per character, then `suffix` (`…`, or `… ` before more of the line).
-    pub fn spans(&self, label: &str, suffix: &str) -> Vec<Span<'static>> {
-        let color = |pos: usize| Style::default().fg(self.color_at(pos));
-        let mut spans = vec![Span::styled(self.snake.render(), color(0)), Span::raw(" ")];
-        for (i, ch) in label.chars().enumerate() {
-            spans.push(Span::styled(ch.to_string(), color(1 + i)));
+    pub fn spans(&self, label: &str, width: u16) -> Vec<Span<'static>> {
+        let label = label
+            .trim_end()
+            .trim_end_matches('…')
+            .trim_end_matches("...")
+            .trim_end();
+        let width = usize::from(width);
+        let bars = width.saturating_sub(label.width() + 6).clamp(1, 5);
+        let mut room = width.saturating_sub(6 + bars);
+        let mut visible = "";
+        for (i, g) in label.grapheme_indices(true) {
+            let Some(left) = room.checked_sub(g.width()) else {
+                break;
+            };
+            room = left;
+            visible = &label[..i + g.len()];
         }
-        spans.push(Span::styled(
-            suffix.to_owned(),
-            color(1 + label.chars().count()),
-        ));
+        let visible = visible.trim_end_matches(['.', '…', ' ']);
+        // Advance 130 ms along the original curve per 100 ms UI tick.
+        const CYCLE_MS: usize = 5000;
+        let elapsed = self.frame.wrapping_mul(130) % CYCLE_MS;
+        let phase = (elapsed.min(CYCLE_MS - elapsed) as f32 - 400.0) / 70.0;
+        let mut spans = Vec::with_capacity(visible.len() + 11);
+        const BEATS: [(usize, f32); 5] = [(7, 0.05), (9, 0.55), (6, 0.21), (8, 0.86), (7, 0.45)];
+        for (i, &(rate, offset)) in BEATS.iter().take(bars).enumerate() {
+            let beat = ((self.frame % 77 * rate) as f32 / 77.0 + offset).fract();
+            let energy = 0.24 + 0.76 * crest(beat, 0.28, 0.28) + 0.38 * crest(beat, 0.70, 0.24);
+            let peak = 10.0 * i as f32 / (bars - 1).max(1) as f32;
+            let glow = crest(phase, peak, 5.2);
+            let height = glow + (1.0 - glow) * 0.55 * energy;
+            let brightness = glow + (1.0 - glow) * (0.30 + 0.30 * energy);
+            let bar = LEVELS[(height * 3.0).round() as usize];
+            spans.push(Span::styled(bar, light(brightness)));
+        }
+        spans.push(Span::raw(" "));
+        let length = visible.width().saturating_sub(1).max(1) as f32;
+        let mut x = 0;
+        for g in visible.graphemes(true) {
+            let columns = g.width();
+            let center = x as f32 + columns.saturating_sub(1) as f32 / 2.0;
+            let glow = crest(phase, 12.0 + 12.0 * center / length, 4.2);
+            spans.push(Span::styled(g.to_owned(), light(0.55 + 0.45 * glow)));
+            x += columns;
+        }
+        spans.push(Span::raw(" "));
+        for peak in [26.0, 28.0, 30.0] {
+            let height = crest(phase, peak, 5.0);
+            let dot = ["⠄", "⠂", "⠁"][(height * 2.0).round() as usize];
+            spans.push(Span::styled(dot, light(0.33 + 0.67 * height)));
+        }
+        spans.push(Span::raw(" "));
         spans
     }
+}
 
-    /// The color for a position: before the wipe front shows the highlight.
-    fn color_at(&self, pos: usize) -> Color {
-        if pos < self.progress {
-            theme::LOADING_HIGHLIGHT
-        } else {
-            theme::LOADING_GRADIENT[self.color_index]
-        }
+const LEVELS: [&str; 4] = ["\u{2800}", "⡀", "⡄", "⡆"];
+
+/// Use spare columns only, after wrapping and status chip layout.
+pub(super) fn inset(line: &Line, width: u16) -> u16 {
+    if line
+        .spans
+        .first()
+        .is_some_and(|s| LEVELS.contains(&s.content.as_ref()))
+    {
+        usize::from(width).saturating_sub(line.width()).min(2) as u16
+    } else {
+        0
     }
+}
+
+fn crest(phase: f32, peak: f32, radius: f32) -> f32 {
+    let distance = (phase - peak).abs() / radius;
+    if distance >= 1.0 {
+        return 0.0;
+    }
+    0.5 + 0.5 * (distance * std::f32::consts::PI).cos()
+}
+
+fn light(level: f32) -> Style {
+    if theme::is_ansi() || !theme::color_system::truecolor() {
+        return if level >= 0.75 {
+            theme::text(theme::foreground())
+        } else {
+            theme::muted_style()
+        };
+    }
+    theme::text(theme::blend(
+        theme::background(),
+        theme::auto_contrast(),
+        level,
+    ))
 }
 
 pub fn draw(app: &App, f: &mut Frame, area: Rect) {
@@ -209,14 +253,8 @@ pub fn draw(app: &App, f: &mut Frame, area: Rect) {
     let height = (rows.len() as u16).min(area.height);
     let top = area.bottom() - height;
     for (y, row) in (top..).zip(rows).take(usize::from(height)) {
-        f.render_widget(
-            row,
-            Rect {
-                y,
-                height: 1,
-                ..area
-            },
-        );
+        let pad = inset(&row, area.width);
+        f.render_widget(row, Rect::new(area.x + pad, y, area.width - pad, 1));
     }
 }
 
@@ -230,7 +268,7 @@ pub fn width(app: &App) -> u16 {
     spans_width(&line::measured(app, None).unwrap_or_default())
 }
 
-/// The columns a waiting line shrinks to (`Waiting…`); `None` for a line that does not shrink.
+/// The columns a waiting line shrinks to (`Waiting`); `None` for a line that does not shrink.
 pub fn narrow_width(app: &App) -> Option<u16> {
     let narrow = spans_width(&line::measured(app, Some(0)).unwrap_or_default());
     (narrow < width(app)).then_some(narrow)

@@ -20,6 +20,7 @@ pub(super) struct EffectView<'a> {
     /// Entry position and revision: the result-body cache key.
     pub index: usize,
     pub rev: u64,
+    pub group_marker: Option<&'static str>,
     pub in_progress: bool,
     pub local: bool,
     pub expanded: bool,
@@ -50,6 +51,7 @@ pub(super) fn push_effect(
     let EffectView {
         index,
         rev,
+        group_marker,
         in_progress,
         local,
         expanded,
@@ -86,7 +88,10 @@ pub(super) fn push_effect(
     let (marker, marker_color) = if in_progress && local {
         ("✕".to_string(), theme::error())
     } else if in_progress {
-        (pulse::GLYPH.to_string(), theme::foreground())
+        (
+            group_marker.unwrap_or(pulse::GLYPH).to_string(),
+            theme::muted(),
+        )
     } else if effect.status() == Some("failed") {
         (settled_marker, theme::foreground())
     } else if effect.is_muted() {
@@ -96,7 +101,7 @@ pub(super) fn push_effect(
     } else {
         (settled_marker, theme::error())
     };
-    let marker_style = if in_progress && !local {
+    let marker_style = if in_progress && !local && group_marker.is_none() {
         pulse::style(pulse_frame)
     } else if effect.is_muted() || inert {
         theme::muted_style()

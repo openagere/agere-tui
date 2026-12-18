@@ -36,12 +36,11 @@
 .agere-r2 { fill: #ff8204;font-weight: bold }
 .agere-r3 { fill: #00cdcd }
 .agere-r4 { fill: #c5c8c6;font-weight: bold }
-.agere-r5 { fill: #ffaf01 }
-.agere-r6 { fill: #868887 }
-.agere-r7 { fill: #0000ee }
-.agere-r8 { fill: #000000 }
-.agere-r9 { fill: #7f7f7f }
-.agere-r10 { fill: #ffffff }
+.agere-r5 { fill: #868887 }
+.agere-r6 { fill: #0000ee }
+.agere-r7 { fill: #000000 }
+.agere-r8 { fill: #7f7f7f }
+.agere-r9 { fill: #ffffff }
     </style>
 
     <defs>
@@ -212,11 +211,11 @@
 </text><text class="agere-r1" x="1464" y="800.8" textLength="12.2" clip-path="url(#agere-line-32)">
 </text><text class="agere-r1" x="1464" y="825.2" textLength="12.2" clip-path="url(#agere-line-33)">
 </text><text class="agere-r1" x="1464" y="849.6" textLength="12.2" clip-path="url(#agere-line-34)">
-</text><text class="agere-r5" x="36.6 48.8 61 73.2 85.4 97.6 109.8" y="874" clip-path="url(#agere-line-35)" style="font-variant-ligatures:none;font-kerning:none">Waiting</text><text class="agere-r5" x="122" y="874" textLength="12.2" clip-path="url(#agere-line-35)">…</text><text class="agere-r6" x="146.4 158.6 170.8 183" y="874" clip-path="url(#agere-line-35)" style="font-variant-ligatures:none;font-kerning:none">(#s)</text><text class="agere-r7" x="244" y="874" textLength="12.2" clip-path="url(#agere-line-35)">◐</text><text class="agere-r1" x="268.4" y="874" textLength="12.2" clip-path="url(#agere-line-35)">1</text><text class="agere-r6" x="280.6 292.8 305 317.2 329.4 341.6" y="874" clip-path="url(#agere-line-35)" style="font-variant-ligatures:none;font-kerning:none"> agent</text><text class="agere-r1" x="1464" y="874" textLength="12.2" clip-path="url(#agere-line-35)">
-</text><text class="agere-r6" x="0 12.2 24.4 36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4 158.6 170.8 183 195.2 207.4 219.6 231.8" y="898.4" clip-path="url(#agere-line-36)" style="font-variant-ligatures:none;font-kerning:none">─────────────────── </text><text class="agere-r6" x="244" y="898.4" textLength="12.2" clip-path="url(#agere-line-36)">⌕</text><text class="agere-r6" x="256.2 268.4 280.6 292.8 305 317.2 329.4 341.6 353.8" y="898.4" clip-path="url(#agere-line-36)" style="font-variant-ligatures:none;font-kerning:none"> search ─</text><text class="agere-r1" x="1464" y="898.4" textLength="12.2" clip-path="url(#agere-line-36)">
-</text><text class="agere-r2" x="0" y="922.8" textLength="12.2" clip-path="url(#agere-line-37)">❯</text><text class="agere-r8" x="24.4" y="922.8" textLength="12.2" clip-path="url(#agere-line-37)">S</text><text class="agere-r9" x="36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4 158.6 170.8 183 195.2 207.4 219.6 231.8 244 256.2 268.4 280.6 292.8" y="922.8" clip-path="url(#agere-line-37)" style="font-variant-ligatures:none;font-kerning:none">end a message to steer</text><text class="agere-r1" x="1464" y="922.8" textLength="12.2" clip-path="url(#agere-line-37)">
-</text><text class="agere-r6" x="0 12.2 24.4 36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4 158.6 170.8 183 195.2 207.4 219.6 231.8 244 256.2 268.4 280.6 292.8 305 317.2 329.4 341.6 353.8" y="947.2" clip-path="url(#agere-line-38)" style="font-variant-ligatures:none;font-kerning:none">──────────────────────────────</text><text class="agere-r1" x="1464" y="947.2" textLength="12.2" clip-path="url(#agere-line-38)">
-</text><text class="agere-r6" x="0 12.2 24.4 36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4" y="971.6" clip-path="url(#agere-line-39)" style="font-variant-ligatures:none;font-kerning:none">/test/workdir</text><text class="agere-r6" x="268.4 280.6 292.8 305" y="971.6" clip-path="url(#agere-line-39)" style="font-variant-ligatures:none;font-kerning:none">ctx </text><text class="agere-r6" x="329.4 341.6 353.8" y="971.6" clip-path="url(#agere-line-39)" style="font-variant-ligatures:none;font-kerning:none"> 0%</text><text class="agere-r1" x="1464" y="971.6" textLength="12.2" clip-path="url(#agere-line-39)">
+</text><text class="agere-r5" x="73.2 85.4 97.6 109.8 122 134.2 146.4" y="874" clip-path="url(#agere-line-35)" style="font-variant-ligatures:none;font-kerning:none">Waiting</text><text class="agere-r6" x="244" y="874" textLength="12.2" clip-path="url(#agere-line-35)">◐</text><text class="agere-r1" x="268.4" y="874" textLength="12.2" clip-path="url(#agere-line-35)">1</text><text class="agere-r5" x="280.6 292.8 305 317.2 329.4 341.6" y="874" clip-path="url(#agere-line-35)" style="font-variant-ligatures:none;font-kerning:none"> agent</text><text class="agere-r1" x="1464" y="874" textLength="12.2" clip-path="url(#agere-line-35)">
+</text><text class="agere-r5" x="0 12.2 24.4 36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4 158.6 170.8 183 195.2 207.4 219.6 231.8" y="898.4" clip-path="url(#agere-line-36)" style="font-variant-ligatures:none;font-kerning:none">─────────────────── </text><text class="agere-r5" x="244" y="898.4" textLength="12.2" clip-path="url(#agere-line-36)">⌕</text><text class="agere-r5" x="256.2 268.4 280.6 292.8 305 317.2 329.4 341.6 353.8" y="898.4" clip-path="url(#agere-line-36)" style="font-variant-ligatures:none;font-kerning:none"> search ─</text><text class="agere-r1" x="1464" y="898.4" textLength="12.2" clip-path="url(#agere-line-36)">
+</text><text class="agere-r2" x="0" y="922.8" textLength="12.2" clip-path="url(#agere-line-37)">❯</text><text class="agere-r7" x="24.4" y="922.8" textLength="12.2" clip-path="url(#agere-line-37)">S</text><text class="agere-r8" x="36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4 158.6 170.8 183 195.2 207.4 219.6 231.8 244 256.2 268.4 280.6 292.8" y="922.8" clip-path="url(#agere-line-37)" style="font-variant-ligatures:none;font-kerning:none">end a message to steer</text><text class="agere-r1" x="1464" y="922.8" textLength="12.2" clip-path="url(#agere-line-37)">
+</text><text class="agere-r5" x="0 12.2 24.4 36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4 158.6 170.8 183 195.2 207.4 219.6 231.8 244 256.2 268.4 280.6 292.8 305 317.2 329.4 341.6 353.8" y="947.2" clip-path="url(#agere-line-38)" style="font-variant-ligatures:none;font-kerning:none">──────────────────────────────</text><text class="agere-r1" x="1464" y="947.2" textLength="12.2" clip-path="url(#agere-line-38)">
+</text><text class="agere-r5" x="0 12.2 24.4 36.6 48.8 61 73.2 85.4 97.6 109.8 122 134.2 146.4" y="971.6" clip-path="url(#agere-line-39)" style="font-variant-ligatures:none;font-kerning:none">/test/workdir</text><text class="agere-r5" x="268.4 280.6 292.8 305" y="971.6" clip-path="url(#agere-line-39)" style="font-variant-ligatures:none;font-kerning:none">ctx </text><text class="agere-r5" x="329.4 341.6 353.8" y="971.6" clip-path="url(#agere-line-39)" style="font-variant-ligatures:none;font-kerning:none"> 0%</text><text class="agere-r1" x="1464" y="971.6" textLength="12.2" clip-path="url(#agere-line-39)">
 </text>
     </g>
     </g>
