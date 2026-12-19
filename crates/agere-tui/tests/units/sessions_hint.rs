@@ -52,7 +52,7 @@ fn hides_when_typing_in_other_modes_or_when_left_cannot_open() {
     app.vim.mode = agere_tui::vim::Mode::Normal;
     assert!(bottom_bar_row(&mut app, 120).starts_with("← sessions · /tmp/project "));
 
-    app.vim.pending = Some('d');
+    app.vim.pending = Some(agere_tui::vim::Pending::Operator('d'));
     assert!(!bottom_bar_row(&mut app, 120).contains("← sessions"));
 
     app.vim.pending = None;

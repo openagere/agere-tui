@@ -95,9 +95,7 @@ impl Skipped {
         tracing::error!(len = self.len, ?dropped, "frame exceeds MAX_FRAME; dropped");
         match dropped {
             Some(Dropped::Response(id)) => {
-                if let Some(tx) = pending.take(id) {
-                    let _ = tx.send(Err(RequestFailure::FrameTooLarge(self.len)));
-                }
+                pending.deliver(id, Err(RequestFailure::FrameTooLarge(self.len)));
             }
             Some(Dropped::Request(id)) => {
                 let message = format!("Request too large for the client ({} bytes)", self.len);

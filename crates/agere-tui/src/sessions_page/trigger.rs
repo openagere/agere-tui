@@ -20,10 +20,11 @@ pub fn left_opens_now(app: &App) -> bool {
         && !app.queue.editing
         && app.reverse_search.is_none()
         && !(app.vim.enabled && app.vim.pending.is_some())
+        && !crate::vim::is_visual(app)
 }
 
 /// Whether `key` opens the page instead of reaching the composer, accounting for a vim operator taken before dispatch.
-pub fn left_opens(app: &App, key: &KeyEvent, vim_pending: Option<char>) -> bool {
+pub fn left_opens(app: &App, key: &KeyEvent, vim_pending: Option<crate::vim::Pending>) -> bool {
     key.code == KeyCode::Left
         && key.modifiers.is_empty()
         && !(app.vim.enabled && vim_pending.is_some())

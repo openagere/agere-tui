@@ -16,7 +16,7 @@ from e2e.app_server.scenario import Timeline, take_snapshot
 from scenarios.goal._fixtures import started_with
 
 handshake = started_with(goal())
-env = {"AGERE_REPLAY_SETTLE_BUSY": "1"}
+env = {"VIBE_REPLAY_SETTLE_BUSY": "1"}
 
 _COMPLETE = goal("complete", tokens_used=40_000, time_used_seconds=4_320)
 

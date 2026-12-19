@@ -1,7 +1,5 @@
 //! Prompt-queue requests and the ADR-0013 selection state machine.
 
-use std::time::Duration;
-
 use agere_tui::app::{App, Severity, Status};
 use agere_tui::message_queue::{self as mq, QueueController, QueueItem};
 use serde_json::json;
@@ -120,7 +118,7 @@ fn interrupting_an_unstarted_turn_waits_for_it_unless_its_prompt_is_rejected() {
 
     agere_tui::commands::submission::interrupt_turn(&mut app, &client);
     assert!(
-        mq::interrupt_pending(&app),
+        app.queue.cancelled.is_some(),
         "no turn id yet: interrupt on start"
     );
     assert!(matches!(app.session.status, Status::Ready));
@@ -131,7 +129,7 @@ fn interrupting_an_unstarted_turn_waits_for_it_unless_its_prompt_is_rejected() {
     };
     mq::apply_event(&mut app, &client, rejected);
     assert!(
-        !mq::interrupt_pending(&app),
+        app.queue.cancelled.is_none(),
         "no turn will start for a rejected prompt"
     );
 }
@@ -140,7 +138,7 @@ fn interrupting_an_unstarted_turn_waits_for_it_unless_its_prompt_is_rejected() {
 fn a_rejected_interrupted_prompt_leaves_the_prompts_queued_after_it_alone() {
     let mut app = generating_app();
     app.queue.items = vec![item("a", "first", None), item("b", "second", Some("qb"))];
-    app.queue.interrupt_on_start = Some(agere_tui::clock::now());
+    app.queue.cancelled = Some(mq::Cancel::Prompt("a".into()));
 
     let rejected = mq::QueueEvent::Rejected {
         message_id: "a".into(),
@@ -150,7 +148,7 @@ fn a_rejected_interrupted_prompt_leaves_the_prompts_queued_after_it_alone() {
 
     assert_eq!(app.queue.len(), 1);
     assert!(
-        !mq::interrupt_pending(&app),
+        app.queue.cancelled.is_none(),
         "b must not inherit a's interrupt"
     );
 }
@@ -164,7 +162,7 @@ fn an_unqueued_turn_like_retry_is_interrupted_once_it_starts_and_marked_once() {
     submission(&mut app, &client);
     let marked = app.view.transcript.revision();
     assert!(
-        mq::interrupt_pending(&app),
+        app.queue.cancelled.is_some(),
         "retry turns have no queue item"
     );
 
@@ -177,15 +175,17 @@ fn an_unqueued_turn_like_retry_is_interrupted_once_it_starts_and_marked_once() {
 }
 
 #[test]
-fn a_pending_interrupt_stops_waiting_after_its_bound() {
+fn an_interrupt_is_taken_once_by_the_turn_it_waits_for() {
     let mut app = generating_app();
-    app.queue.interrupt_on_start = agere_tui::clock::now().checked_sub(Duration::from_secs(31));
-    assert!(!mq::take_interrupt_on_start(&mut app), "stale interrupt");
-    assert!(app.queue.interrupt_on_start.is_none());
+    app.queue.cancelled = Some(mq::Cancel::Unqueued);
+    assert!(
+        !mq::take_cancel(&mut app, Some("q1"), false),
+        "not this turn"
+    );
 
-    app.queue.interrupt_on_start = Some(agere_tui::clock::now());
-    assert!(mq::take_interrupt_on_start(&mut app));
-    assert!(!mq::take_interrupt_on_start(&mut app), "taken once");
+    app.queue.cancelled = Some(mq::Cancel::Unqueued);
+    assert!(mq::take_cancel(&mut app, None, false));
+    assert!(!mq::take_cancel(&mut app, None, false), "taken once");
 }
 
 #[tokio::test]
@@ -193,7 +193,7 @@ async fn a_prompt_never_merges_into_an_interrupted_turn() {
     let mut app = generating_app();
     app.queue.items = vec![item("a", "first", Some("qa"))];
     mount(&mut app, "a", "first", false);
-    app.queue.interrupt_on_start = Some(agere_tui::clock::now());
+    app.queue.cancelled = Some(mq::Cancel::Prompt("a".into()));
 
     mq::enqueue_prompt(&mut app, &stub(), "second".to_owned());
 
@@ -467,8 +467,8 @@ fn sync_adopts_queued_turns_from_the_server_once() {
             }]
         }]
     });
-    mq::sync(&mut app, &queue);
-    mq::sync(&mut app, &queue);
+    mq::sync(&mut app, &stub(), &queue);
+    mq::sync(&mut app, &stub(), &queue);
 
     assert!(app.queue.paused);
     assert_eq!(app.queue.len(), 1);
@@ -537,4 +537,90 @@ async fn a_server_steer_that_beats_the_enqueue_answer_settles_the_prompt() {
     assert!(app.queue.is_empty());
     assert!(late_answer.is_none());
     assert!(!app.view.transcript.is_pending(&message_id));
+}
+
+/// A `turn/queue/updated` queue listing `items` as `(queue item id, message id)`.
+fn queue(items: &[(&str, &str)], paused: bool) -> serde_json::Value {
+    let items: Vec<serde_json::Value> = items
+        .iter()
+        .map(|(queue_item_id, message_id)| {
+            json!({
+                "id": queue_item_id,
+                "entries": [{"entryId": message_id, "role": "user",
+                    "content": [{"type": "text", "text": message_id}]}]
+            })
+        })
+        .collect();
+    json!({"paused": paused, "items": items})
+}
+
+#[tokio::test]
+async fn an_edited_prompt_is_not_promoted() {
+    let mut app = generating_app();
+    app.queue.items = vec![item("a", "first", Some("qa"))];
+    assert!(mq::enter(&mut app));
+    mq::edit_selected(&mut app, &stub());
+    assert!(app.queue.editing);
+    app.set_active_turn(None);
+
+    assert!(
+        !mq::runs_next(&app),
+        "the server never promotes a held prompt"
+    );
+}
+
+#[test]
+fn a_queue_update_drops_prompts_another_client_removed() {
+    let mut app = generating_app();
+    app.queue.items = vec![
+        item("a", "first", Some("qa")),
+        item("b", "second", Some("qb")),
+    ];
+    mount(&mut app, "a", "first", true);
+    mount(&mut app, "b", "second", true);
+
+    mq::sync(&mut app, &stub(), &queue(&[("qa", "a")], false));
+
+    assert_eq!(app.queue.len(), 1);
+    assert!(!app.view.transcript.contains("b"), "its row goes too");
+}
+
+#[test]
+fn a_promoted_head_stays_busy_until_its_turn_starts() {
+    let mut app = generating_app();
+    app.queue.items = vec![item("a", "first", Some("qa"))];
+    app.set_active_turn(None);
+
+    mq::sync(&mut app, &stub(), &queue(&[], false));
+    assert_eq!(app.queue.len(), 1, "taken off the queue to start");
+    assert!(matches!(app.session.status, Status::Generating { .. }));
+
+    mq::settle_promotion(&mut app, Some("qa"));
+    assert!(mq::turn_started(&mut app, &stub(), "qa"));
+    assert!(app.queue.is_empty());
+}
+
+#[test]
+fn a_promotion_another_turn_overtakes_was_a_removal() {
+    let mut app = generating_app();
+    app.queue.items = vec![item("a", "first", Some("qa"))];
+    mount(&mut app, "a", "first", true);
+    app.set_active_turn(None);
+    mq::sync(&mut app, &stub(), &queue(&[], false));
+
+    mq::settle_promotion(&mut app, Some("qz"));
+    assert!(app.queue.is_empty());
+    assert!(!app.view.transcript.contains("a"));
+}
+
+#[test]
+fn a_queue_emptied_while_idle_lands_idle() {
+    let mut app = generating_app();
+    app.queue.items = vec![item("a", "first", Some("qa"))];
+    app.queue.paused = true;
+    app.set_active_turn(None);
+
+    mq::sync(&mut app, &stub(), &queue(&[], true));
+    assert!(app.queue.is_empty(), "a paused head is never promoted");
+    assert!(matches!(app.session.status, Status::Ready));
 }

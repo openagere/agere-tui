@@ -23,7 +23,8 @@ pub fn route(app: &mut App, client: &Arc<Client>, text: String) {
         | Focus::LogLevelPicker
         | Focus::ThinkingPicker
         | Focus::ModePicker
-        | Focus::ContextApp => {}
+        | Focus::ContextApp
+        | Focus::Scratchpad => {}
         Focus::RailWindow => {
             if !crate::transcript_search::paste(app, &text) {
                 crate::tasks_panel::paste(app, &text);

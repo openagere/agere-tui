@@ -26,6 +26,12 @@ pub mod method {
     pub const SESSION_ARCHIVE: &str = "session/archive";
     pub const SESSION_LEASE_SUBSCRIBE: &str = "session/lease/subscribe";
     pub const SESSION_READY_WAIT: &str = "session/ready/wait";
+    /// The notes `/scratchpad` shows, read without a model call.
+    pub const SESSION_SCRATCHPAD_READ: &str = "session/scratchpad/read";
+    /// A `/btw` side question answered from the conversation.
+    pub const SESSION_SIDE_QUESTION: &str = "session/sideQuestion";
+    /// Cancel an in-flight leftover cleanup.
+    pub const STORAGE_LEFTOVERS_CLEAN_CANCEL: &str = "storage/leftovers/clean/cancel";
     /// Experimental: wait until no subagent of the session has a turn running.
     pub const SESSION_SUBAGENTS_WAIT: &str = "session/subagents/wait";
     /// Experimental: interrupt every running subagent of the session.
@@ -260,6 +266,10 @@ pub mod notification {
     pub const ERROR: &str = "error";
     /// A turn is retrying after a transient failure.
     pub const TURN_RETRYING: &str = "turn/retrying";
+    /// A `/btw` answer as written so far, for the request naming it.
+    pub const SESSION_SIDE_QUESTION_DELTA: &str = "session/sideQuestion/delta";
+    /// Sessionless: progress update of an in-flight leftover cleanup.
+    pub const STORAGE_LEFTOVERS_CLEAN_PROGRESS: &str = "storage/leftovers/clean/progress";
     /// URL to open while an `mcp_catalog/login` request is in flight.
     pub const MCP_AUTH_URL: &str = "mcp_catalog/authUrl";
     /// The `--agent-socket` server aborted the run, with its message.
@@ -934,8 +944,9 @@ pub struct NoticeEntry {
     pub level: String,
     #[serde(default)]
     pub message: String,
+    // Boxed: notices ride `HistoryEntry`, whose variant sizes clippy bounds.
     #[serde(default)]
-    pub detail: Option<NoticeDetail>,
+    pub detail: Option<Box<NoticeDetail>>,
     #[serde(default, rename = "createdAt")]
     pub created_at: Option<u64>,
 }
@@ -962,6 +973,17 @@ pub struct NoticeDetail {
     /// `GoalNoticeDetail`: what happened to the goal; `status` holds the goal status.
     #[serde(default)]
     pub event: Option<String>,
+    // Boxed: notices ride `HistoryEntry`, whose variant sizes clippy bounds.
+    #[serde(default, deserialize_with = "super::proto_goal::lenient_cost")]
+    pub cost: Option<Box<super::proto_goal::GoalCost>>,
+    #[serde(
+        default,
+        rename = "costBudgetUsd",
+        deserialize_with = "super::proto_goal::lenient_usd"
+    )]
+    pub cost_budget_usd: Option<f64>,
+    #[serde(default, rename = "reachedBudget")]
+    pub reached_budget: Option<super::proto_goal::ReachedBudget>,
     #[serde(default)]
     pub objective: Option<String>,
     #[serde(default)]

@@ -45,7 +45,7 @@ fn a_handoff_without_state_falls_back_to_the_session_id_field() {
 fn the_notification_adopts_the_replacement_session() {
     let mut app = with_status(Status::Ready);
     app.session.session_id = Some("old-session".into());
-    app.compacting = true;
+    crate::support::compacting(&mut app);
 
     assert!(event_handler::apply_notification(
         &mut app,
@@ -54,14 +54,17 @@ fn the_notification_adopts_the_replacement_session() {
     ));
 
     assert_eq!(app.session.session_id.as_deref(), Some("new-session"));
-    assert!(!app.compacting);
+    assert!(
+        agere_tui::operation::compacting(&app),
+        "only the compaction's reply ends it"
+    );
 }
 
 #[test]
 fn a_notification_without_a_handoff_settles_but_keeps_the_session() {
     let mut app = with_status(Status::Ready);
     app.session.session_id = Some("old-session".into());
-    app.compacting = true;
+    crate::support::compacting(&mut app);
     let orphan = Notification {
         method: notification::SESSION_COMPACTED.to_owned(),
         params: json!({}),
@@ -74,14 +77,14 @@ fn a_notification_without_a_handoff_settles_but_keeps_the_session() {
     ));
 
     assert_eq!(app.session.session_id.as_deref(), Some("old-session"));
-    assert!(!app.compacting);
+    assert!(agere_tui::operation::compacting(&app));
 }
 
 #[test]
 fn the_manual_response_adopts_the_replacement_session_and_drops_the_queue() {
     let mut app = App::default();
     app.session.session_id = Some("old-session".into());
-    app.compacting = true;
+    let operation = crate::support::compacting(&mut app);
     app.session.tokens = (7, 10);
     app.queue.items.push(QueueItem {
         queue_item_id: Some("q1".into()),
@@ -98,10 +101,14 @@ fn the_manual_response_adopts_the_replacement_session_and_drops_the_queue() {
     }))
     .unwrap();
 
-    compact::apply_manual_compacted(&mut app, &stub(), "old-session", state, "status");
+    let reply = agere_tui::commands::reply::Reply::Compacted {
+        state: Box::new(state),
+        status_id: "status".into(),
+    };
+    agere_tui::commands::reply::apply(&mut app, &stub(), operation, reply);
 
     assert_eq!(app.session.session_id.as_deref(), Some("new-session"));
-    assert!(!app.compacting);
+    assert!(!agere_tui::operation::compacting(&app));
     assert_eq!(app.session.tokens, (0, 10));
     assert!(app.queue.items.is_empty());
     assert!(!app.view.transcript.contains("queued-row"));

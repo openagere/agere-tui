@@ -1,7 +1,6 @@
 //! Draft restoration preserves local history; other text fields ignore composer undo.
 
 use agere_tui::app::{App, Status};
-use agere_tui::commands::submission;
 use agere_tui::config::ConfigField;
 use agere_tui::input_modes::InputMode;
 use agere_tui::message_queue::{self, Prompt, QueueItem};
@@ -106,10 +105,13 @@ async fn a_pending_command_preserves_draft_history_and_literal_prefixes() {
         paste_draft(&mut app, text);
         input::handle_paste(&mut app, " suffix".into());
         assert!(app.chat_input.restore_edit(false));
-        app.pending_command = Some("/help".into());
+        app.waiting
+            .push_back(agere_tui::commands::waiting::Waiting::Command(
+                "/help".into(),
+            ));
         let (tx, _rx) = mpsc::channel(1);
 
-        submission::flush_pending(&mut app, &stub(), &tx);
+        agere_tui::commands::waiting::flush(&mut app, &stub(), &tx);
 
         assert_eq!(app.chat_input.mode, InputMode::Prompt);
         assert_eq!(app.chat_input.input, text);
@@ -136,6 +138,9 @@ fn history_shortcuts_do_not_clear_a_config_validation_error() {
         &mut app,
         ConfigField {
             name: "integer".into(),
+            label: String::new(),
+            group: String::new(),
+            shadowed_by: Default::default(),
             path: "/integer".into(),
             kind: "int".into(),
             raw_value: json!("invalid"),

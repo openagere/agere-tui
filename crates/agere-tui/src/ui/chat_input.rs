@@ -17,6 +17,9 @@ use crate::mentions::Mention;
 
 /// The empty composer's placeholder while a message would steer an agent that only waits.
 const STEER_PLACEHOLDER: &str = "Send a message to steer";
+/// The empty composer's placeholder while a `/btw` box has the keyboard: the way back, so no click is needed.
+static BTW_PLACEHOLDER: std::sync::LazyLock<String> =
+    std::sync::LazyLock::new(|| format!("{} to leave btw", crate::hints::key::ESC));
 
 /// Draw the chat input, returning the caret's screen cell while it is in view and takes keys.
 pub fn draw(app: &mut App, f: &mut Frame, area: Rect) -> Option<Position> {
@@ -42,14 +45,14 @@ fn draw_box(app: &App, f: &mut Frame, area: Rect, title: Line<'static>) -> Optio
     // but leaves the draft it holds styled like ordinary input.
     let selecting = app.queue.selected.is_some() && !app.queue.editing;
     let border = theme::border_style();
-    // Like vim, only Insert mode is labelled, mirroring the agent title's corner.
+    // Like vim, Normal mode is unlabelled; Insert and Visual modes mirror the agent title's corner.
     let inserting = crate::vim::inserting(app);
-    let vim_mode = match inserting {
-        true => Line::from(vec![
+    let vim_mode = match crate::vim::mode_label(app) {
+        Some(label) => Line::from(vec![
             Span::styled("─", border),
-            Span::styled(" INSERT ", theme::text(theme::foreground())),
+            Span::styled(label, theme::text(theme::foreground())),
         ]),
-        false => Line::default(),
+        None => Line::default(),
     };
     let block = Block::default()
         .borders(Borders::TOP | Borders::BOTTOM)
@@ -81,6 +84,7 @@ fn draw_box(app: &App, f: &mut Frame, area: Rect, title: Line<'static>) -> Optio
     };
     // While searching, the bottom bar owns the caret and the composer previews the match.
     let owns_keys = editable
+        && !app.side_question.typing
         && !selecting
         && !ignoring
         && !app.subagents.list.focused
@@ -90,15 +94,16 @@ fn draw_box(app: &App, f: &mut Frame, area: Rect, title: Line<'static>) -> Optio
     // Vim Insert mode shows the terminal's bar cursor instead of a painted block.
     let bar = inserting && crate::input::composer_owns_key(app);
     let caret = caret_on.then_some(body_off).filter(|_| !bar);
-    let sel =
-        crate::chat_input::selection_range(&app.chat_input.input, cursor, app.chat_input.anchor);
+    let sel = crate::input::selected_input_range(app);
     let prefix = app.chat_input.mode.prefix();
     // Only an empty composer taking keys, without a command prefix, sends a steer.
     let steer =
         owns_keys && prefix.is_none() && body.is_empty() && crate::background_work::steerable(app);
     let hint = crate::commands::argument_hint(prefix, body)
         .map(|h| (h, theme::muted_style()))
-        .or(steer.then(|| (STEER_PLACEHOLDER, theme::placeholder_style())));
+        .or(steer.then(|| (STEER_PLACEHOLDER, theme::placeholder_style())))
+        .or((app.side_question.typing && body.is_empty())
+            .then(|| (BTW_PLACEHOLDER.as_str(), theme::placeholder_style())));
     let mentions = app.chat_input.mentions.spans(body);
     let mention_style = if editable {
         theme::text(theme::text_primary())
@@ -187,6 +192,40 @@ fn caret_position(
     let gutter = if row.index == 0 { marker.width() } else { 2 };
     let column = gutter + cells_width(&row.text[..layout.caret_in(row)?], row.column);
     Some(Position::new(x.saturating_add(column as u16), y))
+}
+
+/// Rows of an input box drawn inside the transcript, laid out like the composer; `caret` is a byte offset while it has the keyboard.
+pub(crate) fn inline_rows(
+    text: &str,
+    caret: Option<usize>,
+    width: u16,
+    placeholder: &'static str,
+) -> Vec<Line<'static>> {
+    const MARKER: &str = "> ";
+    let layout = ComposerLayout::new(text, MARKER, caret.unwrap_or(text.len()), width);
+    let prompt = theme::text(theme::ORANGE).add_modifier(Modifier::BOLD);
+    let input = theme::text(theme::foreground());
+    let hint = text
+        .is_empty()
+        .then(|| (placeholder, theme::placeholder_style()));
+    layout
+        .rows()
+        .map(|row| {
+            let gutter = match row.index {
+                0 => Span::styled(MARKER, prompt),
+                _ => Span::raw("  "),
+            };
+            let styles = BodyStyles {
+                input,
+                mention: input,
+                mentions: Vec::new(),
+                found: Vec::new(),
+            };
+            let caret = caret.and_then(|_| layout.caret_in(row));
+            let row_hint = hint.filter(|_| row.index + 1 == usize::from(layout.height()));
+            render_body_line(gutter, row, None, caret, &styles, row_hint)
+        })
+        .collect()
 }
 
 pub(crate) fn composer_layout(app: &App, width: u16) -> ComposerLayout<'_> {

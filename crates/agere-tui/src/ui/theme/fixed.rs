@@ -67,6 +67,14 @@ pub fn ansi_caret() -> Style {
     Style::default().fg(Color::Black).bg(Color::Gray)
 }
 
+/// The muted body of a user tip, under an ANSI theme its own gray.
+pub(crate) fn tip_style() -> Style {
+    if super::is_ansi() {
+        return super::text(Color::Indexed(if super::is_dark() { 245 } else { 240 }));
+    }
+    super::muted_style()
+}
+
 /// A compact input's block caret over `base`.
 pub fn input_caret(base: Style) -> Style {
     if super::is_ansi() {

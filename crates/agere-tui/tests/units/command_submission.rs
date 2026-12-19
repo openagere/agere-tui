@@ -80,11 +80,14 @@ async fn branch_forks_at_once_while_busy_but_waits_for_a_running_job() {
         );
     }
     let mut harness = Wired::ready();
-    harness.app.compacting = true;
+    crate::support::compacting(&mut harness.app);
 
     assert!(!harness.submit("/branch"));
 
-    assert_eq!(harness.app.pending_command.as_deref(), Some("/branch"));
+    assert_eq!(
+        agere_tui::commands::waiting::next_command(&harness.app),
+        Some("/branch")
+    );
     assert!(harness.app.chat_input.full_text().is_empty());
     assert!(
         !harness
@@ -194,7 +197,10 @@ async fn integration_changes_wait_for_a_running_turn() {
             &harness.config_tx
         ));
 
-        assert_eq!(harness.app.pending_command.as_deref(), Some(command));
+        assert_eq!(
+            agere_tui::commands::waiting::next_command(&harness.app),
+            Some(command)
+        );
         assert!(harness.app.chat_input.full_text().is_empty());
         assert_eq!(notice_text(&harness.app), None);
     }
@@ -204,16 +210,19 @@ async fn integration_changes_wait_for_a_running_turn() {
 async fn settings_wait_for_a_running_job_while_read_only_commands_still_run() {
     for command in ["/theme", "/proxy-setup"] {
         let mut harness = Wired::ready();
-        harness.app.compacting = true;
+        crate::support::compacting(&mut harness.app);
 
         assert!(!harness.submit(command));
 
-        assert_eq!(harness.app.pending_command.as_deref(), Some(command));
+        assert_eq!(
+            agere_tui::commands::waiting::next_command(&harness.app),
+            Some(command)
+        );
         assert!(!harness.app.theme_picker.open);
         assert_eq!(notice_text(&harness.app), None);
     }
     let mut harness = Wired::ready();
-    harness.app.compacting = true;
+    crate::support::compacting(&mut harness.app);
 
     assert!(!harness.submit("/help"));
 

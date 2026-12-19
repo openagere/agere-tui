@@ -38,4 +38,4 @@ timeline: Timeline = [
 # frames and the final manual scroll instead.
 
 # Scrollbars are off (ui::scrollbar::SHOWN): the final frame draws no thumb, only the tail row.
-screen_rows = {33: "  b21"}
+screen_rows = {32: "  b21"}

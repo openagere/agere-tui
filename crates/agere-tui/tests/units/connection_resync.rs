@@ -416,10 +416,18 @@ async fn a_resync_during_startup_runs_once_ready() {
     let mut cli = Harness::new(Status::Starting);
     cli.notify("connection/resync", json!({})).await;
     cli.pump().await;
+    cli.added(5, "m2", "two").await;
+    cli.pump().await;
     cli.app.session.status = Status::Ready;
-    agere_tui::resync::run_deferred(&mut cli.app, &cli.client);
+    let started = serde_json::from_value(state(9, Vec::new())["state"].clone()).unwrap();
+    agere_tui::resync::started(&mut cli.app, &cli.client, &started, Vec::new());
     let read = cli.request("session/read").await;
     assert_eq!(read["params"]["sessionId"], SESSION);
+    // The events kept during startup wait behind that read, past which they apply.
+    assert_eq!(cli.texts(), ["one"]);
+    cli.answer(&read, state(4, Vec::new())).await;
+    cli.pump().await;
+    assert_eq!(cli.texts(), ["two"]);
 }
 
 fn artifact(id: &str, number: u64) -> Value {

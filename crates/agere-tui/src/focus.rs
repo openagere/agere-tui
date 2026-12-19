@@ -19,6 +19,7 @@ pub enum Focus {
     Hooks,
     Skills,
     ContextApp,
+    Scratchpad,
     McpOAuth,
     ConnectorAuth,
     OidcMigration,
@@ -65,6 +66,7 @@ impl App {
             (self.hooks.open, Focus::Hooks),
             (self.skills_browser.open, Focus::Skills),
             (self.context_app.open, Focus::ContextApp),
+            (self.scratchpad.open, Focus::Scratchpad),
             (self.mcp_oauth.open, Focus::McpOAuth),
             (self.connector_auth.open, Focus::ConnectorAuth),
             (self.oidc_migration.open, Focus::OidcMigration),
@@ -114,14 +116,11 @@ pub fn tab_navigates(app: &App) -> bool {
             let browser = &app.skills_browser;
             browser.confirm.is_some() || (browser.registry && browser.page.is_none())
         }
-        // A locked field's read-only view has no save target to move through.
-        Focus::Config => {
-            app.config_screen
-                .edit
-                .as_ref()
-                .is_some_and(|edit| edit.field.writable)
-                && !app.config_screen.targets.is_empty()
-        }
+        // The page's panes, else the editor's save targets; a locked field's read-only view has none.
+        Focus::Config => match &app.config_screen.edit {
+            Some(edit) => edit.field.writable && !app.config_screen.targets.is_empty(),
+            None => app.config_screen.search.query.trim().is_empty(),
+        },
         _ => false,
     }
 }

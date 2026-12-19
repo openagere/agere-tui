@@ -209,6 +209,11 @@ pub fn activate(app: &mut App, client: &Arc<Client>) {
     if retryable(app, &item) {
         return retry(app, client);
     }
+    let side = crate::side_question::input_thread(&item.entry)
+        .or_else(|| crate::side_question::row_thread(&item.entry));
+    if let Some(thread) = side {
+        return crate::side_question::focus_input(app, thread);
+    }
     match child_session(app, &item) {
         Some(child) => crate::subagents::show_subagent_chat(app, &child),
         None => toggle(app, &item.key),

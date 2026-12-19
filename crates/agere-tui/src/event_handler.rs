@@ -14,6 +14,7 @@ use crate::commands::compact;
 use crate::commands::retry;
 use crate::commands::submission;
 use crate::commands::submission::new_message_id;
+use crate::operation;
 use crate::session_state::Adopt;
 use crate::startup::StartupEvent;
 use crate::transcript::local;
@@ -201,7 +202,6 @@ fn apply_ready(
     app.view
         .transcript
         .set_show_reasoning(startup::read_show_thinking_nodes(&runtime));
-    message_queue::reconcile_snapshot(app, client, &state);
     app.set_session_id(state.session.id.clone());
     sync_session_log(app, &runtime);
     if matches!(attach, startup::Attach::Resumed(_))
@@ -212,16 +212,11 @@ fn apply_ready(
     {
         app.session.session_persisted |= app.session.session_log_enabled;
     }
-    crate::background_work::adopt_state(app, &state);
-    crate::loops::adopt_state(app, &state);
-    app.subagents.seed_snapshot(state.child_sessions.clone());
-    subagents::refresh(app);
-    app.todo_tracker.seed_from_history(state.history.as_ref());
-    crate::goal::adopt(app, state.session.goal.clone(), true);
-    crate::goal::sync_running_turn(app, &state.session.id, state.turns.as_deref());
-    sessions_page::load_history(app, &state);
-    // The ready read below reads the live branch.
-    crate::worktree::track_state(app, &state);
+    // Prompts typed while starting belong to no session yet: they wait for this one or the page's.
+    let held = message_queue::take_held(app);
+    // The ready read below reads the live branch: the adopt tracks the worktree.
+    crate::session_state::adopt(app, client, &state, Adopt::Replace);
+    message_queue::append_held(app, held);
     app.session.tokens = startup::read_tokens(&runtime);
     app.subagents.main_tokens = app.session.tokens;
     app.session.context_reading = app.session.tokens.0;
@@ -230,13 +225,8 @@ fn apply_ready(
     // session's own tracking: a resumed session's restored effect carries the
     // original run's `created`, and reuse must stay non-cleaning.
     app.session.prepared_worktree = prepared;
-    // The notifications the settle wait absorbed, applied once the state they
-    // follow exists, so the footer lands on the worktree before first paint.
-    for notification in absorbed {
-        if !apply_notification(app, client, &notification) {
-            tracing::debug!("absorbed notification deferred; no approval is pending pre-TUI");
-        }
-    }
+    // The notifications the settle wait absorbed replay past the state, before first paint,
+    // together with the session events the startup fence kept.
     // Snapshot the usage baseline once the session attaches.
     app.session.usage_baseline = Some(session_exit::current_usage(app));
     app.completion.skills = startup::read_skills(&runtime);
@@ -269,8 +259,7 @@ fn apply_ready(
             .as_deref()
             .is_none_or(|prompt| prompt.is_empty())
         && app.queue.is_empty()
-        && app.pending_command.is_none()
-        && app.session.pending_shell.is_none();
+        && app.waiting.is_empty();
     startup::banners::mount(app, &runtime, client);
     crate::utils::tls::configure_tls_trust(config.enable_system_trust_store);
     post_ready::fetch(app, client);
@@ -280,6 +269,9 @@ fn apply_ready(
     crate::storage_panel::startup::read(app, client);
     completion_manager::refresh(app);
     adopt_active_turn(app, &state);
+    // What the settle wait absorbed and the session events kept since land past the state, before
+    // first paint: the footer lands on the worktree.
+    crate::resync::started(app, client, &state, absorbed);
     approval::show_pending(app);
     question_app::show_pending(app);
     if page {
@@ -288,9 +280,7 @@ fn apply_ready(
     }
     record_startup(app, &attach, is_cold_start);
     crate::shared_server::telemetry::record(app);
-    crate::resync::run_deferred(app, client);
     attach_notice(app, attach);
-    crate::commands::shell::flush_pending(app, client);
     // The startup page owns the startup: held prompts wait for the session the
     // user opens or keeps, and the positional one is dropped when they leave.
     app.session.held_for_picker = page;
@@ -301,7 +291,7 @@ fn apply_ready(
     // Prompts flush before the deferred slash command; a prompt-then-command typed
     // during Starting thus dispatches in that order regardless of submission
     // order.
-    submission::flush_pending(app, client, config_tx);
+    crate::commands::waiting::flush(app, client, config_tx);
 }
 
 /// Startup telemetry, sent once. `teleport_on_start` stays in the event schema
@@ -806,8 +796,13 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
             }
             let turn = PublicTurn::read(&event.params);
             crate::goal::turn_started(app, turn.id.clone(), turn.queue_item_id.is_some());
-            app.set_active_turn(turn.id);
-            let interrupt = message_queue::take_interrupt_on_start(app);
+            // A turn the client queued carries a queue item; any other started outside the queue.
+            let queue_item_id = turn.queue_item_id.as_deref();
+            let unqueued = !queue_item_id.is_some_and(|id| message_queue::holds(app, id));
+            let retrying = operation::take_retry(app, turn.id.as_deref(), unqueued);
+            app.set_active_turn(turn.id.clone());
+            let interrupt = message_queue::take_cancel(app, queue_item_id, retrying);
+            message_queue::settle_promotion(app, queue_item_id);
             // A take-back belongs to the turn it interrupts, never to a later one:
             // any other start gives it up and mounts the marker it skipped.
             if !interrupt {
@@ -857,37 +852,19 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
             app.view.transcript.settle_reasoning();
             app.view.transcript.settle_compactions(None);
             app.set_active_turn(None);
+            // A `/retry` turn that ends without a start we saw ends its operation too.
+            operation::take_retry(app, turn.id.as_deref(), false);
             app.session.interrupted_turn = None;
             // The server applies held picks at every turn boundary, an auto-continued one included.
             crate::thinking_picker::turn_ended(app);
-            let taking_back = app.session.taking_back;
             crate::rewind::turn_settled(app, client, turn.id.as_deref(), status);
+            app.user_hints.clear_working();
             if retry::auto_continue_incomplete_stream(app, client, &turn) {
-                let ctx = crate::user_hints::context(app);
-                app.user_hints
-                    .on_turn_completed(turn.id.as_deref(), false, ctx, false);
                 return true;
             }
+            message_queue::turn_completed(app, client, turn.queue_item_id.as_deref());
             settle_turn_end(app, client, &turn);
             app.set_status(Status::Ready);
-            let has_answer = turn
-                .final_answer
-                .as_deref()
-                .is_some_and(|text| !text.trim().is_empty())
-                || turn
-                    .id
-                    .as_deref()
-                    .is_some_and(|id| app.view.transcript.turn_has_answer(id));
-            let eligible = status == Some("completed")
-                && turn.hook_answer().is_none()
-                && !taking_back
-                && !crate::goal::quiet_turn_end(app)
-                && app.queue.is_empty()
-                && has_answer;
-            let ctx = crate::user_hints::context(app);
-            let calm = crate::ui::user_hint::can_show_initial(app);
-            app.user_hints
-                .on_turn_completed(turn.id.as_deref(), eligible, ctx, calm);
             // A failure feeds the summary its error, unless it auto-retries
             // (`incomplete_stream` with no queued work); an interrupt drops the
             // data entirely; then the summary is requested.
@@ -929,15 +906,13 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
             if !interrupted {
                 crate::terminal_notifier::report_run(app);
             }
-            crate::commands::compact_queue::run_queued(app, client);
         }
         notification::TURN_QUEUE_UPDATED => {
             if let Some(queue) = event.params.get("queue") {
-                message_queue::sync(app, queue);
+                message_queue::sync(app, client, queue);
             }
             // A queue the server paused leaves the session idle.
             crate::terminal_notifier::report_run(app);
-            crate::commands::compact_queue::run_queued(app, client);
         }
         notification::SESSION_STATS_UPDATED => {
             let stats: crate::server::SessionStats =
@@ -1022,6 +997,9 @@ pub fn apply_notification(app: &mut App, client: &Arc<Client>, event: &Notificat
         // ignore it and derive the retry label from `PublicSessionState.retrying`
         // via `sync_retrying_label` on `session/snapshot`.
         notification::TURN_RETRYING => {}
+        notification::SESSION_SIDE_QUESTION_DELTA => {
+            crate::side_question::stream(app, &event.params)
+        }
         // Narration cancels only on a narrator config change; a plain runtime
         // refresh (after resume, turn/completed, ...) does not.
         notification::RUNTIME_UPDATED => {
@@ -1074,9 +1052,13 @@ pub fn settle_turn_end(app: &mut App, client: &Arc<Client>, turn: &PublicTurn) {
     drop_queued_compact(app, client, turn.status());
 }
 
-/// A turn that failed or was interrupted drops the queued `/compact`, with a notice. Esc already
-/// dropped it silently; another client or an approval timeout did not.
+/// A turn that failed or was interrupted drops the queued `/compact`, with a notice, unless Enter
+/// or Tab kept it through that interrupt. Esc already dropped it silently; another client or an
+/// approval timeout did not.
 fn drop_queued_compact(app: &mut App, client: &Arc<Client>, status: Option<&str>) {
+    if crate::commands::compact_queue::requeue(app) {
+        return;
+    }
     let dropped = match status {
         Some("failed") => "the turn failed",
         Some("interrupted") => "the turn was interrupted",

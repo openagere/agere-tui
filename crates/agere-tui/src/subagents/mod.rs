@@ -4,12 +4,13 @@ pub mod child;
 mod display;
 pub mod fetch;
 pub mod list;
+pub mod stop;
 pub mod transcripts;
 mod view;
 
 pub use child::{
-    Event, MAX_CACHED_SUBAGENT_TRANSCRIPTS, READ_ONLY_MESSAGE, READY_MESSAGE, REFRESH_DEBOUNCE,
-    Severity, failed_message,
+    Event, MAX_CACHED_SUBAGENT_TRANSCRIPTS, READY_MESSAGE, REFRESH_DEBOUNCE, Severity,
+    failed_message,
 };
 pub use display::StatusTone;
 pub use display::{display_name, is_active, status_label, status_tone, subagent_loading_status};
@@ -20,10 +21,11 @@ pub use list::{
 pub use transcripts::{SubagentTranscripts, merge_history_tail};
 
 pub use view::{
-    active_transcript, anchor, append_read_only_message, apply_event, refresh_context_progress,
+    active_transcript, anchor, apply_event, refresh_context_progress,
     remember_parent_instruction_from_entry, reset_views, schedule_refresh, start_refresh,
 };
 
+use std::collections::HashSet;
 use std::time::Instant;
 
 use crate::server::{PublicChildSession, SessionStatus};
@@ -48,9 +50,22 @@ pub struct Subagents {
     pub refresh_at: Option<Instant>,
     /// One history read at a time; a second read waits for it to land.
     pub refresh_in_flight: bool,
+    /// `(child id, turn id)` the user asked to stop, at most one per child: each stop drops turns no child still runs.
+    pub stop_requested: HashSet<(String, String)>,
 }
 
 impl Subagents {
+    /// Whether `child` runs or waits on a turn the user has not asked to stop yet.
+    pub fn stoppable(&self, child: &PublicChildSession) -> bool {
+        let Some(turn) = &child.active_turn_id else {
+            return false;
+        };
+        is_active(child.status)
+            && !self
+                .stop_requested
+                .contains(&(child.id.clone(), turn.clone()))
+    }
+
     /// Upsert, keeping `(createdAt, id)` order.
     pub fn replace_child_session(&mut self, child: PublicChildSession) {
         if let Some(existing) = self.sessions.iter_mut().find(|s| s.id == child.id) {
@@ -144,6 +159,7 @@ impl Default for Subagents {
             refresh_requested: false,
             refresh_at: None,
             refresh_in_flight: false,
+            stop_requested: HashSet::new(),
         }
     }
 }

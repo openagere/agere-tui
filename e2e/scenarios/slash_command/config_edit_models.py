@@ -6,7 +6,7 @@ from e2e.app_server.scenario import Timeline
 
 models = [
     {
-        "name": "agere-cli",
+        "name": "agere-agere-cli",
         "alias": "agere-medium-3.5",
         "thinking": "medium",
         "supportsImages": True,
@@ -51,5 +51,5 @@ handshake = {
     },
 }
 
-screen_contains = ("default (currently", "defaults")
+screen_contains = ("default (currently", "Defaults")
 timeline: Timeline = ["/config\r", "\r"]

@@ -6,9 +6,12 @@ use crate::selection;
 
 /// End the captured gesture, keeping (and copying) the selection in flight or aborting it.
 pub(crate) fn cancel_capture(app: &mut App, keep_selection: bool) {
-    if let Some(Capture::Target(target)) = app.view.mouse.capture.take()
-        && matches!(
-            target,
+    if let Some(Capture::Target(target) | Capture::SelectOnly(target)) =
+        app.view.mouse.capture.take()
+        // A screen selection can start on any target, listed or not.
+        && (selection::screen::dragging(app)
+            || matches!(
+                target,
             MouseTarget::Transcript
                 | MouseTarget::Composer
                 | MouseTarget::Trust
@@ -49,7 +52,7 @@ pub(crate) fn cancel_capture(app: &mut App, keep_selection: bool) {
                 | MouseTarget::OnboardingPreview
                 | MouseTarget::OnboardingLinks
                 | MouseTarget::OnboardingInputs
-        )
+            ))
     {
         if keep_selection {
             selection::end_drag(app);

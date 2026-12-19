@@ -75,6 +75,8 @@ pub mod action {
     pub const TOGGLE: &str = "toggle";
     pub const VIEW: &str = "view";
     pub const RELOAD: &str = "reload";
+    pub const OPEN_IN_EDITOR: &str = "open in editor";
+    pub const PAGE: &str = "page";
     pub const REFRESH: &str = "refresh";
     pub const RETRY: &str = "retry";
     pub const DELETE: &str = "delete";
@@ -83,6 +85,7 @@ pub mod action {
     pub const ENABLE: &str = "enable";
     pub const SHOW_TOOLS: &str = "show tools";
     pub const SCROLL_PREVIEW: &str = "scroll preview";
+    pub const SCROLL_DETAILS: &str = "scroll details";
     pub const CONNECT: &str = "connect";
     pub const WHY_BLOCKED: &str = "why blocked";
     pub const PREVIEW: &str = "preview";
@@ -107,6 +110,7 @@ pub mod action {
     pub const STEER: &str = "steer";
     pub const SEND: &str = "send";
     pub const STOP: &str = "stop";
+    pub const STOP_ALL: &str = "stop all";
     pub const EXPAND: &str = "expand";
     pub const NEXT_PREVIOUS: &str = "next/previous";
     pub const KEEP: &str = "keep";
@@ -144,6 +148,8 @@ pub mod action {
     pub const RESTORE_STASH: &str = "restore stash";
     pub const SWITCH_FIELD: &str = "switch field";
     pub const SWITCH_TAB: &str = "switch tab";
+    pub const SWITCH_PANE: &str = "switch pane";
+    pub const CHOOSE: &str = "choose";
     pub const OPEN_CHECK: &str = "open check";
     pub const FIX: &str = "ask agent to fix";
     pub const DETAILS: &str = "details";

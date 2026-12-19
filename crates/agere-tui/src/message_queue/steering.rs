@@ -159,7 +159,7 @@ pub fn reconcile_snapshot(
 ) {
     let Some(queue_item_id) = app.queue.steering.clone() else {
         if let Some(queue) = &state.turn_queue {
-            super::snapshot::apply(app, queue);
+            super::snapshot::apply(app, client, queue, None);
         }
         return;
     };
@@ -197,7 +197,7 @@ pub fn reconcile_snapshot(
         discard(app, client, server_message_id.as_deref());
     }
     if let Some(queue) = &state.turn_queue {
-        super::snapshot::apply(app, queue);
+        super::snapshot::apply(app, client, queue, None);
     }
 }
 

@@ -222,14 +222,14 @@ fn keys_and_clicks_the_composer_misses_cancel_a_vim_operator() {
     let click = mouse(MouseEventKind::Down(MouseButton::Left), 0);
     for event in [shift_tab, click, Event::Paste("X".into())] {
         handle_input_event(&mut app, &client, &config_tx, Some(key('d')));
-        assert_eq!(app.vim.pending, Some('d'));
+        assert_eq!(app.vim.pending, Some(crate::vim::Pending::Operator('d')));
         handle_input_event(&mut app, &client, &config_tx, Some(event));
         assert_eq!(app.vim.pending, None);
     }
     handle_input_event(&mut app, &client, &config_tx, Some(key('d')));
     let moved = mouse(MouseEventKind::Moved, 0);
     handle_input_event(&mut app, &client, &config_tx, Some(moved));
-    assert_eq!(app.vim.pending, Some('d'));
+    assert_eq!(app.vim.pending, Some(crate::vim::Pending::Operator('d')));
     // A digit rating feedback reaches the composer but bypasses vim.
     app.feedback.message = crate::feedback::Message::Prompt;
     handle_input_event(&mut app, &client, &config_tx, Some(key('0')));

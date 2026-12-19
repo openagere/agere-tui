@@ -104,7 +104,9 @@ pub fn draw_large(
     window_size: usize,
     position: usize,
 ) {
-    if !SHOWN || area.width == 0 || area.height == 0 {
+    // The settings editor embeds its track in the field border, without a gutter.
+    let editor = matches!(target, MouseTarget::ConfigEditor | MouseTarget::ConfigInput);
+    if (!SHOWN && !editor) || area.width == 0 || area.height == 0 {
         return;
     }
     if virtual_size > window_size {

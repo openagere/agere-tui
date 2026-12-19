@@ -4,6 +4,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 
 use super::actions::{plural, status};
+use super::clean_progress::Tracker;
 use super::model::{Estimate, Space, space};
 use super::outcome::{apply_answer, kept_row};
 use super::{View, report, request, warn};
@@ -38,8 +39,8 @@ pub(super) struct Pending {
     selected: usize,
     estimate: Estimate,
     items: Vec<Item>,
-    /// When the snapshot the cleanup started from was measured: a newer one already shows the removal.
     measured_at: u64,
+    pub(super) progress: Tracker,
 }
 
 /// Every offered leftover, worktrees first, sized from the same snapshot.
@@ -169,32 +170,31 @@ pub fn begin(app: &mut App) -> Option<StorageLeftoversCleanParams> {
         warn(app, "Select at least one item to clean up.");
         return None;
     }
+    let ids = |keep: fn(&Item) -> bool| {
+        chosen
+            .iter()
+            .filter(|i| keep(i))
+            .map(|i| i.id.clone())
+            .collect()
+    };
+    let operation_id = uuid::Uuid::new_v4().to_string();
     let params = StorageLeftoversCleanParams {
-        worktree_ids: chosen
-            .iter()
-            .filter(|item| item.worktree && !item.broken)
-            .map(|item| item.id.clone())
-            .collect(),
-        broken_worktree_ids: chosen
-            .iter()
-            .filter(|item| item.worktree && item.broken)
-            .map(|item| item.id.clone())
-            .collect(),
-        folder_ids: chosen
-            .iter()
-            .filter(|item| !item.worktree)
-            .map(|item| item.id.clone())
-            .collect(),
+        operation_id: operation_id.clone(),
+        worktree_ids: ids(|item| item.worktree && !item.broken),
+        broken_worktree_ids: ids(|item| item.worktree && item.broken),
+        folder_ids: ids(|item| !item.worktree),
     };
     let count = plural(chosen.len(), "item", "items");
+    let busy = format!("Cleaning up {count}…");
     app.storage.cleanup = Some(Pending {
         offered: review.order.len(),
         selected: chosen.len(),
         estimate: sum(chosen.into_iter()),
         items,
         measured_at,
+        progress: Tracker::new(operation_id, busy.clone()),
     });
-    app.storage.busy = Some(format!("Cleaning up {count}…"));
+    app.storage.busy = Some(busy);
     Some(params)
 }
 
@@ -217,14 +217,20 @@ pub fn cleaned(app: &mut App, answer: Result<StorageLeftoversCleanResponse, Stri
             removed: answer.removed.len(),
             kept: answer.kept.len(),
             estimated: pending.estimate.bytes,
+            cancelled: answer.cancelled,
         },
     );
     let removed: HashSet<&String> = answer.removed.iter().collect();
     let freed = sum(pending.items.iter().filter(|i| removed.contains(&i.id)));
-    if !removed.is_empty() {
+    let summary = (!removed.is_empty()).then(|| {
         let items = plural(removed.len(), "item", "items");
-        let freed = space(Space::Freed, Some(freed));
-        status(app, &format!("Cleaned up {items}. {freed}"));
+        format!("Cleaned up {items}. {}", space(Space::Freed, Some(freed)))
+    });
+    match (answer.cancelled, summary) {
+        (true, Some(text)) => status(app, &format!("Cleanup cancelled. {text}")),
+        (true, None) => status(app, "Cleanup cancelled."),
+        (false, Some(text)) => status(app, &text),
+        (false, None) => {}
     }
     let snapshot = app.storage.usage.snapshot.as_ref();
     let text = kept_text(&answer.kept, snapshot, ("item", "items"));
@@ -249,7 +255,7 @@ pub fn kept_text(
 }
 
 /// `<repo>/<folder>` for a worktree with a repository name, else the id's last segment.
-fn kept_name(id: &str, snapshot: Option<&StorageSnapshot>) -> String {
+pub(super) fn kept_name(id: &str, snapshot: Option<&StorageSnapshot>) -> String {
     let worktree = snapshot.and_then(|s| s.worktrees.iter().find(|w| w.id == id));
     let repo = worktree.and_then(|w| w.repo_name.as_deref());
     let folder = id.rsplit('/').find(|part| !part.is_empty()).unwrap_or(id);
@@ -267,7 +273,6 @@ fn reason(reason: &str) -> &str {
         "not_found" => "already gone",
         "unsafe" => "not safe to remove",
         "error" => "could not be removed",
-        "too_large_to_check" => "too large to check that nothing uses it",
         other => other,
     }
 }

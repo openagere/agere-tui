@@ -3,7 +3,6 @@
 use ratatui::text::Span;
 
 use crate::app::{App, Status};
-use crate::commands::submission;
 use crate::hints::{Hint, action, key};
 use crate::input::{ctrl_c, esc};
 use crate::message_queue;
@@ -22,7 +21,8 @@ pub fn queue(app: &App) -> Vec<Hint> {
         || crate::rail::window_open(app)
         || app.queue.selected.is_some();
     let removable = message_queue::has_removable(app);
-    if background || hidden || !(removable || app.pending_command.is_some()) {
+    let waiting = crate::commands::waiting::next_command(app).is_some();
+    if background || hidden || !(removable || waiting) {
         return Vec::new();
     }
     let text = app.chat_input.full_text();
@@ -31,7 +31,7 @@ pub fn queue(app: &App) -> Vec<Hint> {
     let steer = composer && generating && text.trim().is_empty() && message_queue::can_steer(app);
     let cancel = ctrl_c::step(app) == ctrl_c::Step::DropQueued;
     let command = composer && esc::step(app) == esc::Step::CancelCommand;
-    let run_now = submission::tab_runs_pending(app);
+    let run_now = crate::commands::gate::tab_runs(app);
     [
         (command, CANCEL_WAITING_COMMAND),
         (run_now, RUN_WAITING_COMMAND),

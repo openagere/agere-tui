@@ -155,6 +155,9 @@ pub struct ModelView {
     pub requires: Option<Value>,
     /// The provider key Agere cannot resolve; absent on an older server (ADR 0014).
     pub missing_api_key: Option<MissingApiKey>,
+    /// The model has configured prices, so a goal can have a cost budget.
+    /// Absent on an older server, which has no cost budget either (ADR 0014).
+    pub cost_budget_available: bool,
 }
 
 /// A model's unresolved provider key: the provider `setup/store-credential` names and its env var.

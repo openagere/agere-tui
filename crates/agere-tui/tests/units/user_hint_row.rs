@@ -1,11 +1,11 @@
-//! A tip keeps to one row, cut with an ellipsis, while a rail chip and the copy notice show.
+//! A wrapped tip still fits beside a rail chip and a copy notice.
 
 use agere_tui::app::{App, Severity, Status};
 use agere_tui::clock;
 use agere_tui::todo_tracker::{TodoItem, TodoStatus};
 use agere_tui::ui::{self, notice};
 use agere_tui::user_hints::catalog::TipContext;
-use agere_tui::user_hints::{COMPLETION_MIN_TURN, Mode, UserHints, WORKING_DELAY};
+use agere_tui::user_hints::{Mode, UserHints, WORKING_DELAY};
 
 use crate::support::wired::generating;
 use crate::support::{render, rows};
@@ -33,43 +33,36 @@ fn working_app() -> App {
     app
 }
 
-fn completion_app() -> App {
-    let mut app = tip_app();
-    app.set_status(Status::Ready);
-    for turn in 1..=COMPLETION_MIN_TURN {
-        let id = format!("t{turn}");
-        app.user_hints.on_turn_started(Some(&id), clock::now());
-        app.user_hints
-            .on_turn_completed(Some(&id), true, TipContext::default(), true);
-    }
-    app
-}
-
-/// The rows of a 72-column screen once the tip painted and the copy notice showed: the tip's row index, and all rows.
-fn screen_with_notice(app: &mut App) -> (usize, Vec<String>) {
-    render(72, 30, |frame| ui::draw(app, frame));
+fn screen_with_notice(app: &mut App) -> Vec<String> {
+    render(60, 30, |frame| ui::draw(app, frame));
     notice::show(app, Severity::Information, "Copied to clipboard", 4);
-    let rows = rows(&render(72, 30, |frame| ui::draw(app, frame)));
-    let tip: Vec<usize> = (0..rows.len())
-        .filter(|&y| rows[y].contains("Tip:") || rows[y].contains("EDITOR"))
-        .collect();
-    assert_eq!(tip.len(), 1, "tip is not one row: {rows:#?}");
-    assert!(rows[tip[0]].contains('…'), "tip not cut: {}", rows[tip[0]]);
-    (tip[0], rows)
+    rows(&render(60, 30, |frame| ui::draw(app, frame)))
 }
 
 #[test]
-fn working_tip_stays_one_row_with_rail_and_copy_notice() {
-    let (_, rows) = screen_with_notice(&mut working_app());
+fn working_tip_wraps_with_rail_and_copy_notice() {
+    let rows = screen_with_notice(&mut working_app());
+    let first = rows
+        .iter()
+        .position(|row| row.contains("Tip: Press Ctrl+G"))
+        .expect("tip starts");
+    assert!(
+        rows[first + 1].contains("external editor ($EDITOR)."),
+        "{rows:#?}"
+    );
     assert!(rows.iter().any(|row| row.contains("Copied to clipboard")));
 }
 
 #[test]
-fn completion_tip_stays_one_row_under_the_copy_notice_beside_the_rail() {
-    let (tip, rows) = screen_with_notice(&mut completion_app());
+fn the_working_tip_disappears_when_the_composer_returns_to_idle() {
+    let mut app = working_app();
+    let rows_with_tip = screen_with_notice(&mut app);
+    assert!(rows_with_tip.iter().any(|row| row.contains("Tip:")));
+    app.set_status(Status::Ready);
+    let idle = rows(&render(60, 30, |frame| ui::draw(&mut app, frame)));
     assert!(
-        rows[tip - 1].contains("Copied to clipboard"),
-        "notice not above the tip: {rows:#?}"
+        !idle
+            .iter()
+            .any(|row| row.contains("Tip:") || row.contains("$EDITOR"))
     );
-    assert!(rows[tip].contains("0/1"), "rail chip not beside the tip");
 }

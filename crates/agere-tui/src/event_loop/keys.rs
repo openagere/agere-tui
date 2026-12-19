@@ -155,15 +155,6 @@ fn handle_input_event(
                 crate::code_preview::telemetry::closed(app, close);
                 return InputOutcome::Redraw { reset_blink: false };
             }
-            let copying_tip = app
-                .selection
-                .region
-                .as_ref()
-                .is_some_and(|sel| sel.owner == crate::selection::RegionId::Loading)
-                && input::is_copy_key(&key);
-            if !copying_tip {
-                app.user_hints.dismiss_completion();
-            }
             let exit = dispatch_key(app, client, config_tx, key, vim_pending);
             // Typing into the composer dismisses a working tip for the rest of the turn.
             if !app.chat_input.input.is_empty() {
@@ -188,7 +179,6 @@ fn handle_input_event(
         Some(Event::Paste(text)) => {
             drop_box_selection(app);
             crate::ui::notice::answered(app);
-            app.user_hints.dismiss_completion();
             super::paste::route(app, client, text);
             if !app.chat_input.input.is_empty() {
                 app.user_hints.dismiss_active();
@@ -241,7 +231,7 @@ pub(crate) fn dispatch_key(
     client: &Arc<Client>,
     config_tx: &mpsc::Sender<config::Loaded>,
     key: crossterm::event::KeyEvent,
-    vim_pending: Option<char>,
+    vim_pending: Option<crate::vim::Pending>,
 ) -> bool {
     // Any key answers a refusal, whichever surface has focus.
     crate::ui::notice::answered(app);
@@ -282,6 +272,7 @@ pub(crate) fn dispatch_key(
         Focus::Hooks => crate::hooks::handle_key(app, client, key),
         Focus::Skills => crate::skills_browser::handle_key(app, client, key),
         Focus::ContextApp => crate::context_app::handle_key(app, key),
+        Focus::Scratchpad => crate::scratchpad::handle_key(app, client, key),
         Focus::McpOAuth => input::handle_mcp_oauth_key(app, client, key),
         Focus::ConnectorAuth => input::handle_connector_auth_key(app, client, key),
         Focus::OidcMigration if crate::oidc_migration::dismiss_for_typing(app, &key) => {

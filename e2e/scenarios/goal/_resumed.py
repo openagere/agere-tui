@@ -10,7 +10,12 @@ client_args = ("--resume", RESUMED_ID)
 
 handshake = {
     "session/resume": {
-        "state": {"session": {"goal": goal("paused", status_reason="suspended")}}
+        # Replay starts numbering notifications at one.
+        "lastEventId": 0,
+        "state": {
+            "eventId": 0,
+            "session": {"goal": goal("paused", status_reason="suspended")},
+        },
     },
     "goal/set": {"goal": goal()},
 }

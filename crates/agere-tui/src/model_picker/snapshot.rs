@@ -62,5 +62,6 @@ fn model_option(model: crate::server::ModelView) -> Option<ModelOption> {
         thinking: model.thinking.unwrap_or_default(),
         thinking_levels,
         missing_api_key: model.missing_api_key,
+        cost_budget_available: model.cost_budget_available,
     })
 }

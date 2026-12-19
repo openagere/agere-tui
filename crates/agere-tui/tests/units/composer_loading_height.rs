@@ -1,4 +1,4 @@
-//! Composer defaults to one content row and the loading area defaults to one row, expanding only when needed.
+//! Composer defaults to one content row and the loading area reserves a blank row above the status, expanding only when needed.
 
 use agere_tui::app::{App, Severity, Status};
 use agere_tui::clock;
@@ -6,8 +6,6 @@ use agere_tui::todo_tracker::{TodoItem, TodoStatus};
 use agere_tui::turn_summary::NarratorState;
 use agere_tui::ui;
 use agere_tui::ui::notice;
-use agere_tui::user_hints::catalog::TipContext;
-use agere_tui::user_hints::{COMPLETION_MIN_TURN, Mode, UserHints};
 
 use crate::support::{message, render, rows, session_state};
 
@@ -42,22 +40,22 @@ fn empty_and_single_line_composer_take_one_content_row() {
 }
 
 #[test]
-fn loading_area_is_one_row_on_empty_and_idle_sessions() {
+fn loading_area_is_a_blank_row_over_one_status_row_on_empty_and_idle_sessions() {
     let mut app = App::default();
     app.set_status(Status::Ready);
     render(80, 24, |f| app.draw(f));
     assert_eq!(app.view.input_area.height, 3);
     assert_eq!(
         app.view.input_area.y, 20,
-        "19 transcript + 1 loading + 3 input + 1 footer"
+        "18 transcript + 2 loading (blank + status) + 3 input + 1 footer"
     );
-    assert_eq!(app.view.loading_selection_region.area.height, 1);
+    assert_eq!(app.view.loading_selection_region.area.height, 2);
 
     app.view
         .transcript
         .load_snapshot(&session_state("s", vec![message("u1", "user", "hi")]));
     render(80, 24, |f| app.draw(f));
-    assert_eq!(app.view.loading_selection_region.area.height, 1);
+    assert_eq!(app.view.loading_selection_region.area.height, 2);
     assert_eq!(app.rail.area.y, 19);
 }
 
@@ -115,43 +113,19 @@ fn narrator_and_short_startup_error_render_on_one_loading_row() {
     app.set_status(Status::Ready);
     app.narrator.state = NarratorState::Speaking;
     let screen = rows(&render(80, 24, |f| app.draw(f)));
-    assert_eq!(app.view.loading_selection_region.area.height, 1);
+    assert_eq!(app.view.loading_selection_region.area.height, 2);
     assert!(screen[19].contains("speaking"), "{:?}", screen[19]);
 
     let mut failed = App::default();
     failed.session.status = Status::Failed;
     failed.session.startup_error = Some("bad config".into());
     let screen = rows(&render(80, 24, |f| failed.draw(f)));
-    assert_eq!(failed.view.loading_selection_region.area.height, 1);
+    assert_eq!(failed.view.loading_selection_region.area.height, 2);
     assert!(
         screen[19].contains("Failed to initialize: bad config"),
         "{:?}",
         screen[19]
     );
-}
-
-#[test]
-fn notice_uses_the_reserved_row_above_a_completion_tip() {
-    let mut app = App::default();
-    app.set_status(Status::Ready);
-    app.user_hints = UserHints::with_mode(Mode::Forced("Press `Ctrl+G` to open editor."));
-    for turn in 1..=COMPLETION_MIN_TURN {
-        let id = format!("t{turn}");
-        app.user_hints.on_turn_started(Some(&id), clock::now());
-        app.user_hints
-            .on_turn_completed(Some(&id), true, TipContext::default(), true);
-    }
-
-    let before = rows(&render(80, 24, |f| app.draw(f)));
-    assert_eq!(app.view.loading_selection_region.area.height, 2);
-    assert!(before[18].trim().is_empty());
-    assert!(before[19].contains("Tip:"), "{:?}", before[19]);
-
-    notice::show(&mut app, Severity::Information, "Copied to clipboard", 4);
-    let after = rows(&render(80, 24, |f| app.draw(f)));
-    assert_eq!(app.view.loading_selection_region.area.height, 2);
-    assert!(after[18].contains("Copied to clipboard"), "{:?}", after[18]);
-    assert!(after[19].contains("Tip:"), "{:?}", after[19]);
 }
 
 #[test]

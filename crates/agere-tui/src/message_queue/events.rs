@@ -114,15 +114,13 @@ pub fn apply_event(app: &mut App, client: &Arc<Client>, event: QueueEvent) -> Op
             }
             if app.session.active_turn_id.is_none() && (head || app.queue.is_empty()) {
                 // The interrupted turn will never start; later prompts were queued after it.
-                if app.queue.interrupt_on_start.take().is_some() {
-                    crate::rewind::give_up_take_back(app);
-                    crate::commands::retry::drop_pending_interrupt(app);
+                if matches!(app.queue.cancelled, Some(super::Cancel::Prompt(_))) {
+                    super::busy::give_up_cancel(app);
                 }
             }
             if app.queue.is_empty() && app.session.active_turn_id.is_none() {
                 app.set_status(Status::Ready);
             }
-            crate::commands::compact_queue::run_queued(app, client);
         }
         QueueEvent::GroupReplaced {
             server_message_id,

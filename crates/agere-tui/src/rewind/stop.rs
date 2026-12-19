@@ -61,22 +61,22 @@ pub(super) fn ask(
 pub(super) fn ask_for_summary(
     app: &mut App,
     status_id: String,
-    old_session_id: String,
+    operation: crate::operation::Operation,
     refused: Refused,
     commands: Vec<String>,
     message: String,
 ) {
-    if !app.is_session(&old_session_id) || app.rewind.open || super::busy(app) {
+    if !app.is_session(&operation.session_id) || app.rewind.open || super::busy(app) {
         let failed = Event::Summarized {
             status_id,
-            old_session_id,
+            operation,
             scope: refused.scope,
             state: Err(message),
         };
         return super::apply_event(app, failed);
     }
+    crate::operation::finish(app, &operation);
     app.rewind.sending = false;
-    app.compacting = false;
     app.view.transcript.remove(&status_id);
     let entry_index = refused.target.entry_index(app);
     refused.target.show(app, entry_index);

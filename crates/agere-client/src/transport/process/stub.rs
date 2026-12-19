@@ -44,14 +44,13 @@ impl Client {
                 let Ok(frame) = serde_json::from_str::<Value>(&frame) else {
                     continue;
                 };
-                let responder = frame
+                let answered = frame
                     .get("id")
                     .and_then(Value::as_u64)
-                    .filter(|_| answering)
-                    .and_then(|id| answers.take(id));
+                    .filter(|_| answering);
                 let _ = frames_tx.send(frame);
-                if let Some(responder) = responder {
-                    let _ = responder.send(Ok(Value::Null));
+                if let Some(id) = answered {
+                    answers.deliver(id, Ok(Value::Null));
                 }
             }
         });

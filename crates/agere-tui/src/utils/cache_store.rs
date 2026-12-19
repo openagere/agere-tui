@@ -1,6 +1,9 @@
 //! `cache.toml` section reads and writes under `AGERE_HOME`; one section is
 //! left untouched by another's write.
 
+use std::fs::{File, OpenOptions};
+use std::io::{self, Write};
+use std::path::Path;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use toml_edit::{DocumentMut, Item, Table, value};
@@ -13,6 +16,20 @@ const FILE_NAME: &str = "cache.toml";
 pub enum SectionValue {
     Str(String),
     Int(i64),
+}
+
+/// The sibling lock file every writer holds, so one terminal's write never
+/// interleaves with another's; the sibling survives atomic replacement.
+fn open_lock(path: &Path) -> io::Result<File> {
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    OpenOptions::new()
+        .read(true)
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(path.with_file_name(".cache.toml.lock"))
 }
 
 /// Several subsystems read and write different sections
@@ -133,6 +150,34 @@ where
         store(&doc)?;
     }
     Ok(())
+}
+
+/// Do not wait for another writer when an optional UI hint is about to paint.
+pub fn try_modify<F>(modify: F) -> std::io::Result<bool>
+where
+    F: FnOnce(&mut DocumentMut) -> bool,
+{
+    let path = cache_file().ok_or_else(|| std::io::Error::other("no Agere home"))?;
+    let lock = open_lock(&path)?;
+    match lock.try_lock() {
+        Ok(()) => update(&path, modify),
+        Err(std::fs::TryLockError::WouldBlock) => Ok(false),
+        Err(std::fs::TryLockError::Error(err)) => Err(err),
+    }
+}
+
+fn update(path: &Path, modify: impl FnOnce(&mut DocumentMut) -> bool) -> std::io::Result<bool> {
+    let mut doc = read_for_write()?;
+    if !modify(&mut doc) {
+        return Ok(false);
+    }
+    let parent = path
+        .parent()
+        .ok_or_else(|| std::io::Error::other("no Agere home"))?;
+    let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
+    tmp.write_all(doc.to_string().as_bytes())?;
+    tmp.persist(path)?;
+    Ok(true)
 }
 
 /// Write one section key, preserving every other section and key.

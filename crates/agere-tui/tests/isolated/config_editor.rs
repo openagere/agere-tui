@@ -13,6 +13,9 @@ use serde_json::json;
 fn enum_field(value: &str) -> ConfigField {
     ConfigField {
         name: "mode".into(),
+        label: String::new(),
+        group: String::new(),
+        shadowed_by: Default::default(),
         popular: true,
         path: "/mode".into(),
         raw_value: json!(value),
@@ -187,7 +190,11 @@ fn a_locked_value_opens_at_its_first_row_and_scrolls_with_the_wheel() {
     wheel(&mut app, MouseEventKind::ScrollDown, at, 25);
     assert_eq!(draw(&mut app, &mut terminal), 20, "clamped to the last row");
     wheel(&mut app, MouseEventKind::ScrollUp, at, 3);
-    assert_eq!(draw(&mut app, &mut terminal), 17);
+    assert_eq!(
+        draw(&mut app, &mut terminal),
+        14,
+        "three notches scroll two lines each"
+    );
     assert_eq!(
         app.config_screen.edit.as_ref().unwrap().draft,
         lines.join("\n"),
@@ -282,7 +289,7 @@ fn caret_inside_a_grapheme_is_drawn_on_that_grapheme() {
         .buffer()
         .content()
         .iter()
-        .filter(|cell| cell.bg == ui::theme::block_cursor_bg())
+        .filter(|cell| cell.bg == ui::theme::input_cursor_bg())
         .map(|cell| cell.symbol())
         .collect();
     assert_eq!(caret, ["1\u{FE0F}\u{20E3}"]);
@@ -330,7 +337,7 @@ fn an_admin_enforced_setting_opens_read_only_and_resets_nothing() {
 
     assert_eq!(
         draft.as_deref(),
-        Some("False"),
+        Some("Off"),
         "Enter opens it; keys change nothing"
     );
     assert!(app.config_screen.edit.is_none());

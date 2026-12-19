@@ -43,7 +43,13 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
     // shows the subagent's own status instead (Running / Waiting for input).
     if let Some(child) = app.subagents.viewed_child() {
         let status = crate::subagents::subagent_loading_status(child.status)?;
-        return Some(app.view.loading.spans(status, width.unwrap_or(u16::MAX)));
+        let mut spans = app.view.loading.spans(status, width.unwrap_or(u16::MAX));
+        let hints = hint::running(app);
+        if !hints.is_empty() {
+            spans.push(Span::raw(" "));
+            hint::push(&mut spans, String::new(), &hints);
+        }
+        return Some(spans);
     }
     if failure::rows(app, width.unwrap_or(0)) > 0 {
         return None;

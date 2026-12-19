@@ -34,6 +34,7 @@
     "santa-bbbbbbbbbbbb/scratch",
     "vortex-cccccccccccc/node-cache"
    ],
+   "operationId": "<client-message-id>",
    "worktreeIds": [
     "dashboard-aaaaaaaaaaaa/old-spike",
     "vortex-cccccccccccc/retry"

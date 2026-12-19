@@ -1,6 +1,7 @@
 //! Silent incomplete-stream continuations: retry budget, queued-prompt guard, and the /retry offer.
 
 use agere_tui::app::{App, Status};
+use agere_tui::commands::CommandEvent;
 use agere_tui::commands::retry::MAX_INCOMPLETE_STREAM_RETRIES;
 use agere_tui::event_handler::apply_notification;
 use agere_tui::message_queue::QueueItem;
@@ -51,13 +52,22 @@ async fn two_silent_continuations_then_the_third_truncation_offers_retry_once() 
     for attempt in 1..=MAX_INCOMPLETE_STREAM_RETRIES {
         truncate_stream(&mut harness);
         assert_eq!(harness.next_method().await, "turn/start");
+        let Some(CommandEvent::Operation { operation, reply }) = harness.commands.recv().await
+        else {
+            panic!("the turn/start answer lands");
+        };
+        agere_tui::commands::reply::apply(&mut harness.app, &harness.client, operation, reply);
         assert_eq!(harness.app.session.incomplete_stream_retries, attempt);
         assert!(error_rows(&harness.app).is_empty());
         assert!(matches!(
             harness.app.session.status,
             Status::Generating { .. }
         ));
-        start_turn(&mut harness.app);
+        // The continuation's own turn starts, ending its operation.
+        harness.notify(
+            notification::TURN_STARTED,
+            json!({"sessionId": "session", "turn": {"id": "turn"}}),
+        );
     }
 
     truncate_stream(&mut harness);

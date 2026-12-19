@@ -1,10 +1,10 @@
 //! `/clear` adopts the replacement session and names the previous one only when it can be resumed.
 
 use agere_tui::app::{App, QueuedPrompt};
-use agere_tui::commands::clear::{
-    apply_cleared, cleared, confirmed, failed, in_flight, new_conversation_text,
-};
-use agere_tui::commands::{CommandEvent, submission};
+use agere_tui::commands::CommandEvent;
+use agere_tui::commands::clear::{apply_cleared, cleared, in_flight, new_conversation_text};
+use agere_tui::commands::reply::Reply;
+use agere_tui::commands::waiting::{self, Waiting};
 use agere_tui::server::{PublicSessionState, TokenUsage};
 
 use crate::support::messages;
@@ -42,6 +42,29 @@ async fn next_frame_for(wired: &mut Wired, method: &str) -> serde_json::Value {
     }
 }
 
+/// The server confirms the clear in flight, once its operation ends as reply::apply ends it.
+fn confirmed(wired: &mut Wired, previous_session_id: Option<&str>) {
+    end_operation(wired);
+    agere_tui::commands::clear::confirmed(
+        &mut wired.app,
+        &wired.client,
+        &replacement(),
+        previous_session_id,
+    );
+}
+
+/// The server refuses the clear in flight; the seed the composer could not take back.
+fn failed(wired: &mut Wired) -> Option<String> {
+    end_operation(wired);
+    agere_tui::commands::clear::failed(&mut wired.app, &wired.client)
+}
+
+fn end_operation(wired: &mut Wired) {
+    if let Some(operation) = wired.app.operation.clone() {
+        agere_tui::operation::finish(&mut wired.app, &operation);
+    }
+}
+
 async fn next_command(wired: &mut Wired) -> CommandEvent {
     tokio::time::timeout(std::time::Duration::from_secs(5), wired.commands.recv())
         .await
@@ -65,7 +88,7 @@ fn clearing_adopts_the_replacement_session() {
         message_id: "rs-1".into(),
         text: "hi".into(),
     };
-    let CommandEvent::Cleared { state, seed, .. } = cleared(result, None, Some(seed)) else {
+    let Reply::Cleared { state, seed, .. } = cleared(result, None, Some(seed)) else {
         panic!("expected a cleared event");
     };
     assert_eq!(state.session.id, "new-session");
@@ -102,7 +125,7 @@ fn clearing_adopts_the_replacement_session() {
 fn a_response_without_state_is_an_error() {
     assert!(matches!(
         cleared(serde_json::json!({}), None, None),
-        CommandEvent::ClearFailed(_)
+        Reply::ClearFailed(_)
     ));
 }
 
@@ -152,10 +175,15 @@ async fn a_failed_clear_leaves_the_context_gauge_alone() {
     wired.submit("/clear");
     let event = next_command(&mut wired).await;
 
+    let CommandEvent::Operation { operation, reply } = event else {
+        panic!("expected the clear's reply");
+    };
     assert!(
-        matches!(&event, CommandEvent::ClearFailed(text) if text.starts_with("Failed to clear history")),
+        matches!(&reply, Reply::ClearFailed(text) if text.starts_with("Failed to clear history")),
         "the stub rejects the clear"
     );
+    agere_tui::commands::reply::apply(&mut wired.app, &wired.client, operation, reply);
+    assert!(wired.app.operation.is_none(), "the failed clear ends");
     assert_eq!(wired.app.session.session_id.as_deref(), Some("session"));
     assert_eq!(wired.app.session.tokens, (12_500, 200_000));
     assert_eq!(wired.app.subagents.main_tokens, wired.app.session.tokens);
@@ -200,7 +228,7 @@ async fn a_refused_clear_reads_the_kept_session_again() {
         ["session/log/read", "session/history/clear"]
     );
 
-    failed(&mut wired.app, &wired.client);
+    failed(&mut wired);
 
     assert!(!in_flight(&wired.app));
     assert!(!wired.app.view.command_loading);
@@ -231,12 +259,7 @@ async fn a_prompt_typed_during_the_clear_goes_to_the_new_session() {
         "nothing reaches the session being replaced"
     );
 
-    confirmed(
-        &mut wired.app,
-        &wired.client,
-        &replacement(),
-        Some("0123456789abcdef"),
-    );
+    confirmed(&mut wired, Some("0123456789abcdef"));
     assert!(!wired.app.view.command_loading);
 
     for method in ["workspace/prompt/prepare", "session/turn/enqueue"] {
@@ -259,20 +282,20 @@ async fn a_command_typed_during_the_clear_runs_once_it_lands() {
     wired.submit("/clear");
 
     wired.submit("/status");
-    assert_eq!(wired.app.pending_command.as_deref(), Some("/status"));
-    assert!(!submission::flush_pending(
+    assert_eq!(wired.app.waiting, [Waiting::Command("/status".into())]);
+    assert!(!waiting::flush(
         &mut wired.app,
         &wired.client,
         &wired.config_tx
     ));
 
-    confirmed(&mut wired.app, &wired.client, &replacement(), None);
-    assert!(submission::flush_pending(
+    confirmed(&mut wired, None);
+    assert!(waiting::flush(
         &mut wired.app,
         &wired.client,
         &wired.config_tx
     ));
-    assert!(wired.app.pending_command.is_none());
+    assert!(wired.app.waiting.is_empty());
 }
 
 #[tokio::test]
@@ -285,7 +308,7 @@ async fn a_prompt_typed_during_a_refused_clear_goes_to_the_session_still_shown()
         ["session/log/read", "session/history/clear"]
     );
 
-    failed(&mut wired.app, &wired.client);
+    failed(&mut wired);
 
     for method in ["workspace/prompt/prepare", "session/turn/enqueue"] {
         let frame = next_frame_for(&mut wired, method).await;
@@ -318,9 +341,12 @@ async fn a_refused_clear_puts_its_seed_prompt_back_in_the_composer() {
 
     assert!(matches!(
         next_command(&mut wired).await,
-        CommandEvent::ClearFailed(_)
+        CommandEvent::Operation {
+            reply: Reply::ClearFailed(_),
+            ..
+        }
     ));
-    assert_eq!(failed(&mut wired.app, &wired.client), None);
+    assert_eq!(failed(&mut wired), None);
 
     assert_eq!(wired.app.chat_input.submitted_text(), "fix the tests");
 }
@@ -333,13 +359,13 @@ async fn a_refused_clear_hands_back_a_seed_the_busy_composer_cannot_take() {
 
     assert!(matches!(
         next_command(&mut wired).await,
-        CommandEvent::ClearFailed(_)
+        CommandEvent::Operation {
+            reply: Reply::ClearFailed(_),
+            ..
+        }
     ));
 
-    assert_eq!(
-        failed(&mut wired.app, &wired.client).as_deref(),
-        Some("fix the tests")
-    );
+    assert_eq!(failed(&mut wired).as_deref(), Some("fix the tests"));
     assert_eq!(wired.app.chat_input.submitted_text(), "another prompt");
 }
 
@@ -404,7 +430,7 @@ async fn a_connection_resync_during_the_clear_reads_the_new_session_once_it_land
         "the replaced session is not read again"
     );
 
-    confirmed(&mut wired.app, &wired.client, &replacement(), None);
+    confirmed(&mut wired, None);
 
     let read = next_frame_for(&mut wired, "session/read").await;
     assert_eq!(read["params"]["sessionId"], "new-session");
@@ -448,7 +474,7 @@ async fn a_resync_read_answering_during_the_clear_is_not_adopted() {
         )]
     );
     wired.sent_frames().await;
-    confirmed(&mut wired.app, &wired.client, &replacement(), None);
+    confirmed(&mut wired, None);
     let read = next_frame_for(&mut wired, "session/read").await;
     assert_eq!(read["params"]["sessionId"], "new-session");
 }
@@ -460,7 +486,7 @@ async fn a_resync_deferred_by_a_refused_clear_reads_the_kept_session_once() {
     agere_tui::resync::on_resync(&mut wired.app, &wired.client);
     wired.sent_frames().await;
 
-    failed(&mut wired.app, &wired.client);
+    failed(&mut wired);
 
     let reads: Vec<_> = wired
         .sent_frames()
@@ -500,7 +526,7 @@ async fn the_replaced_sessions_dialogs_close_quietly_when_the_clear_lands() {
         "it belongs to a session still alive"
     );
 
-    confirmed(&mut wired.app, &wired.client, &replacement(), None);
+    confirmed(&mut wired, None);
 
     assert!(!wired.app.approval.open);
     assert!(wired.app.approval.active.is_none());

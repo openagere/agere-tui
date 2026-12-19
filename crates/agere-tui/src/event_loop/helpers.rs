@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use crate::app::{App, Status};
+use crate::app::App;
 use crate::commands::{CommandEvent, clear, simple};
 use crate::completion_manager;
 use crate::event_handler;
@@ -32,6 +32,16 @@ pub(super) fn apply_command(app: &mut App, client: &Arc<Client>, command: Comman
         CommandEvent::Context(event) => {
             let (generation, event) = *event;
             crate::context_app::apply_event(app, generation, event)
+        }
+        CommandEvent::Scratchpad(event) => {
+            let (generation, event) = *event;
+            crate::scratchpad::apply_event(app, generation, event)
+        }
+        CommandEvent::SideQuestion(request, answer) => {
+            crate::side_question::apply(app, request, answer)
+        }
+        CommandEvent::SubagentStopFailed { turns, message } => {
+            crate::subagents::stop::failed(app, &turns, &id, &message)
         }
         CommandEvent::Result(text) => {
             local::add_command_result(&mut app.view.transcript, &id, &text)
@@ -94,56 +104,8 @@ pub(super) fn apply_command(app: &mut App, client: &Arc<Client>, command: Comman
                 local::add_warning(&mut app.view.transcript, &id, &text);
             }
         }
-        CommandEvent::Cleared {
-            state,
-            previous_session_id,
-            seed,
-        } => {
-            crate::message_queue::abandon_edit_hold(app, client);
-            clear::confirmed(app, client, &state, previous_session_id.as_deref());
-            if let Some(seed) = seed {
-                clear::start_seed_turn(app, client, state.session.id, seed);
-            }
-        }
-        CommandEvent::ClearFailed(text) => {
-            let text = match clear::failed(app, client) {
-                Some(seed) => format!("{text}\n\nYour prompt was not sent: {seed}"),
-                None => text,
-            };
-            local::add_command_error(&mut app.view.transcript, &id, &text);
-        }
-        CommandEvent::Compacted {
-            session_id,
-            state,
-            status_id,
-        } => {
-            crate::commands::compact::apply_manual_compacted(
-                app,
-                client,
-                &session_id,
-                *state,
-                &status_id,
-            );
-        }
-        CommandEvent::CompactError { status_id, error } => {
-            crate::commands::compact::apply_compact_error(app, client, &status_id, &error);
-        }
-        CommandEvent::RetryStarted => {}
-        CommandEvent::RetryFailed { error } => {
-            // No turn/completed will arrive; clear the busy state.
-            app.set_status(Status::Ready);
-            crate::thinking_picker::turn_ended(app);
-            app.user_hints
-                .on_turn_completed(None, false, crate::user_hints::context(app), false);
-            // The interrupted retry never started, so no later turn inherits its interrupt.
-            app.queue.interrupt_on_start = None;
-            crate::rewind::give_up_take_back(app);
-            local::add_command_error(&mut app.view.transcript, &id, &error);
-            // The rows the failed attempt left survive; re-offer /retry.
-            crate::commands::retry::offer(app, None, Some(id));
-            app.terminal_notifier.set_error_message(&error);
-            app.terminal_notifier
-                .remember_completion(crate::program_status::ProgramState::Error);
+        CommandEvent::Operation { operation, reply } => {
+            crate::commands::reply::apply(app, client, operation, reply)
         }
         CommandEvent::Whoami { model, reads, auth } => {
             let text = simple::whoami_text(

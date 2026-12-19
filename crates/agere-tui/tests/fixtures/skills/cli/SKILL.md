@@ -376,7 +376,28 @@ A text run whose agent finishes without an answer says so on stderr.
   `Ctrl+X` then `p`. Opening it refreshes their status.
   Enter opens the highlighted one, `c` its first failing CI check, `f` drafts a
   prompt asking the agent to fix what blocks it (shown only when it needs action).
+- `/usage` - Show session and last-turn token counts, cached input and estimated cost locally.
 - `/status` - Display agent statistics
+- `/btw [question]` - Ask a side question about the conversation in a thread of its own. It
+  runs while the agent works, without interrupting it: the session's model
+  answers with no tools, from the transcript so far (the turn in progress
+  included, tool output shortened, older messages left out in long sessions).
+  The thread unfolds inline in the live conversation, below a `⏷ btw` divider,
+  its questions and answers marked by a bar; the agent's work keeps streaming
+  below it. The thread has its own input box under its last answer, which takes
+  the keyboard when the thread opens; what is typed there is a follow-up that
+  sees the thread's earlier questions and answers (no slash commands or images
+  there); each thread keeps its own unsent draft. A click on the main input box
+  gives it the keyboard back, for prompts to the agent, and folds the thread
+  into its row; a click on the thread's box, or Enter on it in navigation mode
+  (Ctrl+X), takes it again. A bare `/btw` opens an empty thread to type in. The
+  thread never joins the conversation, so the agent never sees it. `Esc`, or a
+  click on the divider, goes back to the conversation (it never interrupts the turn) and
+  leaves the thread's row there (`⏵ btw · <first question> · N questions`); a
+  click on a row reopens that thread in the row's place. Each `/btw` starts
+  another thread with its own row, up to 32 per session and 50 questions per
+  thread. An answer that lands while its thread is folded comes with a notice.
+  Compaction keeps the threads; switching sessions or a rewind forgets them.
 - `/context` - Show what fills the context window: a full-width gauge of the
   window split by category (system prompt, tool definitions including MCP and
   connector tools, skills, conversation), then free space and the
@@ -390,6 +411,19 @@ A text run whose agent finishes without an answer says so on stderr.
   first model call that follows a compaction (until then the view says usage
   appears after the next response); a resumed session shows its total alone
   until its next model call.
+- `/scratchpad` - Open a panel listing the notes the agent saved in its
+  scratchpad (its per-session working files, which outlive summarization), each
+  with its line count. It reads them without a model call and adds nothing to
+  the conversation the model sees; it also works while a turn runs. `↑↓`/`jk`
+  (or the mouse) move through the list, `Enter` shows the highlighted note in
+  place (`↑↓`/`jk` scroll it, `PgUp`/`PgDn` page, `Home`/`End` jump, `Esc`
+  goes back to the list), `o` opens a read-only copy of the note in `$VISUAL`
+  or `$EDITOR` (kept until Agere exits or the session changes, so an editor
+  that returns at once still reads it; nothing saved there reaches the
+  scratchpad), `r` reads the notes again, also from a note (the panel does not
+  follow new notes on its own) and `Esc` closes. Past 100,000 characters, the rest is left out:
+  a cut note is marked `partial` and the panel says how many notes it left
+  out. It shows the main session's notes, not a subagent's.
 - `/whoami` - Display the Agere signed-in user, workspace, and plan
 - `/logout` - Sign out of Agere and clear stored credentials (OIDC tokens, stored Agere API key, auth mechanism, and cached account info)
 - `/copy` - Copy the last agent message to the clipboard

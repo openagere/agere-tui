@@ -101,6 +101,7 @@ pub struct TranscriptEntry<'a> {
     pub group: Option<Group<'a>>,
     /// A live file result shown without a manual expansion.
     pub(crate) file_preview: bool,
+    recent_command: bool,
     /// Queued prompt the server has accepted but not promoted to a turn yet.
     pub pending: bool,
     /// This prompt is visually packed against the previous user prompt.
@@ -123,11 +124,12 @@ pub struct TranscriptEntry<'a> {
 }
 
 impl TranscriptEntry<'_> {
-    /// A folded group keeps running calls visible, plus the current file preview.
+    /// Keep running calls, recent commands and the current file preview visible.
     pub(crate) fn preview_tool(&self) -> bool {
         self.file_preview
             || (self.group.as_ref().is_some_and(|group| !group.finalized)
-                && matches!(self.entry, HistoryEntry::Effect(effect) if !effect.is_terminal()))
+                && (self.recent_command
+                    || matches!(self.entry, HistoryEntry::Effect(effect) if !effect.is_terminal())))
     }
 
     fn preview_fold_key(&self) -> String {
@@ -146,6 +148,7 @@ impl TranscriptEntry<'_> {
 /// What every member of one tool group shares, computed once per group.
 struct GroupSpan<'a> {
     end: usize,
+    recent_commands: [Option<usize>; 2],
     visible: Vec<(usize, &'a StoredEntry)>,
     /// The live trailing group still spins.
     open: bool,
@@ -181,6 +184,33 @@ impl Transcript {
         for entry in snapshot.entries {
             self.insert(entry, true);
         }
+    }
+
+    /// Add a client row beside the conversation, leaving a live tool group at the tail open.
+    pub fn add_aside(&mut self, params: &Value) {
+        self.aside(|transcript| transcript.add(params));
+    }
+
+    /// Edit client rows beside the conversation, leaving a live tool group at the tail open.
+    pub fn aside<R>(&mut self, edit: impl FnOnce(&mut Self) -> R) -> R {
+        let open = self.live_tail_open;
+        let result = edit(self);
+        self.live_tail_open = open;
+        result
+    }
+
+    /// Move entry `id` right below entry `after`.
+    pub fn place_after(&mut self, id: &str, after: &str) {
+        let (Some(&from), Some(&anchor)) = (self.indices.get(id), self.indices.get(after)) else {
+            return;
+        };
+        let to = if from > anchor { anchor + 1 } else { anchor };
+        if from == to {
+            return;
+        }
+        let entry = self.entries.remove(from);
+        self.entries.insert(to, entry);
+        self.reindex(from.min(to));
     }
 
     /// Discard all visible entries for an optimistic `/clear`.
@@ -621,10 +651,7 @@ impl Transcript {
             .enumerate()
             .skip(start)
             .filter(|(index, _)| !self.is_hidden(*index))
-            .map(move |(index, stored)| {
-                let group = self.group_at(index, stored, &mut span);
-                self.borrow(index, stored, group)
-            })
+            .map(move |(index, stored)| self.borrow(index, stored, &mut span))
     }
 
     fn is_hidden(&self, index: usize) -> bool {
@@ -652,14 +679,18 @@ impl Transcript {
         &'a self,
         index: usize,
         stored: &'a StoredEntry,
-        group: Option<Group<'a>>,
+        span: &mut Option<GroupSpan<'a>>,
     ) -> TranscriptEntry<'a> {
+        let group = self.group_at(index, stored, span);
         TranscriptEntry {
             index,
             id: &stored.id,
             rev: stored.rev,
             local: stored.local,
             group,
+            recent_command: span
+                .as_ref()
+                .is_some_and(|span| span.recent_commands.contains(&Some(index))),
             file_preview: self
                 .file_preview
                 .as_ref()
@@ -795,8 +826,17 @@ impl Transcript {
                 && stored.raw["turnId"].as_str() == self.active_turn.as_deref();
         }
         let tail = end == self.entries.len() && self.live_tail_open;
+        let mut commands = visible.iter().rev().filter_map(|(index, entry)| {
+            (grouping::effect_kind(&entry.typed) == Some("shell")).then_some(*index)
+        });
+        let recent_commands = if tail {
+            std::array::from_fn(|_| commands.next())
+        } else {
+            [None; 2]
+        };
         GroupSpan {
             end,
+            recent_commands,
             open: !only_waits && (tail || in_flight),
             reasoning: visible
                 .iter()
@@ -867,7 +907,7 @@ impl Transcript {
     /// Borrow one entry by its stable position in the append-only transcript.
     pub fn entry(&self, index: usize) -> Option<TranscriptEntry<'_>> {
         let stored = self.entries.get(index)?;
-        Some(self.borrow(index, stored, self.group_at(index, stored, &mut None)))
+        Some(self.borrow(index, stored, &mut None))
     }
 
     /// Whether any entry would render (cheaper than building `lines`). A

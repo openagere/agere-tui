@@ -102,6 +102,8 @@ pub struct SelectionState {
     pub composer_anchor: Option<usize>,
     /// Screen cell of the last press, so a drag over chrome does not toggle it.
     pub press: Option<(u16, u16)>,
+    /// The region the last press tried to select in.
+    pub press_owner: Option<RegionId>,
     /// Whether the pointer moved since the press (a drag, not a click).
     pub dragged: bool,
     /// A selection showed when the button went down.
@@ -168,6 +170,8 @@ pub struct ChatInput {
     pub expandable_paste: Option<crate::long_paste::Offer>,
     /// Text removed by the last kill (Ctrl+K, Ctrl+U, Ctrl+W...), which Ctrl+Y yanks back.
     pub kill_buffer: String,
+    /// The kill buffer holds whole lines, from a Vim linewise delete or yank, which `p` puts as lines.
+    pub kill_linewise: bool,
     /// The composer as history recall found it, mentions and mode included,
     /// given back whole when Down leaves the recalled entries.
     pub recall_draft: Option<crate::edit_history::Snapshot>,
@@ -196,8 +200,6 @@ pub struct Session {
     pub take_back_sent: bool,
     /// The promoted prompt whose local enqueue result the idle report waits for.
     pub deferred_completion: Option<String>,
-    /// A manual shell command submitted before startup became ready.
-    pub pending_shell: Option<crate::commands::shell::PendingShell>,
     /// The in-progress manual shell operation, needed to reject queued input.
     pub shell_operation_id: Option<String>,
     /// When the manual shell operation started, for the loader elapsed time.
@@ -368,6 +370,8 @@ pub struct View {
     /// The loading-area row a drag can select, published by whichever screen
     /// paints it.
     pub loading_selection_region: Region,
+    /// Soft-wrap rows of the working tip in the loading selection region.
+    pub loading_selection_folds: crate::selection::Folds,
     /// The goal row a drag can select, published by whichever screen paints it.
     pub goal_selection_region: Region,
     /// The rail window's content a drag can select.
@@ -411,6 +415,14 @@ pub struct View {
     pub pulse_frame: usize,
     /// The wave that crosses a copied selection.
     pub copy_light: crate::ui::copy_light::CopyLight,
+    /// Screen cells a selection highlight covers this frame; a click target under one takes no click.
+    pub selection_spans: Vec<crate::selection::region::RowSpan>,
+    /// The whole frame, selectable where no other region claims a press.
+    pub screen_selection_region: Region,
+    /// Frame `(y, x0, x1)` cells painted as structure (borders, rules, scrollbars, blank margins), so a screen selection never highlights or copies them.
+    pub screen_selection_chrome: Vec<RowSpan>,
+    /// The target a screen selection started on and its area, which bounds the selection.
+    pub screen_selection_pane: Option<(crate::mouse::MouseTarget, Rect)>,
     /// Current phase of the software block cursor's blink (toggled every 0.5s).
     pub cursor_on: bool,
     /// Chat input caret cell painted this frame, where dead-key and IME previews should draw.
@@ -428,6 +440,8 @@ pub struct View {
     /// The `enable_sticky_prompt` config value.
     pub sticky_prompt_enabled: bool,
     /// Entry an expand/collapse toggle holds steady, consumed by the next render.
+    /// Entry index the next frame scrolls just enough to show whole, consumed by the render.
+    pub reveal_entry: Option<usize>,
     pub scroll_anchor: Option<crate::utils::scroll::ScrollAnchor>,
     /// Per-frame `(index, viewport-relative top, height)` of each painted entry, bounded by the viewport.
     pub entry_rows: Vec<(usize, i32, u16)>,
@@ -473,6 +487,7 @@ impl Default for View {
             footer_cwd_area: Rect::default(),
             footer_tokens_area: Rect::default(),
             loading_selection_region: Region::default(),
+            loading_selection_folds: crate::selection::Folds::default(),
             goal_selection_region: Region::default(),
             rail_window_selection_region: Region::default(),
             bottom_app_selection_region: Region::default(),
@@ -493,6 +508,10 @@ impl Default for View {
             command_loading: false,
             pulse_frame: 0,
             copy_light: crate::ui::copy_light::CopyLight::default(),
+            selection_spans: Vec::new(),
+            screen_selection_region: Region::default(),
+            screen_selection_chrome: Vec::new(),
+            screen_selection_pane: None,
             cursor_on: true,
             cursor_position: None,
             app_focus: true,
@@ -500,6 +519,7 @@ impl Default for View {
             sticky_prompt: None,
             sticky_steer: None,
             sticky_prompt_enabled: true,
+            reveal_entry: None,
             scroll_anchor: None,
             entry_rows: Vec::new(),
             at_top: false,
@@ -604,7 +624,7 @@ pub struct Voice {
 /// `/config` settings screen state (a modal).
 #[derive(Default)]
 pub struct ConfigScreen {
-    /// While set, the settings rows overlay the chat and Esc closes it.
+    /// While set, the settings page covers the chat and Esc closes it.
     pub open: bool,
     /// The initial `config/fields/read` request is in flight.
     pub loading: bool,
@@ -612,6 +632,14 @@ pub struct ConfigScreen {
     pub fields: Vec<ConfigField>,
     /// Writable persistence layers from `config/fields/read`.
     pub targets: Vec<String>,
+    /// Sidebar groups: Common first, then the server's order.
+    pub groups: Vec<crate::config::Group>,
+    /// Highlighted group and the sidebar viewport.
+    pub group_list: crate::option_list::OptionList<crate::option_list::SingleAction>,
+    /// The pane the arrows move in.
+    pub pane: crate::config::Pane,
+    /// The last draw showed one pane at a time (a narrow terminal).
+    pub single_pane: bool,
     /// Highlighted field and the option-list viewport.
     pub list: crate::option_list::OptionList<crate::option_list::MultiAction>,
     /// Search field filtering the settings rows.
@@ -620,6 +648,8 @@ pub struct ConfigScreen {
     pub edit: Option<ConfigEdit>,
     /// A failure or refusal shown in place of the key hints until the next key.
     pub status: Option<Notice>,
+    /// The highlighted setting's details, scrolled on their own.
+    pub details: crate::pane_scroll::PaneScroll,
 }
 
 /// `/theme` picker state (a bottom-app).
@@ -677,6 +707,8 @@ pub struct ModelOption {
     pub thinking_levels: Vec<String>,
     /// The provider key Agere cannot resolve; a pick asks for it first.
     pub missing_api_key: Option<crate::server::MissingApiKey>,
+    /// The model has configured prices, so a goal on it can have a cost budget.
+    pub cost_budget_available: bool,
 }
 
 /// `/model` picker state (a bottom-app).
@@ -1025,6 +1057,10 @@ pub struct App {
     pub skills_browser: crate::skills_browser::State,
     /// The `/context` bottom app.
     pub context_app: crate::context_app::State,
+    /// The `/scratchpad` bottom app.
+    pub scratchpad: crate::scratchpad::State,
+    /// The `/btw` side question threads.
+    pub side_question: crate::side_question::State,
     pub mcp_oauth: MCPOAuthApp,
     pub connector_auth: ConnectorAuthApp,
     /// Phase 1 soft opt-in prompt to migrate a stored Agere API key to OIDC.
@@ -1052,14 +1088,14 @@ pub struct App {
     /// Handle to the `/stress` firehose task, or `None` when it is off. A second
     /// `/stress` aborts it.
     pub stress: Option<tokio::task::JoinHandle<()>>,
-    /// Whether a `/compact` request is in flight, so the UI shows the spinner
-    /// and the `session/compacted` notification can settle it.
-    pub compacting: bool,
+    /// The session operation in flight, which gates commands and stamps its reply.
+    pub operation: Option<crate::operation::Operation>,
+    /// The last ticket handed to an operation.
+    pub operation_tickets: u64,
+    /// Actions that cannot run yet, in the order the user typed them.
+    pub waiting: std::collections::VecDeque<crate::commands::waiting::Waiting>,
     /// A `/clear` the screen already shows, until the server answers it.
     pub clearing: Option<crate::commands::clear::Clearing>,
-    /// The slash command submitted while the session is still starting, replayed
-    /// once `apply_ready` settles; a later one replaces it.
-    pub pending_command: Option<String>,
     /// Ctrl+Z requested suspend; the event loop performs the SIGTSTP cycle.
     pub suspend_requested: bool,
     /// Post-exit message printed on stdout after the TUI restores (e.g. `/logout`).
@@ -1119,6 +1155,9 @@ impl App {
             self.session.wait_target = None;
             self.session.loops.clear();
             crate::loops::close(self);
+            // The notes shown and their editor copies are the old session's.
+            crate::scratchpad::session_changed(self);
+            crate::side_question::reset(self);
             self.session.taking_back = false;
             self.session.take_back_sent = false;
             self.session.session_persisted = false;
@@ -1153,9 +1192,9 @@ impl App {
         if matches!(status, Status::Generating { .. }) {
             self.terminal_notifier.clear_outcome();
         }
-        // A failed start never replays the deferred command, so the queue header stops naming it.
+        // A failed start never runs the waiting actions, so the queue header stops naming them.
         if matches!(status, Status::Failed) {
-            self.pending_command = None;
+            self.waiting.clear();
         }
         match (self.session.status, status) {
             (Status::Generating { .. }, Status::Generating { .. }) => {}
@@ -1247,6 +1286,7 @@ impl App {
     pub fn draw(&mut self, f: &mut Frame) {
         self.chat_input.normalize_positions();
         self.view.mouse_regions.clear();
+        self.view.selection_spans.clear();
         crate::mouse::register_region(self, f.area(), crate::mouse::MouseTarget::Blocked);
         ui::draw(self, f);
         crate::terminal_hyperlinks::mark(

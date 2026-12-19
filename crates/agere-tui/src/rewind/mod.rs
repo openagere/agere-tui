@@ -78,7 +78,7 @@ pub enum Event {
     /// `session/rewind/summarize` refused while the session's background processes run.
     SummaryProcessesRunning {
         status_id: String,
-        old_session_id: String,
+        operation: crate::operation::Operation,
         refused: Box<summary::Refused>,
         commands: Vec<String>,
         message: String,
@@ -86,7 +86,7 @@ pub enum Event {
     /// `session/rewind/summarize` answered: the state after the summary, or why it failed.
     Summarized {
         status_id: String,
-        old_session_id: String,
+        operation: crate::operation::Operation,
         scope: summary::Scope,
         state: Result<Box<PublicSessionState>, String>,
     },
@@ -326,10 +326,10 @@ pub fn apply_event(app: &mut App, event: Event) {
         }
         Event::Summarized {
             status_id,
-            old_session_id,
+            operation,
             scope,
             state,
-        } => summary::apply(app, &status_id, old_session_id, scope, state),
+        } => summary::apply(app, &status_id, &operation, scope, state),
         Event::ProcessesRunning {
             entry_id,
             inplace,
@@ -338,11 +338,11 @@ pub fn apply_event(app: &mut App, event: Event) {
         } => stop::ask(app, &entry_id, inplace, commands, message),
         Event::SummaryProcessesRunning {
             status_id,
-            old_session_id,
+            operation,
             refused,
             commands,
             message,
-        } => stop::ask_for_summary(app, status_id, old_session_id, *refused, commands, message),
+        } => stop::ask_for_summary(app, status_id, operation, *refused, commands, message),
         Event::Failed(message) => {
             app.rewind.sending = false;
             unanswered::take_back_failed(app);

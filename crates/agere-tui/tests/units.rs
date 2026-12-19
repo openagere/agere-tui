@@ -139,8 +139,12 @@ mod composer_stash_hint;
 mod composer_stash_recall;
 #[path = "units/composer_yank.rs"]
 mod composer_yank;
+#[path = "units/config_edit_caret.rs"]
+mod config_edit_caret;
 #[path = "units/config_filter.rs"]
 mod config_filter;
+#[path = "units/config_panes.rs"]
+mod config_panes;
 #[path = "units/config_selection.rs"]
 mod config_selection;
 #[path = "units/config_write.rs"]
@@ -229,6 +233,10 @@ mod foreign_session;
 mod frames_oversized;
 #[path = "units/goal.rs"]
 mod goal;
+#[path = "units/goal_cost.rs"]
+mod goal_cost;
+#[path = "units/goal_cost_budget.rs"]
+mod goal_cost_budget;
 #[path = "units/goal_edit_save.rs"]
 mod goal_edit_save;
 #[path = "units/goal_notice.rs"]
@@ -568,6 +576,10 @@ mod run_export_subagents;
 mod runtime_refresh;
 #[path = "units/scheduled_loop_fired.rs"]
 mod scheduled_loop_fired;
+#[path = "units/scratchpad_app.rs"]
+mod scratchpad_app;
+#[path = "units/screen_selection.rs"]
+mod screen_selection;
 #[path = "units/scroll_anchor.rs"]
 mod scroll_anchor;
 #[path = "units/scroll_top_pin.rs"]
@@ -669,6 +681,10 @@ mod shell_submission;
 mod shell_syntax;
 #[path = "units/shift_tab.rs"]
 mod shift_tab;
+#[path = "units/side_question.rs"]
+mod side_question;
+#[path = "units/side_question_busy.rs"]
+mod side_question_busy;
 #[path = "units/skill.rs"]
 mod skill;
 #[path = "units/skill_mention_completion.rs"]
@@ -729,6 +745,8 @@ mod sticky_prompt;
 mod sticky_prompt_hover;
 #[path = "units/storage_busy.rs"]
 mod storage_busy;
+#[path = "units/storage_clean_progress.rs"]
+mod storage_clean_progress;
 #[path = "units/storage_delete.rs"]
 mod storage_delete;
 #[path = "units/storage_flag.rs"]
@@ -794,6 +812,8 @@ mod subagent_click;
 mod subagent_list;
 #[path = "units/subagent_sessions.rs"]
 mod subagent_sessions;
+#[path = "units/subagent_stop.rs"]
+mod subagent_stop;
 #[path = "units/subagent_transcript.rs"]
 mod subagent_transcript;
 #[path = "units/subagent_view_keys.rs"]
@@ -902,10 +922,28 @@ mod user_hints;
 mod version_flag;
 #[path = "units/vim.rs"]
 mod vim;
+#[path = "units/vim_count.rs"]
+mod vim_count;
 #[path = "units/vim_edit.rs"]
 mod vim_edit;
+#[path = "units/vim_find.rs"]
+mod vim_find;
+#[path = "units/vim_object.rs"]
+mod vim_object;
+#[path = "units/vim_operator.rs"]
+mod vim_operator;
+#[path = "units/vim_parity.rs"]
+mod vim_parity;
+#[path = "units/vim_put.rs"]
+mod vim_put;
 #[path = "units/vim_render.rs"]
 mod vim_render;
+#[path = "units/vim_repeat.rs"]
+mod vim_repeat;
+#[path = "units/vim_visual.rs"]
+mod vim_visual;
+#[path = "units/vim_yank.rs"]
+mod vim_yank;
 #[path = "units/voice_errors.rs"]
 mod voice_errors;
 #[path = "units/voice_settings.rs"]

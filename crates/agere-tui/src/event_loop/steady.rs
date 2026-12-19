@@ -12,7 +12,7 @@ fn turn_animating(app: &App) -> bool {
         .is_some_and(|child| crate::subagents::is_active(child.status));
     app.view.command_loading
         || crate::sessions_page::loading_shown(app)
-        || app.compacting
+        || crate::operation::compacting(app)
         || subagent_loading
         || crate::commands::stress::running(app)
         || matches!(
@@ -80,12 +80,8 @@ impl EventLoop {
                 state.redraw_pending = true;
                 continue;
             }
-            // A deferred slash command runs once the turn, compaction or queue ahead of it is done.
-            if crate::commands::submission::flush_pending(
-                &mut self.app,
-                &self.client,
-                &self.config_tx,
-            ) {
+            // Waiting actions run, oldest first, once what holds each back is done.
+            if crate::commands::waiting::flush(&mut self.app, &self.client, &self.config_tx) {
                 state.redraw_pending = true;
             }
             if self.app.approval.has_capacity()

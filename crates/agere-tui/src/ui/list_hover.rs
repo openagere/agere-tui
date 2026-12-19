@@ -25,7 +25,19 @@ pub(super) fn paint(app: &mut App, f: &mut Frame) {
             Look::Link => {
                 buffer.set_style(row.intersection(buffer.area), theme::link_hover_style())
             }
+            Look::Rail => heavy_rail(buffer, row),
             Look::Own | Look::Caret => {}
+        }
+    }
+}
+
+/// A `/btw` thread's rail under the pointer: its `│` drawn heavy and bold.
+fn heavy_rail(buffer: &mut Buffer, area: Rect) {
+    for position in area.intersection(buffer.area).positions() {
+        let cell = &mut buffer[position];
+        if cell.symbol() == "│" {
+            cell.set_symbol("┃");
+            cell.modifier.insert(Modifier::BOLD);
         }
     }
 }

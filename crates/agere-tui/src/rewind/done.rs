@@ -69,6 +69,7 @@ pub(super) fn rebuild(
 ) {
     // The rewound turns are gone, so no `/retry` offer survives them.
     crate::commands::retry::cancel(app);
+    crate::side_question::reset(app);
     let new_session_id = state.session.id.clone();
     crate::background_work::adopt_session(app, &state);
     if app.session.session_log_enabled
@@ -84,7 +85,7 @@ pub(super) fn rebuild(
     // history, so no client-owned entry survives the rewind.
     app.view.transcript.clear();
     crate::transcript_search::reset(app);
-    app.user_hints.on_session_reset();
+    app.user_hints.clear_working();
     // Either rewind mode, or a summary from here, leaves the harness session without its todo list.
     if !keeps_todos {
         app.todo_tracker.clear();

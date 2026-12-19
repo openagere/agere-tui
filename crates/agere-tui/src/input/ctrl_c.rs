@@ -10,15 +10,14 @@ use crate::focus::Focus;
 use crate::quit_manager::QuitConfirmKey;
 use crate::server::Client;
 use crate::turn_summary::NarratorState;
-use crate::{
-    completion_manager, message_queue, question_input, reverse_search, subagents, turn_summary,
-};
+use crate::{completion_manager, message_queue, question_input, reverse_search, turn_summary};
 
 /// What Ctrl+C does, in ladder order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
     Exit,
     CopyProxyField,
+    CopyConfigField,
     CancelRecording,
     StopStress,
     CancelReverseSearch,
@@ -30,7 +29,7 @@ pub enum Step {
     CloseSessionsPage,
     AwaitSwitch,
     CloseLoops,
-    WarnSubagentView,
+    InterruptSubagent,
     ClearInput,
     DenyApproval,
     CancelQuestion,
@@ -44,7 +43,10 @@ pub enum Step {
 impl Step {
     /// Whether the step interrupts the running shell command or turn.
     pub fn interrupts(self) -> bool {
-        matches!(self, Step::InterruptShell | Step::InterruptTurn)
+        matches!(
+            self,
+            Step::InterruptShell | Step::InterruptTurn | Step::InterruptSubagent
+        )
     }
 }
 
@@ -62,6 +64,10 @@ pub fn step(app: &App) -> Step {
         (focus == Focus::ProxySetup, Step::CopyProxyField),
         (app.recording_active(), Step::CancelRecording),
         (stress::running(app), Step::StopStress),
+        (
+            focus == Focus::Config && crate::config_edit::has_selection(app),
+            Step::CopyConfigField,
+        ),
         (
             composer && app.reverse_search.is_some(),
             Step::CancelReverseSearch,
@@ -86,7 +92,14 @@ pub fn step(app: &App) -> Step {
         (crate::sessions_page::switching(app), Step::AwaitSwitch),
         (focus == Focus::Loops, Step::CloseLoops),
         (viewing && confirmed, Step::Exit),
-        (viewing, Step::WarnSubagentView),
+        // A child view hides the draft: Ctrl+C answers the box covering it or interrupts the viewed subagent as Main does its own turn, else arms the quit.
+        (viewing && focus == Focus::Approval, Step::DenyApproval),
+        (viewing && focus == Focus::Question, Step::CancelQuestion),
+        (
+            viewing && crate::subagents::stop::viewed_stoppable(app),
+            Step::InterruptSubagent,
+        ),
+        (viewing, Step::ArmQuit),
         (!app.chat_input.full_text().is_empty(), Step::ClearInput),
         (confirmed, Step::Exit),
         // Such a picker holding input only arms quit, never rejecting the box it covers.
@@ -122,6 +135,7 @@ pub fn run(app: &mut App, client: &Arc<Client>, key: KeyEvent) -> bool {
     match step(app) {
         Step::Exit => return true,
         Step::CopyProxyField => _ = crate::proxy_setup::copy_selection(app, false),
+        Step::CopyConfigField => _ = crate::config_edit::copy_selection(app),
         Step::CancelRecording => app.cancel_recording(),
         Step::StopStress => _ = stress::stop(app),
         Step::CancelReverseSearch => _ = reverse_search::cancel(app),
@@ -133,13 +147,7 @@ pub fn run(app: &mut App, client: &Arc<Client>, key: KeyEvent) -> bool {
         Step::CloseSessionsPage => crate::sessions_page::close(app, client),
         Step::AwaitSwitch => {}
         Step::CloseLoops => crate::loops::close(app),
-        Step::WarnSubagentView => {
-            if let Some(viewed) = app.subagents.viewed_subagent_id.clone() {
-                // A read-only error message is appended instead of quitting.
-                subagents::append_read_only_message(app, &viewed);
-            }
-            super::request_quit_confirmation(app, QuitConfirmKey::CtrlC);
-        }
+        Step::InterruptSubagent => crate::subagents::stop::interrupt_viewed(app, client),
         Step::ClearInput => {
             crate::composer_history::clear(app);
             super::reset_history_state(app);

@@ -24,7 +24,7 @@ fn an_open_page_shows_a_loading_line_until_its_sessions_arrive() {
     let mut app = picking();
     app.sessions_page.sessions.clear();
     agere_tui::sessions_page::relayout(&mut app);
-    assert!(screen(&mut app).join("\n").contains("Loading sessions…"));
+    assert!(screen(&mut app).join("\n").contains("Loading sessions"));
     app.sessions_page.loading = false;
     app.sessions_page.sessions = vec![Session {
         id: SAVED.into(),
@@ -33,7 +33,7 @@ fn an_open_page_shows_a_loading_line_until_its_sessions_arrive() {
     }];
     agere_tui::sessions_page::relayout(&mut app);
     let listed = screen(&mut app).join("\n");
-    assert!(!listed.contains("Loading sessions…"));
+    assert!(!listed.contains("Loading sessions"));
     assert!(listed.contains("Saved implementation"));
 }
 
@@ -54,6 +54,6 @@ fn a_failed_session_start_shows_the_error_and_sends_nothing() {
     app.chat_input.input = "hi".into();
     submission::submit(&mut app, &client, &config_tx);
     assert!(app.queue.is_empty());
-    assert!(app.pending_command.is_none());
+    assert!(agere_tui::commands::waiting::next_command(&app).is_none());
     assert!(matches!(app.session.status, Status::Failed));
 }

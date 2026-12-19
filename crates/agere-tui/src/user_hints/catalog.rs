@@ -43,6 +43,7 @@ impl Gate {
 }
 
 struct Entry {
+    id: &'static str,
     gate: Gate,
     text: &'static str,
     commands: &'static [&'static str],
@@ -55,8 +56,9 @@ impl Entry {
     }
 }
 
-const fn tip(gate: Gate, text: &'static str) -> Entry {
+const fn tip(id: &'static str, gate: Gate, text: &'static str) -> Entry {
     Entry {
+        id,
         gate,
         text,
         commands: &[],
@@ -82,125 +84,170 @@ pub const PASTE_IMAGE_TIP: &str =
 /// Curated Agere CLI tips; backtick spans render in the secondary highlight color.
 const CATALOG: &[Entry] = &[
     tip(
+        "sessions",
         Gate::Always,
         "Press `←` on an empty prompt or run `/sessions` to browse and resume saved sessions.",
     )
     .unless_ran(&["/sessions", "/resume"]),
     tip(
+        "branch",
         Gate::Always,
         "Run `/branch` to fork this conversation into a new session without changing this one.",
     )
     .unless_ran(&["/branch"]),
     tip(
+        "rewind",
         Gate::Always,
         "Use `/rewind` or press `Esc` twice on an empty prompt to rewind to an earlier message.",
     )
     .unless_ran(&["/rewind"]),
     tip(
+        "cd",
         Gate::Always,
         "Use `/cd <path>` to move this session to another folder while keeping the conversation.",
     )
     .unless_ran(&["/cd"]),
     tip(
+        "worktree",
         Gate::Always,
         "Run `agere --worktree` to start a session in an isolated Git worktree.",
     ),
     tip(
+        "continue",
         Gate::Always,
         "Run `agere -c` from your shell to pick up this terminal's last session.",
     ),
     tip(
+        "shell",
         Gate::Always,
         "Start a message with `!` to run a shell command directly (e.g. `!git status`).",
     )
     .unless_ran(&[SHELL]),
     tip(
+        "file-mentions",
         Gate::FileAutocomplete,
         "Type `@` to attach files, folders, or mention active plugins inline.",
     ),
     tip(
+        "history",
         Gate::Always,
         "Press `Ctrl+R` to search prompt history, or `Ctrl+S` to stash and restore a draft.",
     ),
     tip(
+        "editor",
         Gate::Always,
         "Press `Ctrl+G` to edit your current draft in your external editor (`$EDITOR`).",
     ),
     tip(
+        "approval-policy",
         Gate::Always,
         "Press `Shift+Tab` to cycle approval policies, or click the mode label to pick one.",
     ),
     tip(
+        "navigation",
         Gate::Always,
         "Press `Ctrl+X` to navigate transcript items, status chips, model, and footer by keyboard.",
     ),
     tip(
+        "tool-folding",
         Gate::Always,
         "Press `Ctrl+O` to expand or collapse all tool calls and groups at once.",
     ),
     tip(
+        "long-paste",
         Gate::Always,
         "Click a sent `[Pasted N characters]` placeholder to show the paste in full or collapse it.",
     ),
     tip(
+        "queue",
         Gate::Always,
         "Send a message while Agere works to queue it; press `↑` while busy to edit queued prompts.",
     ),
-    tip(Gate::Images, PASTE_IMAGE_TIP),
+    tip("disable-hints", Gate::Images, PASTE_IMAGE_TIP),
     tip(
+        "paste-image",
         Gate::Always,
         "Run `/context` (or click the `ctx` gauge) to inspect what fills your context window.",
     )
     .unless_ran(&["/context"]),
     tip(
+        "context",
+        Gate::Always,
+        "Ask `/btw <question>` for a side answer while the agent works, kept out of the chat.",
+    )
+    .unless_ran(&["/btw"]),
+    tip(
+        "usage",
+        Gate::Always,
+        "Run `/usage` to see session tokens, cached input and estimated cost.",
+    )
+    .unless_ran(&["/usage"]),
+    tip(
+        "btw",
+        Gate::Always,
+        "Run `/scratchpad` to read the notes the agent keeps, without asking the model.",
+    )
+    .unless_ran(&["/scratchpad"]),
+    tip(
+        "scratchpad",
         Gate::Always,
         "Run `/goal <objective>` to let Agere keep working autonomously until the task is done.",
     )
     .unless_ran(&["/goal"]),
     tip(
+        "goal",
         Gate::Always,
         "Run `/loop` to schedule recurring prompts or manage active loops.",
     )
     .unless_ran(&["/loop"]),
     tip(
+        "loop",
         Gate::Always,
         "Run `/skills` to browse, enable, disable, or create reusable agent skills.",
     )
     .unless_ran(&["/skills"]),
     tip(
+        "skills",
         Gate::Always,
         "Run `/mcp` to inspect connected MCP servers and connectors or log in with OAuth.",
     )
     .unless_ran(&["/mcp"]),
     tip(
+        "mcp",
         Gate::Always,
         "Run `/hooks` to view, add, or edit lifecycle hooks for this project or globally.",
     )
     .unless_ran(&["/hooks"]),
     tip(
+        "hooks",
         Gate::PrMonitoring,
         "Run `/pr` to monitor this session's pull requests and ask Agere to fix failing checks.",
     )
     .unless_ran(&["/pr"]),
     tip(
+        "pr",
         Gate::Always,
         "Run `/copy` to copy the last reply, or `/raw` to view raw Markdown for easier selection.",
     )
     .unless_ran(&["/copy", "/raw"]),
     tip(
+        "copy",
         Gate::VoiceOff,
         "Run `/voice` to enable voice dictation, then press `Ctrl+T` to record.",
     )
     .unless_ran(&["/voice"]),
     tip(
+        "voice",
         Gate::CollapseTurnDetailsOff,
         "Enable `collapse_turn_details` in `/config` to fold finished turns into a compact summary.",
     ),
     tip(
+        "collapse-turns",
         Gate::VimOff,
         "Enable `vim_keybindings` in `/config` to edit prompts with Vim Normal and Insert modes.",
     ),
     tip(
+        "vim",
         Gate::Always,
         "Disable these tips anytime by setting `enable_user_hints = false` in `/config`.",
     ),
@@ -248,21 +295,17 @@ pub fn known(text: &str) -> Option<&'static str> {
 
 /// Eligible tips for `ctx`, in catalog order.
 pub fn eligible(ctx: TipContext) -> Vec<&'static str> {
+    eligible_entries(ctx).map(|(_, text)| text).collect()
+}
+
+pub(super) fn eligible_entries(
+    ctx: TipContext,
+) -> impl Iterator<Item = (&'static str, &'static str)> {
     CATALOG
         .iter()
         .enumerate()
-        .filter(|(i, entry)| entry.gate.allows(ctx) && ctx.recent_commands & (1 << i) == 0)
-        .map(|(_, entry)| entry.text)
-        .collect()
-}
-
-/// Pick the next unseen tip for `ctx` in deterministic catalog order, wrapping once exhausted.
-pub fn pick_sequence(ctx: TipContext, seen: &[&'static str]) -> Option<&'static str> {
-    let pool = eligible(ctx);
-    pool.iter()
-        .copied()
-        .find(|tip| !seen.contains(tip))
-        .or_else(|| pool.first().copied())
+        .filter(move |(i, entry)| entry.gate.allows(ctx) && ctx.recent_commands & (1 << i) == 0)
+        .map(|(_, entry)| (entry.id, entry.text))
 }
 
 /// Pick a random unseen tip for `ctx`, wrapping once every eligible tip was shown.

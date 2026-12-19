@@ -312,3 +312,18 @@ pub fn with_picker() -> App {
     agere_tui::theme_picker::open(&mut app);
     app
 }
+
+/// A manual compaction in flight, as a direct `/compact` leaves it.
+pub fn compacting(app: &mut App) -> agere_tui::operation::Operation {
+    let operation = agere_tui::operation::Operation {
+        kind: agere_tui::operation::Kind::Compact {
+            holds_prompts: false,
+        },
+        session_id: app.session.session_id.clone().unwrap_or_default(),
+        ticket: 0,
+        turn_id: None,
+        overdue: false,
+    };
+    app.operation = Some(operation.clone());
+    operation
+}

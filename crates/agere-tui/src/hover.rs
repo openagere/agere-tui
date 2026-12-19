@@ -21,6 +21,8 @@ pub enum Look {
     Own,
     /// A text input a click places the caret in: the I-beam, no hover.
     Caret,
+    /// A `/btw` thread's rail, which folds the thread: drawn heavy and bold.
+    Rail,
 }
 
 /// A hovered click target: how it looks and the rows it tints.
@@ -42,8 +44,37 @@ fn hand() -> Hover {
     }
 }
 
-/// What a click at `at` would act on, if anything.
+/// Whether a click at `at` acts on something, selection or not.
+pub fn clickable(app: &mut App, at: (u16, u16)) -> bool {
+    target(app, at).is_some()
+}
+
+/// Whether a selection covers the click target at `at`, so a press there only clears it.
+pub fn inert_at(app: &mut App, at: (u16, u16)) -> bool {
+    target(app, at).is_some_and(|hover| selected(app, &hover, at))
+}
+
+/// Whether a painted selection touches any cell of `hover`'s rows (anywhere on the target, not only under the pointer) or the pointer cell; a text input keeps its caret click.
+fn selected(app: &App, hover: &Hover, at: (u16, u16)) -> bool {
+    let cell = Rect::new(at.0, at.1, 1, 1);
+    hover.look != Look::Caret
+        && app.view.selection_spans.iter().any(|&(y, x0, x1)| {
+            let span = Rect::new(x0, y, x1.saturating_sub(x0) + 1, 1);
+            hover
+                .rows
+                .iter()
+                .chain([&cell])
+                .any(|row| row.intersects(span))
+        })
+}
+
+/// What a click at `at` would act on, if anything; a target under a selection takes none.
 pub fn at(app: &mut App, at: (u16, u16)) -> Option<Hover> {
+    target(app, at).filter(|hover| !selected(app, hover, at))
+}
+
+/// What a click at `at` would act on, selection or not.
+fn target(app: &mut App, at: (u16, u16)) -> Option<Hover> {
     if mouse::scrollbar_at(app, at) {
         return None;
     }
@@ -148,8 +179,16 @@ fn sticky(app: &App, area: Rect, at: (u16, u16)) -> Option<Hover> {
 
 /// A link paints its own hover; a foldable entry takes the hand alone.
 fn transcript(app: &App, at: (u16, u16)) -> Option<Hover> {
-    if app.view.link_hitmap.iter().any(|link| link.contains(at)) {
-        return Some(hand());
+    if let Some(link) = app.view.link_hitmap.iter().find(|link| link.contains(at)) {
+        let rows = link
+            .rows()
+            .iter()
+            .map(|&(y, x, width)| Rect::new(x, y, width, 1))
+            .collect();
+        return hover(Look::Own, rows);
+    }
+    if let Some(rail) = side_rail(&app.view.outline_hitmap, at) {
+        return Some(rail);
     }
     // The banner puppy replays its round on a click, a hidden easter egg: no hover hints it.
     if (app.view.banner_puppy_area).is_some_and(|puppy| puppy.contains(at.into())) {
@@ -166,6 +205,20 @@ fn transcript(app: &App, at: (u16, u16)) -> Option<Hover> {
         transcript,
         at,
     )
+}
+
+/// A `/btw` thread's rail: every row of it, on every entry of the thread.
+fn side_rail(outlines: &[crate::ui::transcript::Outline], at: (u16, u16)) -> Option<Hover> {
+    let key = &outlines.iter().find(|outline| outline.contains(at))?.key;
+    crate::side_question::row_thread(key)?;
+    let rows = outlines
+        .iter()
+        .filter(|outline| outline.key == *key)
+        .flat_map(|outline| {
+            let x = outline.columns.start;
+            outline.rows.clone().map(move |y| Rect::new(x, y, 1, 1))
+        });
+    hover(Look::Rail, rows.collect())
 }
 
 /// The sessions preview: a link, or a foldable entry.
