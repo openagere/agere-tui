@@ -133,6 +133,7 @@ fn render_entry(
                     local: entry.local,
                     expanded: expansion.entry,
                     automatic: expansion.automatic,
+                    recent_command: entry.recent_command && !expansion.group,
                     stream_delta: entry.stream_delta,
                 },
                 entry.attached_output,

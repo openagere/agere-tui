@@ -277,9 +277,9 @@ conversation/image_attachment 388e95b66f8e
 
 conversation/interrupt_marker_after_live_snapshot d94e6a75cdcb
 
-conversation/live_command_preview 14b81b30b05a
+conversation/live_command_preview ed2f20d70315
 
-conversation/live_edit_preview 3906cafc277a
+conversation/live_edit_preview 70a575c41c53
 
 conversation/multi_turn 6be49a45139d
 
@@ -421,13 +421,19 @@ conversation/tool_group_expand 9573140397b3
 
 conversation/tool_group_keeps_unfolded_call c774d4977819
 
-conversation/tool_group_last_status f4aba6b19e69
+conversation/tool_group_last_status ce4c8081e58d
+
+conversation/tool_group_output_preview 78c14f51884c
 
 conversation/tool_group_oversized_result c774d4977819
 
 conversation/tool_group_packing 9a920209d7ea
 
+conversation/tool_group_recent_commands b8991133ab3f
+
 conversation/tool_group_resume_settled f017ea2887ed
+
+conversation/tool_group_targets 0bc38fc048a6
 
 conversation/tool_group_thought_wrap 6b2325ed81b8
 

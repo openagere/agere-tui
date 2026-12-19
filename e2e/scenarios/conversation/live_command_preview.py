@@ -1,4 +1,4 @@
-"""Only active commands show until the group settles."""
+"""Keep both completed commands visible while awaiting the reply."""
 
 from e2e.app_server.events import bash_completed, bash_started, turn_started, user_msg
 from e2e.app_server.scenario import Timeline, advance, take_snapshot
@@ -19,5 +19,4 @@ timeline: Timeline = [
     {"release": 1},
 ]
 
-screen_contains = ("Ran 2 commands",)
-screen_excludes = ("cargo check", "cargo fmt")
+screen_contains = ("Ran 2 commands", "cargo check", "cargo fmt", "formatted", "checked")

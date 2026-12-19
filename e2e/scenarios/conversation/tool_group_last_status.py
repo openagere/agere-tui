@@ -1,4 +1,4 @@
-"""The folded group icon reflects the last call's status, not the worst."""
+"""A narrow group keeps failures visible even when a later command succeeds."""
 
 from __future__ import annotations
 
@@ -14,9 +14,7 @@ from e2e.app_server.scenario import Timeline, take_snapshot
 
 _PROMPT = "try the flaky commands"
 
-# Turn one ends on a failed call, so its group settles to the error glyph even
-# though the earlier calls succeeded; turn two ends on a success, so its group
-# settles to the success glyph even though its first call failed.
+screen_contains = ("1 failed",)
 timeline: Timeline = [
     f"{_PROMPT}\r",
     turn_started(),
@@ -33,5 +31,7 @@ timeline: Timeline = [
     bash("echo recovered", "recovered"),
     assistant_msg("The last one succeeded."),
     turn_completed(),
+    take_snapshot(),
+    {"resize": (24, 22)},
     take_snapshot(),
 ]

@@ -25,6 +25,7 @@ pub(super) struct EffectView<'a> {
     pub local: bool,
     pub expanded: bool,
     pub automatic: bool,
+    pub recent_command: bool,
     /// The latest text appended to a running effect's `state.outputText`.
     pub stream_delta: Option<&'a str>,
 }
@@ -56,6 +57,7 @@ pub(super) fn push_effect(
         local,
         expanded,
         automatic,
+        recent_command,
         stream_delta,
     } = view;
     let (verb, message, suffix) = effect.summary();
@@ -186,19 +188,18 @@ pub(super) fn push_effect(
     for (line, fold) in hanging {
         between.push_folded(line, fold);
     }
-    // The stream widget: a running call's latest `/state/outputText` append,
-    // one gutter in (cleared on settle). It holds
-    // the last patch's own delta, never the accumulated state text.
     if in_progress && !local && !crate::transcript::grouping::is_file(effect) {
-        let stream_delta = clean_output(stream_delta.unwrap_or(""));
-        if !stream_delta.is_empty() {
-            for line in format!("→ {stream_delta}").lines() {
-                between.push(Line::from(Span::styled(
-                    text::expand_tabs(line),
-                    theme::muted_style(),
-                )));
-            }
-        }
+        push_preview(&mut between, stream_delta.unwrap_or(""), width, true, false);
+    } else if recent_command && !expanded && matches!(effect.status(), Some("completed" | "failed"))
+    {
+        let failed = effect.status() == Some("failed") || !effect.success();
+        push_preview(
+            &mut between,
+            command_output(effect, failed),
+            width,
+            false,
+            failed,
+        );
     }
     let mut result = LinkedLines::default();
     if shown {
@@ -241,6 +242,69 @@ pub(super) fn push_effect(
     between.prefix(|_| gutter.clone());
     lines.append(between);
     lines.append(result);
+}
+
+fn command_output(effect: &crate::server::EffectEntry, failed: bool) -> &str {
+    let Some(state) = &effect.state else {
+        return "";
+    };
+    if failed
+        && let Some(error) = &state.error
+        && !error.message.is_empty()
+    {
+        return &error.message;
+    }
+    if let Some(output) = state.output.as_deref() {
+        let keys = if failed {
+            ["stderr", "output", "stdout"]
+        } else {
+            ["output", "stdout", "stderr"]
+        };
+        for key in keys {
+            if let Some(text) = output[key].as_str().filter(|text| !text.is_empty()) {
+                return text;
+            }
+        }
+    }
+    effect.output_text()
+}
+
+fn push_preview(lines: &mut LinkedLines, output: &str, width: u16, running: bool, failed: bool) {
+    let available = usize::from(width).saturating_sub(4);
+    if available == 0 {
+        return;
+    }
+    let mut source = output.lines();
+    let mut rows = Vec::new();
+    let limit = if running || failed { 2 } else { 1 };
+    while rows.len() < limit {
+        let Some(line) = (if failed {
+            source.next()
+        } else {
+            source.next_back()
+        }) else {
+            break;
+        };
+        let cleaned = clean_output(&text::bounded_message(line));
+        if !cleaned.trim().is_empty() {
+            rows.push(text::ellipsize(
+                &text::expand_tabs(cleaned.trim()),
+                available,
+            ));
+        }
+    }
+    if !failed {
+        rows.reverse();
+    }
+    let style = if failed {
+        theme::text(theme::error())
+    } else {
+        theme::muted_style()
+    };
+    for (i, row) in rows.into_iter().enumerate() {
+        let prefix = if i == 0 { "→ " } else { "  " };
+        lines.push(Line::from(Span::styled(format!("{prefix}{row}"), style)));
+    }
 }
 
 /// The result body under the header: a pure function of the effect, its body, and width.

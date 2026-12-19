@@ -101,6 +101,7 @@ pub struct TranscriptEntry<'a> {
     pub group: Option<Group<'a>>,
     /// A live file result shown without a manual expansion.
     pub(crate) file_preview: bool,
+    pub(crate) recent_command: bool,
     /// Queued prompt the server has accepted but not promoted to a turn yet.
     pub pending: bool,
     /// This prompt is visually packed against the previous user prompt.
@@ -123,11 +124,12 @@ pub struct TranscriptEntry<'a> {
 }
 
 impl TranscriptEntry<'_> {
-    /// A folded group keeps running calls visible, plus the current file preview.
+    /// Keep running calls, recent commands and the current file preview visible.
     pub(crate) fn preview_tool(&self) -> bool {
         self.file_preview
             || (self.group.as_ref().is_some_and(|group| !group.finalized)
-                && matches!(self.entry, HistoryEntry::Effect(effect) if !effect.is_terminal()))
+                && (self.recent_command
+                    || matches!(self.entry, HistoryEntry::Effect(effect) if !effect.is_terminal())))
     }
 
     fn preview_fold_key(&self) -> String {
@@ -146,6 +148,8 @@ impl TranscriptEntry<'_> {
 /// What every member of one tool group shares, computed once per group.
 struct GroupSpan<'a> {
     end: usize,
+    recent_commands: [Option<usize>; 2],
+    preview_turn: Option<&'a str>,
     visible: Vec<(usize, &'a StoredEntry)>,
     /// The live trailing group still spins.
     open: bool,
@@ -326,7 +330,10 @@ impl Transcript {
     /// join it, and reopen one when it can.
     pub fn add(&mut self, params: &Value) {
         if let Some(entry) = params.get("entry") {
-            self.live_tail_open = self.insert(entry.clone(), false);
+            let grouped = self.insert(entry.clone(), false);
+            if entry["pending"] != true && entry["pinnedBottom"] != true {
+                self.live_tail_open = grouped;
+            }
             if let Some(index) = entry["id"].as_str().and_then(|id| self.indices.get(id)) {
                 self.on_tool_change(*index, true);
             }
@@ -621,10 +628,7 @@ impl Transcript {
             .enumerate()
             .skip(start)
             .filter(|(index, _)| !self.is_hidden(*index))
-            .map(move |(index, stored)| {
-                let group = self.group_at(index, stored, &mut span);
-                self.borrow(index, stored, group)
-            })
+            .map(move |(index, stored)| self.borrow(index, stored, &mut span))
     }
 
     fn is_hidden(&self, index: usize) -> bool {
@@ -652,14 +656,18 @@ impl Transcript {
         &'a self,
         index: usize,
         stored: &'a StoredEntry,
-        group: Option<Group<'a>>,
+        span: &mut Option<GroupSpan<'a>>,
     ) -> TranscriptEntry<'a> {
+        let group = self.group_at(index, stored, span);
         TranscriptEntry {
             index,
             id: &stored.id,
             rev: stored.rev,
             local: stored.local,
             group,
+            recent_command: span
+                .as_ref()
+                .is_some_and(|span| span.recent_commands.contains(&Some(index))),
             file_preview: self
                 .file_preview
                 .as_ref()
@@ -725,6 +733,7 @@ impl Transcript {
         let (first_index, first_entry) = span.visible.first()?;
         let first = index == *first_index;
         let finalized = stored.local || stored.historical || !span.open;
+        let mut targets = grouping::Targets::default();
         let (running, kinds, failed) = if first {
             let effects = span
                 .visible
@@ -733,7 +742,7 @@ impl Transcript {
                     HistoryEntry::Effect(effect) => Some(effect.as_ref()),
                     _ => None,
                 });
-            grouping::count_kinds(effects, !finalized)
+            grouping::count_kinds(effects, !finalized, span.preview_turn.map(|_| &mut targets))
         } else {
             (Vec::new(), Vec::new(), 0)
         };
@@ -748,6 +757,7 @@ impl Transcript {
             thinking: !finalized && span.thinking,
             hooks: span.hooks,
             failed,
+            targets: targets.label(),
             elapsed_ms: span
                 .elapsed_ms
                 .filter(|&ms| first && finalized && ms >= 1_000),
@@ -794,9 +804,29 @@ impl Transcript {
                 && self.active_turn.is_some()
                 && stored.raw["turnId"].as_str() == self.active_turn.as_deref();
         }
-        let tail = end == self.entries.len() && self.live_tail_open;
+        let tail = self.live_tail_open
+            && self
+                .entries
+                .get(end)
+                .is_none_or(|next| next.pending || next.pinned_bottom);
+        let preview_turn = self.active_turn.as_deref().filter(|turn| {
+            tail && visible
+                .iter()
+                .any(|(_, entry)| !entry.historical && entry.raw["turnId"].as_str() == Some(*turn))
+        });
+        let recent_commands = preview_turn.map_or([None; 2], |turn| {
+            let mut commands = visible.iter().rev().filter_map(|(index, entry)| {
+                (!entry.historical
+                    && entry.raw["turnId"].as_str() == Some(turn)
+                    && grouping::effect_kind(&entry.typed) == Some("shell"))
+                .then_some(*index)
+            });
+            std::array::from_fn(|_| commands.next())
+        });
         GroupSpan {
             end,
+            recent_commands,
+            preview_turn,
             open: !only_waits && (tail || in_flight),
             reasoning: visible
                 .iter()
@@ -867,7 +897,7 @@ impl Transcript {
     /// Borrow one entry by its stable position in the append-only transcript.
     pub fn entry(&self, index: usize) -> Option<TranscriptEntry<'_>> {
         let stored = self.entries.get(index)?;
-        Some(self.borrow(index, stored, self.group_at(index, stored, &mut None)))
+        Some(self.borrow(index, stored, &mut None))
     }
 
     /// Whether any entry would render (cheaper than building `lines`). A

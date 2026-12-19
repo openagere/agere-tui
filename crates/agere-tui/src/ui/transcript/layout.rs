@@ -83,7 +83,8 @@ pub(super) fn build<'a>(
                 group_first,
                 entry.queue_header,
             )
-            .wrapping_mul(32)
+            .wrapping_mul(64)
+            .wrapping_add(u64::from(!group_expanded && entry.recent_command) * 32)
             .wrapping_add(u64::from(automatic) * 16)
             .wrapping_add(u64::from(step.is_some()) * 8)
             .wrapping_add(u64::from(step.is_some_and(|step| step.expanded)) * 4)

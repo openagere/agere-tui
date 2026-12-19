@@ -25,6 +25,7 @@ fn rows(message: &str, suffix: &str, expanded: bool) -> Vec<String> {
         local: false,
         expanded,
         automatic: false,
+        recent_command: false,
         stream_delta: None,
     };
     let mut lines = LinkedLines::default();
@@ -94,6 +95,7 @@ fn running(message: &str, suffix: &str) -> LinkedLines {
         local: false,
         expanded: false,
         automatic: false,
+        recent_command: false,
         stream_delta: None,
     };
     let mut lines = LinkedLines::default();
@@ -168,4 +170,25 @@ fn an_expanded_header_with_a_huge_message_wraps_only_its_bounded_text() {
     assert!(fits(&rows));
     assert_eq!(painted, crate::utils::text::MESSAGE_MAX_CHARS);
     assert!(rows.iter().any(|row| row.contains("[truncated]")));
+}
+
+#[test]
+fn preview_limits_terminal_cells_and_ignores_blank_and_control_rows() {
+    let mut lines = LinkedLines::default();
+    super::push_preview(
+        &mut lines,
+        "old\n0123456789\n10%\r完成完成\n\x1b[0m\n\n",
+        10,
+        true,
+        false,
+    );
+    let rows: Vec<_> = lines.lines().iter().map(ToString::to_string).collect();
+    assert_eq!(rows, ["→ 01234…", "  完成…"]);
+}
+
+#[test]
+fn empty_output_needs_no_preview() {
+    let mut lines = LinkedLines::default();
+    super::push_preview(&mut lines, " \n\t\n", WIDTH, false, false);
+    assert!(lines.is_empty());
 }

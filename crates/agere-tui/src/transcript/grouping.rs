@@ -27,6 +27,7 @@ pub struct Group<'a> {
     /// Hook lines in the group: the header counts them when it has nothing else.
     pub hooks: usize,
     pub failed: usize,
+    pub targets: Option<String>,
     /// How long the settled group took; `None` while a call has no result, off its first entry, under a second,
     /// or without a real end (no timestamps, or history rebuilt with each entry stamped once).
     pub elapsed_ms: Option<u64>,
@@ -53,9 +54,6 @@ impl Group<'_> {
             let noun = if self.hooks == 1 { "hook" } else { "hooks" };
             let verb = if self.finalized { "ran" } else { "running" };
             labels.push(format!("{verb} {} {noun}", self.hooks));
-        }
-        if self.failed > 0 {
-            labels.push(format!("{} failed", self.failed));
         }
         let mut label = labels.join(", ");
         if let Some(first) = label.get_mut(0..1) {
@@ -244,6 +242,7 @@ pub fn label_kind(kind: Option<&str>) -> &str {
 pub(super) fn count_kinds<'a>(
     effects: impl Iterator<Item = &'a EffectEntry>,
     live: bool,
+    mut targets: Option<&mut Targets<'a>>,
 ) -> (KindCounts<'a>, KindCounts<'a>, usize) {
     let mut failed = 0;
     let mut running = KindCounts::new();
@@ -263,13 +262,85 @@ pub(super) fn count_kinds<'a>(
             true => &mut running,
             false => &mut settled,
         };
-        let repeat = file_path(kind, effect).is_some_and(|path| !paths.insert((kind, path)));
+        let path = file_path(kind, effect);
+        let repeat = path.is_some_and(|path| !paths.insert((kind, path)));
+        if !repeat && let Some(targets) = targets.as_deref_mut() {
+            targets.record(kind, path, effect);
+        }
         match kinds.iter_mut().find(|(seen, _)| *seen == kind) {
             Some((_, count)) => *count += usize::from(!repeat),
             None => kinds.push((kind, 1)),
         }
     }
     (running, settled, failed)
+}
+
+#[derive(Default)]
+pub(super) struct Targets<'a> {
+    files: Vec<&'a str>,
+    extra: usize,
+    search: Option<(&'a str, Option<&'a str>)>,
+}
+
+impl<'a> Targets<'a> {
+    fn record(&mut self, kind: &str, path: Option<&'a str>, effect: &'a EffectEntry) {
+        if kind == "file_read"
+            && let Some(path) = path
+        {
+            if self.files.len() < 3 {
+                self.files.push(path);
+            } else {
+                self.extra += 1;
+            }
+        }
+        if matches!(kind, "file_search" | "web_search")
+            && let Some(input) = effect.input()
+            && let Some(query) = input["pattern"]
+                .as_str()
+                .or_else(|| input["query"].as_str())
+        {
+            self.search = Some((query, input["path"].as_str()));
+        }
+    }
+
+    pub(super) fn label(self) -> Option<String> {
+        if self.files.is_empty() && self.search.is_none() {
+            return None;
+        }
+        let basename = |path: &'a str| path.rsplit(['/', '\\']).next().unwrap_or(path);
+        let mut names = self
+            .files
+            .iter()
+            .map(|&path| {
+                let name = basename(path);
+                if self
+                    .files
+                    .iter()
+                    .any(|&other| other != path && basename(other) == name)
+                {
+                    path
+                } else {
+                    name
+                }
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        if self.extra > 0 {
+            names.push_str(&format!(" +{}", self.extra));
+        }
+        if let Some((query, path)) = self.search {
+            if !names.is_empty() {
+                names.push_str(" · ");
+            }
+            names.push_str("Search ");
+            names.push_str(query);
+            if let Some(path) = path {
+                names.push_str(" in ");
+                names.push_str(path);
+            }
+        }
+        Some(crate::utils::text::single_line(&names))
+    }
 }
 
 /// The target of a call whose kind counts files (`read 2 files`).

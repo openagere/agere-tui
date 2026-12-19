@@ -63,4 +63,4 @@ timeline: Timeline = [
 ]
 
 screen_contains = ("1 failed",)
-screen_excludes = ("retries = 2", "retries = 3", "limits.toml", "settings.toml")
+screen_excludes = ("check settings", "retries = 2", "retries = 3", "limits.toml", "settings.toml")

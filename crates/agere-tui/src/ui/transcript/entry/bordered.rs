@@ -47,14 +47,23 @@ pub(super) fn push_group_header(
     } else {
         (expand_marker(expanded).to_owned(), label_style)
     };
-    lines.push(Line::from(vec![
-        Span::styled(format!("{marker} "), marker_style),
-        // One row, so hit-testing and cached heights never depend on the label.
-        Span::styled(
-            text::ellipsize(&group.label(), usize::from(width).saturating_sub(2)),
-            label_style,
-        ),
-    ]));
+    let mut available = usize::from(width).saturating_sub(2);
+    let mut header = Line::from(Span::styled(format!("{marker} "), marker_style));
+    if group.failed > 0 {
+        let failed = text::ellipsize(&format!("{} failed · ", group.failed), available);
+        available -= unicode_width::UnicodeWidthStr::width(failed.as_str());
+        header.push_span(Span::styled(failed, theme::text(theme::error())));
+    }
+    let mut label = group.label();
+    if !expanded && let Some(targets) = &group.targets {
+        label.push_str(" · ");
+        label.push_str(targets);
+    }
+    header.push_span(Span::styled(
+        text::ellipsize(&label, available),
+        label_style,
+    ));
+    lines.push(header);
 }
 
 pub(super) fn prefix_group_body(lines: &mut LinkedLines, group_last: bool) {
