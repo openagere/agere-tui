@@ -165,7 +165,7 @@ conversation/ask_user_question_tabs_ellipsis c774d4977819
 
 conversation/ask_user_question_tabs_wrap c774d4977819
 
-conversation/ask_user_question_transcript_click 63db1934fac1
+conversation/ask_user_question_transcript_click de57e574dfbc
 
 conversation/ask_user_question_wrap a28708694712
 
@@ -279,7 +279,7 @@ conversation/interrupt_marker_after_live_snapshot d94e6a75cdcb
 
 conversation/live_command_preview 14b81b30b05a
 
-conversation/live_edit_preview 19dd2adbd0da
+conversation/live_edit_preview 3906cafc277a
 
 conversation/multi_turn 6be49a45139d
 
@@ -303,7 +303,7 @@ conversation/settled_call_hands_label_to_running_one c774d4977819
 
 conversation/shell_no_content 2de2906aac2f
 
-conversation/steer_keeps_command_running a741c4535925
+conversation/steer_keeps_command_running 42bd5e074a90
 
 conversation/steer_then_interrupt_settles_group c774d4977819
 
@@ -2839,7 +2839,7 @@ user_hints/working_tip_typing_dismisses c774d4977819
 
 user_hints/working_tip_under_code_preview 8ddccc87ac2c
 
-user_hints/working_tip_under_reply 90493bd6038e
+user_hints/working_tip_under_reply c36bcbb28dba
 
 voice/busy 4121a26e7e12
 

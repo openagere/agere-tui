@@ -37,5 +37,5 @@ timeline: Timeline = [
     take_snapshot(),
 ]
 
-screen_contains = ("● Running 1 command, ran 2 commands", "└ Running nh os build .", "  ⡄⡀⡀⡀⡀ Running command ⠄⠄⠄")
+screen_contains = ("● Running 1 command, ran 2 commands", "└ Running nh os build .", "  ⡀⡀⡀⡀⡀ Running command ⠄⠄⠄")
 screen_excludes = ("Running command…", "Running command...", "Ran 3 commands", "Generating", "rg fast-resume", "packages.nix")

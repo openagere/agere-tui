@@ -111,16 +111,18 @@ fn wave_retraces_its_path_without_moving_the_label() {
             row
         })
         .collect();
-    for (outward, returning) in frames.iter().zip(frames.iter().rev()) {
-        assert_eq!(outward.spans[5..], returning.spans[5..]);
+    assert!(frames.iter().eq(frames.iter().rev()));
+    assert!(frames[0].to_string().starts_with("⡀⡀⡀⡀⡀ Running command"));
+    for row in &frames[10..=29] {
+        assert_eq!(row.spans[..5], frames[0].spans[..5]);
     }
-    assert_ne!(frames[0].spans[..5], frames[500].spans[..5]);
     assert!(
-        frames[0]
-            .to_string()
-            .starts_with("\u{2800}⡀⡀⡀⡀ Running command")
+        frames[14].spans[6..21]
+            .iter()
+            .any(|span| span.style != frames[0].spans[6].style)
     );
     assert!(frames[3].to_string().starts_with("⡆⡄"));
+    assert!(frames[7].to_string().starts_with("⡀⡀⡀⡄⡆"));
     assert!(frames[8].to_string().contains("⡆ Running command"));
     assert!(frames[19].to_string().ends_with("⠁ "));
     assert!(frames[250].to_string().ends_with("⠄⠂⠁ "));

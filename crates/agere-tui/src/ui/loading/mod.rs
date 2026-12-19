@@ -171,16 +171,12 @@ impl LoadingAnim {
         let elapsed = self.frame.wrapping_mul(130) % CYCLE_MS;
         let phase = (elapsed.min(CYCLE_MS - elapsed) as f32 - 400.0) / 70.0;
         let mut spans = Vec::with_capacity(visible.len() + 11);
-        const BEATS: [(usize, f32); 5] = [(7, 0.05), (9, 0.55), (6, 0.21), (8, 0.86), (7, 0.45)];
-        for (i, &(rate, offset)) in BEATS.iter().take(bars).enumerate() {
-            let beat = ((self.frame % 77 * rate) as f32 / 77.0 + offset).fract();
-            let energy = 0.24 + 0.76 * crest(beat, 0.28, 0.28) + 0.38 * crest(beat, 0.70, 0.24);
-            let peak = 10.0 * i as f32 / (bars - 1).max(1) as f32;
-            let glow = crest(phase, peak, 5.2);
-            let height = glow + (1.0 - glow) * 0.55 * energy;
-            let brightness = glow + (1.0 - glow) * (0.30 + 0.30 * energy);
-            let bar = LEVELS[(height * 3.0).round() as usize];
-            spans.push(Span::styled(bar, light(brightness)));
+        // The bar sweep clears before the label glow starts, so the bars rest while the label and dots light.
+        for i in 0..bars {
+            let peak = 8.0 * i as f32 / (bars - 1).max(1) as f32;
+            let glow = crest(phase, peak, 3.8);
+            let bar = LEVELS[(glow * 2.0).round() as usize];
+            spans.push(Span::styled(bar, light(0.30 + 0.20 * glow)));
         }
         spans.push(Span::raw(" "));
         let length = visible.width().saturating_sub(1).max(1) as f32;
@@ -188,7 +184,7 @@ impl LoadingAnim {
         for g in visible.graphemes(true) {
             let columns = g.width();
             let center = x as f32 + columns.saturating_sub(1) as f32 / 2.0;
-            let glow = crest(phase, 12.0 + 12.0 * center / length, 4.2);
+            let glow = crest(phase, 15.0 + 12.0 * center / length, 4.2);
             spans.push(Span::styled(g.to_owned(), light(0.55 + 0.45 * glow)));
             x += columns;
         }
@@ -203,7 +199,7 @@ impl LoadingAnim {
     }
 }
 
-const LEVELS: [&str; 4] = ["\u{2800}", "⡀", "⡄", "⡆"];
+const LEVELS: [&str; 3] = ["⡀", "⡄", "⡆"];
 
 /// Use spare columns only, after wrapping and status chip layout.
 pub(super) fn inset(line: &Line, width: u16) -> u16 {

@@ -104,7 +104,7 @@ fn a_waiting_line_leads_with_the_spinner() {
         .lines()
         .find(|line| line.contains("Waiting"))
         .expect("a waiting line");
-    assert!(row.starts_with("  \u{2800}⡀⡀⡀⡀ Waiting "), "{row}");
+    assert!(row.starts_with("  ⡀⡀⡀⡀⡀ Waiting "), "{row}");
 }
 
 #[test]
