@@ -161,9 +161,7 @@ pub fn handle_priority_key(app: &mut App, client: &Arc<Client>, key: KeyEvent) -
     if crate::tmux_hint::handle_key(app, &key) {
         return Some(false);
     }
-    if key.modifiers.contains(KeyModifiers::SHIFT)
-        && !matches!(app.focus(), Focus::SessionsPage | Focus::Config)
-    {
+    if key.modifiers.contains(KeyModifiers::SHIFT) && !matches!(app.focus(), Focus::SessionsPage) {
         match key.code {
             KeyCode::Up => scroll_chat(app, true, KEY_SCROLL_STEP),
             KeyCode::Down => scroll_chat(app, false, KEY_SCROLL_STEP),

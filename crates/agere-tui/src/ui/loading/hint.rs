@@ -11,6 +11,7 @@ use crate::ui::{hint_line, interrupt_keys};
 const CANCEL_LAST_QUEUED: Hint = (key::CTRL_C, action::CANCEL_LAST_QUEUED);
 const CANCEL_WAITING_COMMAND: Hint = (key::ESC, action::CANCEL_WAITING_COMMAND);
 const RUN_WAITING_COMMAND: Hint = (key::TAB, action::RUN_WAITING_COMMAND);
+const COMPACT_NOW: Hint = (key::ENTER, action::COMPACT_NOW);
 
 /// The queue's own keys, on its `» Queued` header so the loading line keeps room for the rail.
 pub fn queue(app: &App) -> Vec<Hint> {
@@ -32,10 +33,13 @@ pub fn queue(app: &App) -> Vec<Hint> {
     let cancel = ctrl_c::step(app) == ctrl_c::Step::DropQueued;
     let command = composer && esc::step(app) == esc::Step::CancelCommand;
     let run_now = crate::commands::gate::tab_runs(app);
+    let compact_now =
+        composer && text.trim().is_empty() && crate::commands::compact_queue::runs_now(app);
     [
         (command, CANCEL_WAITING_COMMAND),
         (run_now, RUN_WAITING_COMMAND),
         (steer, STEER),
+        (compact_now, COMPACT_NOW),
         (cancel, CANCEL_LAST_QUEUED),
     ]
     .into_iter()

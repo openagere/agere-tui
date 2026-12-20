@@ -6,7 +6,7 @@ use super::compact::start_compact;
 use super::gate::goal_running;
 use super::waiting::{self, Waiting};
 use crate::app::{App, Severity, Status};
-use crate::message_queue::{self, CompactBarrier, QueueItem};
+use crate::message_queue::{self, QueueItem};
 use crate::server::Client;
 use crate::transcript::local;
 
@@ -34,7 +34,10 @@ pub fn queue(app: &mut App, value: &str) -> bool {
     ) {
         return false;
     }
-    app.queue.compact = Some(CompactBarrier::Queued(value.to_owned()));
+    // Every prompt already queued was typed before this `/compact`, whatever an earlier barrier left on it.
+    for item in &mut app.queue.items {
+        item.behind_compact = false;
+    }
     local::add_pending_prompt(&mut app.view.transcript, QUEUED_ROW, value);
     true
 }
@@ -49,14 +52,21 @@ pub fn is_queued(app: &App) -> bool {
     waiting::has_compact(app)
 }
 
-/// Whether `item` waits behind the barrier: never sent and not merged into an accepted prompt.
-pub fn is_held(app: &App, item: &QueueItem) -> bool {
-    !item.ever_sent && item.queue_item_id.is_none() && holds_prompts(app)
-}
-
 /// Whether the queued `/compact` waits for the session to go idle: not kept through an interrupt still in flight.
 fn waits_for_idle(app: &App) -> bool {
     waiting::has_compact(app) && !kept_through_interrupt(app)
+}
+
+/// Whether an empty Enter runs the queued `/compact` now: it heads the queue, so only the started turn it interrupts is ahead.
+pub fn runs_now(app: &App) -> bool {
+    waits_for_idle(app)
+        && matches!(app.session.status, Status::Generating { .. })
+        && app.session.active_turn_id.is_some()
+        && app.queue.selected.is_none()
+        && !app.queue.paused
+        && !goal_running(app)
+        && !message_queue::mutation_in_flight(app)
+        && app.queue.items.iter().all(|item| is_held(app, item))
 }
 
 /// Keep the queued `/compact` through the interrupt of the started turn, until that turn ends.
@@ -70,8 +80,32 @@ pub fn kept_through_interrupt(app: &App) -> bool {
 }
 
 /// A turn ended: the `/compact` kept through an interrupt waits again like any queued one; true when there was one.
+/// Any turn end does, the interrupted turn's or a later one a resync saw first, so the barrier never outlives the turns.
 pub fn requeue(app: &mut App) -> bool {
     waiting::keep_compact(app, false)
+}
+
+/// Empty Enter: interrupt the turn ahead of the queued `/compact`, which runs once that turn ends.
+pub fn run_now(app: &mut App, client: &Arc<Client>) -> bool {
+    if !runs_now(app) {
+        return false;
+    }
+    super::submission::interrupt_to_run_now(app, client, "interrupt_to_compact");
+    true
+}
+
+/// Whether `item` was typed after the queued `/compact` and still waits for it.
+pub fn is_held(app: &App, item: &QueueItem) -> bool {
+    item.behind_compact && !item.ever_sent && holds_prompts(app)
+}
+
+/// Once nothing holds prompts, the ones typed after the barrier no longer wait.
+fn end_barrier(app: &mut App) {
+    if !holds_prompts(app) {
+        for item in &mut app.queue.items {
+            item.behind_compact = false;
+        }
+    }
 }
 
 /// Whether the queued `/compact` can start: no turn runs or is about to start on either side, no prompt typed before it waits,
@@ -84,7 +118,11 @@ pub(super) fn can_start(app: &App) -> bool {
         && !app.queue.paused
         && app.queue.cancelled.is_none()
         && !kept_through_interrupt(app)
-        && app.queue.items.iter().all(|item| is_held(app, item))
+        && app
+            .queue
+            .items
+            .iter()
+            .all(|item| item.behind_compact && !item.ever_sent)
 }
 
 /// Start the queued `/compact` the waiting list took; a goal running by then drops it.
@@ -93,25 +131,21 @@ pub(super) fn start(app: &mut App, client: &Arc<Client>, value: &str) {
     if goal_running(app) {
         return dropped(app, client, Some("a goal is running"));
     }
-    app.queue.compact = Some(CompactBarrier::Running);
     start_compact(app, client, value, true);
     release(app, client);
 }
 
-/// End the barrier once its compaction settled, then send the prompts that waited for it.
+/// Send the prompts that waited for the barrier, once nothing holds them.
 pub fn release(app: &mut App, client: &Arc<Client>) {
-    if holds_prompts(app) {
-        return;
+    if !holds_prompts(app) {
+        end_barrier(app);
+        message_queue::flush_pending(app, client);
     }
-    app.queue.compact = None;
-    message_queue::flush_pending(app, client);
 }
 
-/// Drop the queued `/compact` and send the prompts that waited for it; a `reason` tells the user why.
-/// One kept through an interrupt stays.
+/// Drop the queued `/compact` and send the prompts that waited for it; a `reason` tells the user why. One kept through an interrupt stays.
 pub fn drop_queued(app: &mut App, client: &Arc<Client>, reason: Option<&str>) {
     if waits_for_idle(app) && waiting::take_compact(app) {
-        app.queue.compact = None;
         app.view.transcript.remove(QUEUED_ROW);
         dropped(app, client, reason);
     }
@@ -135,7 +169,7 @@ pub fn cancel_queued(app: &mut App) -> bool {
     if newer || !waiting::take_compact(app) {
         return false;
     }
-    app.queue.compact = None;
+    end_barrier(app);
     app.view.transcript.remove(QUEUED_ROW);
     true
 }

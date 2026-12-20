@@ -215,7 +215,7 @@ fn help(app: &App, inner: u16) -> Vec<Hint> {
     }
     let details = &screen.details;
     if details.lines > details.visible {
-        list.push((key::SHIFT_ARROWS, action::SCROLL_DETAILS));
+        list.push((key::ALT_ARROWS, action::SCROLL_DETAILS));
     }
     list.push(
         match screen.single_pane && pane == Pane::Settings && !searching {

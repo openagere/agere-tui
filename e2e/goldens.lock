@@ -83,7 +83,7 @@ btw/nav_enter_row_types 51a43777e194
 
 btw/nav_enter_types_in_box 6e16aebc710d
 
-btw/reopen_in_place 1eb2b7847766
+btw/reopen_in_place 226f3673e550
 
 btw/scroll_long_answer f249b5ab7a46
 
@@ -129,15 +129,15 @@ config/config b3694d7cced2
 
 config/config_details_keys f017ea2887ed
 
-config/config_details_scroll ee7d9638f494
+config/config_details_scroll 1d5bbf4f3243
 
 config/config_edit_dirty_click f017ea2887ed
 
 config/config_edit_group_click f017ea2887ed
 
-config/config_edit_scrollbar_text a348f6ff85d2
+config/config_edit_scrollbar_text 93ee16c556b3
 
-config/config_edit_select_scroll c47e6b3e1a3c
+config/config_edit_select_scroll 07c20ce16dbc
 
 config/config_edit_shadowed f017ea2887ed
 
@@ -172,6 +172,8 @@ context/context_textual_dark 92418a263362
 context/ctrl_x_over_context 92418a263362
 
 context/rail_chip_over_context 3ac3d6188d5e
+
+context/session_usage 6faa03678b72
 
 conversation/approval_hides_interrupt_hint c774d4977819
 
@@ -477,6 +479,8 @@ conversation/tool_approval_long_values c774d4977819
 
 conversation/tool_approval_once_only da6f517796c2
 
+conversation/tool_approval_outside_scope 889d014dae87
+
 conversation/tool_approval_scroll 05427741e14f
 
 conversation/tool_approval_timed_out c774d4977819
@@ -506,6 +510,8 @@ conversation/tool_group_packing 49e2d17265bc
 conversation/tool_group_recent_commands 281b2ec97d67
 
 conversation/tool_group_resume_settled f017ea2887ed
+
+conversation/tool_group_running_unfold e429f77a3384
 
 conversation/tool_group_thought_wrap 422c3508b64e
 
@@ -735,6 +741,8 @@ hooks_command/edit a1f99e5b4ec1
 
 hooks_command/form_wraps 760787d6893b
 
+hooks_command/managed 53912b4c43bb
+
 hooks_command/plugin_read_only 53912b4c43bb
 
 hooks_command/refused 2adf45d061df
@@ -756,6 +764,8 @@ hover/skills_tab be269555989f
 hover/sticky_prompt 6573a2cfca75
 
 input/bash_failed e33d6d29d307
+
+input/bash_key_at_text_start 8b74ed2f17be
 
 input/bash_mode 2f6da40bca7b
 
@@ -791,7 +801,7 @@ input/escape_no_quit 943045a80f8b
 
 input/history_recall f271f6667498
 
-input/literal_mode_prefix a356f74ad0ef
+input/literal_mode_prefix 39d1dfef41d4
 
 input/long_paste_click_toggle a3a2e7d14fe9
 
@@ -806,6 +816,8 @@ input/mode_toggle_edges 33c385e3dca6
 input/pasted_slash_completion f017ea2887ed
 
 input/program_status_reply 35c69b33f7c4
+
+input/recall_literal_prefix c774d4977819
 
 input/refusal_cleared_by_key c774d4977819
 
@@ -1549,17 +1561,23 @@ proxy_setup/type_over 6509275d9558
 
 proxy_setup/unchanged beade1d04100
 
-queue/compact_queued_during_turn a8b6b7fbd426
+queue/compact_and_pending_command_share_header c774d4977819
 
-queue/consumed_queue_edit e39c8c79842f
+queue/compact_now_interrupts_turn 34a18a918b65
 
-queue/consumed_queue_edit_warning 586c985d8a9e
+queue/compact_queued_during_turn 86e0c74c30ac
 
-queue/ctrl_c_before_turn_starts ceffac19788a
+queue/consumed_queue_edit f3e08be80409
 
-queue/ctrl_c_removes_selected_prompt f559bc291611
+queue/consumed_queue_edit_warning 5a3895950430
+
+queue/ctrl_c_before_turn_starts 0bbda836c24d
+
+queue/ctrl_c_removes_selected_prompt 7dbc97875fa3
 
 queue/ctrl_enter_steers 134d23156f51
+
+queue/edit_cancel_releases_lock 74ae857ac56f
 
 queue/edit_consumed_while_saving 656f14ef85f1
 
@@ -1575,13 +1593,15 @@ queue/edit_saved_enter_steers a6112d3e947e
 
 queue/enter_during_retry_releases_queue 25bc873da7e8
 
+queue/escape_before_a_late_start 292ad8a758d0
+
 queue/escape_restores_draft b025b2e9c60a
 
 queue/first_prompt_hint 3529078eea9c
 
 queue/hints_on_header cecbaa44c378
 
-queue/merged_prompts_promoted 4905f6bb6138
+queue/interrupt_holds_separate_prompts 86f8cd617a4a
 
 queue/paused_queue 0be09cb236f4
 
@@ -1595,21 +1615,27 @@ queue/queue_selection_steady_caret 79121b940105
 
 queue/queued_prompt 1f6463c1e9ee
 
+queue/queued_prompts_promoted 3f8b292780bf
+
 queue/queued_turn_promoted 5e14b98b863e
 
-queue/remove_from_paused_queue 7ff328811c41
+queue/remove_from_paused_queue 028ee78a51c5
 
-queue/remove_selected_prompt df811eb9bef1
+queue/remove_selected_prompt 97a2d691dc38
+
+queue/removed_by_the_server cecbaa44c378
 
 queue/reply_lands_above_queue 6cdf7f1cc490
 
 queue/retry_with_paused_queue 92ba93095049
 
-queue/select_queued_prompt baad52195a7f
+queue/select_queued_prompt 27c9323eb0ab
 
 queue/server_steers_into_waiting_turn 7a7c96941765
 
 queue/steer_keeps_output_order 134d23156f51
+
+queue/steer_oldest_queued_prompt d143bbc9722b
 
 queue/steer_queued_prompt 270ff4c25965
 
@@ -1617,7 +1643,9 @@ queue/steer_waits_for_history c6040988db5a
 
 queue/super_enter_steers 134d23156f51
 
-queue/two_queued_prompts fd2ef85e55cf
+queue/tab_runs_waiting_command_keeps_compact 08d92291264d
+
+queue/two_queued_prompts c89be81d2840
 
 rail/agents_list c774d4977819
 
@@ -1927,11 +1955,15 @@ sessions_page/gone_folders 514a8057e801
 
 sessions_page/grouped 866e2d182f08
 
-sessions_page/help 87d7fec03846
+sessions_page/help d201e1a21e82
 
 sessions_page/left_opens e49920197959
 
 sessions_page/left_with_text_moves_the_caret e0bdc6592786
+
+sessions_page/mark_unread 82bcfd76fdbf
+
+sessions_page/mark_unread_refused dec3c5591d94
 
 sessions_page/narrow ce402820444d
 
@@ -2209,7 +2241,7 @@ slash_command/loop_errors 15d8d777da4c
 
 slash_command/loop_management b14d687a1065
 
-slash_command/loop_while_busy 0a2b7e93bf55
+slash_command/loop_while_busy 3eea006c8fb0
 
 slash_command/mcp_argument_hint f017ea2887ed
 
@@ -2277,7 +2309,7 @@ slash_command/retry_second_failure cd3397c043bf
 
 slash_command/skill_invocation 7e74908d28e7
 
-slash_command/skill_queued_while_busy ae745204acf6
+slash_command/skill_queued_while_busy 6d1dee9f13c3
 
 slash_command/slash_command_caret_filter dbc487040302
 
@@ -2448,6 +2480,8 @@ storage/archive_scan_failed dcbf295f31cd
 storage/archive_single_busy fd5eaf667870
 
 storage/cleanup_broken 5f48d1018c4b
+
+storage/cleanup_cancelled e365fad66833
 
 storage/cleanup_kept 5abb4c253471
 

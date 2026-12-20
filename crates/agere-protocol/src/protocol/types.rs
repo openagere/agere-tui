@@ -131,6 +131,7 @@ pub mod method {
     /// Move a session to another folder in place.
     pub const SESSION_RELOCATE: &str = "session/relocate";
     pub const SESSION_MARK_AS_SEEN: &str = "session/markAsSeen";
+    pub const SESSION_MARK_AS_UNSEEN: &str = "session/markAsUnseen";
     pub const PROJECTS_LIST: &str = "projects/list";
     /// Create, replace, edit, pause or resume the session's goal.
     pub const GOAL_SET: &str = "goal/set";

@@ -16,10 +16,22 @@ use crate::server::{Client, ContextBreakdown, RequestFailure, method};
 #[derive(Default)]
 pub struct State {
     pub open: bool,
+    pub usage: Option<UsagePage>,
     pub breakdown: Option<ContextBreakdown>,
     pub error: Option<String>,
     /// Bumped on every read so a stale answer cannot overwrite a newer one.
     pub generation: u64,
+}
+
+#[derive(Clone, Copy)]
+pub enum UsagePage {
+    Session,
+    LastTurn,
+}
+
+pub fn open_usage(app: &mut App) {
+    app.context_app.open = true;
+    app.context_app.usage = Some(UsagePage::Session);
 }
 
 /// A `session/context/read` answer.
@@ -30,6 +42,7 @@ pub enum Event {
 /// `/context` and the footer's token counter: open the app and read the breakdown.
 pub fn open(app: &mut App, client: &Arc<Client>) {
     app.context_app.open = true;
+    app.context_app.usage = None;
     app.context_app.breakdown = None;
     app.context_app.error = None;
     read(app, client);
@@ -37,7 +50,7 @@ pub fn open(app: &mut App, client: &Arc<Client>) {
 
 /// Re-read while the app is open (e.g. after `session/statsUpdated`).
 pub fn refresh(app: &mut App, client: &Arc<Client>) {
-    if app.context_app.open {
+    if app.context_app.open && app.context_app.usage.is_none() {
         read(app, client);
     }
 }
@@ -124,6 +137,14 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
         return;
     }
     match key.code {
+        KeyCode::Left | KeyCode::Right | KeyCode::Tab | KeyCode::BackTab => {
+            if let Some(page) = &mut app.context_app.usage {
+                *page = match page {
+                    UsagePage::Session => UsagePage::LastTurn,
+                    UsagePage::LastTurn => UsagePage::Session,
+                };
+            }
+        }
         KeyCode::Esc => close(app),
         KeyCode::Char('q') => close(app),
         _ => {}
@@ -131,5 +152,6 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
 }
 
 pub fn close(app: &mut App) {
+    app.context_app.usage = None;
     app.context_app.open = false;
 }

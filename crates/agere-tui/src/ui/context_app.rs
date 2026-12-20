@@ -56,6 +56,57 @@ fn color_of(segment: Segment) -> Color {
     }
 }
 
+fn draw_usage(app: &App, f: &mut Frame, inner: Rect, page: crate::context_app::UsagePage) {
+    use crate::context_app::UsagePage;
+    let stats = &app.session.stats;
+    let (title, prompt, cached, completion) = match page {
+        UsagePage::Session => (
+            "Session",
+            stats.session_prompt_tokens,
+            stats.session_cached_tokens,
+            stats.session_completion_tokens,
+        ),
+        UsagePage::LastTurn => (
+            "Last turn",
+            stats.last_turn_prompt_tokens,
+            stats.last_turn_cached_tokens,
+            stats.last_turn_completion_tokens,
+        ),
+    };
+    let mut lines = vec![
+        Line::styled(format!("Usage   {title}"), strong()),
+        Line::default(),
+        Line::from(format!(
+            "Total tokens      {}",
+            prompt.saturating_add(completion)
+        )),
+        Line::from(format!("Prompt            {prompt}")),
+        Line::from(format!("  of which cached {cached}")),
+        Line::from(format!("Completion        {completion}")),
+    ];
+    if matches!(page, UsagePage::Session) {
+        lines.push(Line::from(format!("Steps             {}", stats.steps)));
+        lines.push(Line::from(format!(
+            "Estimated cost    ${:.4}",
+            stats.cost()
+        )));
+    }
+    f.render_widget(
+        Paragraph::new(lines).style(on_bg::text()),
+        Rect {
+            height: inner.height.saturating_sub(2),
+            ..inner
+        },
+    );
+    hint_line::draw_above(
+        f,
+        inner.x,
+        inner.bottom() - 1,
+        inner.width,
+        &[(hints::key::LEFT_RIGHT, "switch view"), hints::CLOSE],
+    );
+}
+
 fn draw_box(app: &mut App, f: &mut Frame, area: Rect) {
     super::popup_box::frame(f, area, on_bg::popup_border());
     let inner = bottom_app::content(area);
@@ -63,6 +114,10 @@ fn draw_box(app: &mut App, f: &mut Frame, area: Rect) {
         return;
     }
     let hint_y = inner.bottom() - 1;
+    if let Some(page) = app.context_app.usage {
+        draw_usage(app, f, inner, page);
+        return;
+    }
     hint_line::draw_above(f, inner.x, hint_y, inner.width, CLOSE_HINTS);
     let Some(b) = app.context_app.breakdown.clone() else {
         let message = app

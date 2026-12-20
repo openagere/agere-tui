@@ -145,8 +145,8 @@ pub fn handle_key(app: &mut App, client: &Arc<Client>, tx: &mpsc::Sender<Loaded>
         .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT | KeyModifiers::SUPER);
     match key.code {
         KeyCode::Esc if !nav::back(app) => close(app),
-        // Shift+↑↓ scrolls the details, as on the Sessions page's preview.
-        KeyCode::Up | KeyCode::Down if key.modifiers == KeyModifiers::SHIFT => app
+        // Keep Shift+arrows available for scrolling the conversation.
+        KeyCode::Up | KeyCode::Down if key.modifiers == KeyModifiers::ALT => app
             .config_screen
             .details
             .scroll_by(key.code == KeyCode::Down, 1),

@@ -511,6 +511,13 @@ fn main() {
     let mut next_batch = 0usize;
     let mut enqueues = 0usize;
     let mut idempotency = HashMap::new();
+    // A cancellation can only release the reply for its own operation.
+    struct DeferredReply {
+        id: Value,
+        result: Value,
+        operation: Option<String>,
+    }
+    let mut deferred: HashMap<String, Vec<DeferredReply>> = HashMap::new();
     let stdin = std::io::stdin();
     for line in stdin.lock().lines() {
         let Ok(line) = line else { break };
@@ -638,17 +645,41 @@ fn main() {
                         result.insert("queueItemId".into(), json!(id));
                     }
                 }
-                send(
-                    &writer_tx,
-                    json!({"jsonrpc": "2.0", "id": id, "result": result}),
-                );
-                // Only a pinned response carries its own state; a filled one
-                // already serves the current runtime and its catalog.
-                let catalog = declared
-                    .contains(method)
-                    .then(|| catalogs.get(method))
-                    .flatten();
-                adopt_runtime(&mut handshake, catalog, &result);
+                let operation = msg.pointer("/params/operationId").and_then(Value::as_str);
+                if let Some(trigger) = result
+                    .as_object_mut()
+                    .and_then(|reply| reply.remove("deferUntil"))
+                    .and_then(|trigger| trigger.as_str().map(str::to_owned))
+                {
+                    deferred.entry(trigger).or_default().push(DeferredReply {
+                        id: id.clone(),
+                        result,
+                        operation: operation.map(str::to_owned),
+                    });
+                } else {
+                    send(
+                        &writer_tx,
+                        json!({"jsonrpc": "2.0", "id": id, "result": result}),
+                    );
+                    // Only a pinned response carries its own state; a filled one
+                    // already serves the current runtime and its catalog.
+                    let catalog = declared
+                        .contains(method)
+                        .then(|| catalogs.get(method))
+                        .flatten();
+                    adopt_runtime(&mut handshake, catalog, &result);
+                    if let Some(replies) = deferred.get_mut(method)
+                        && let Some(index) = replies
+                            .iter()
+                            .position(|reply| reply.operation.as_deref() == operation)
+                    {
+                        let reply = replies.remove(index);
+                        send(
+                            &writer_tx,
+                            json!({"jsonrpc": "2.0", "id": reply.id, "result": reply.result}),
+                        );
+                    }
+                }
             }
             None => send(
                 &writer_tx,

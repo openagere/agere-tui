@@ -10,8 +10,11 @@ use crate::display_content;
 use crate::server::{Client, ContentBlock, ImageAttachment, PublicTurnQueue, QueuedTurn};
 use crate::transcript::local;
 
-/// Replace the local queue with a resumed session's own, paused items included.
+/// Replace the local queue and its rows with an adopted session's own, paused items included.
 pub fn adopt(app: &mut App, queue: Option<&PublicTurnQueue>) {
+    for item in &app.queue.items {
+        app.view.transcript.remove(&item.message_id);
+    }
     app.queue.clear();
     crate::commands::compact_queue::forget(app);
     if let Some(queue) = queue {
@@ -22,7 +25,7 @@ pub fn adopt(app: &mut App, queue: Option<&PublicTurnQueue>) {
     }
 }
 
-/// Apply a `turn/queue/updated` queue.
+/// Apply a `turn/queueUpdated` queue.
 pub fn sync(app: &mut App, client: &Arc<Client>, queue: &Value) {
     apply(app, client, &crate::utils::json::read(queue), None);
 }
@@ -77,6 +80,11 @@ pub(super) fn apply(
     for queued_turn in &queue.items {
         restore(app, queued_turn);
     }
+    let listed: Vec<&str> = (queue.items.iter())
+        .flat_map(|queued_turn| &queued_turn.entries)
+        .filter_map(|entry| entry.entry_id.as_deref())
+        .collect();
+    app.queue.forget_unlisted_removals(&listed);
     super::busy::follow(app);
 }
 
@@ -109,6 +117,10 @@ fn restore(app: &mut App, queued_turn: &QueuedTurn) {
     let Some(message_id) = entry.entry_id.as_deref() else {
         return;
     };
+    // Removed before its enqueue answer: the answer removes it on the server.
+    if app.queue.was_removed(message_id) {
+        return;
+    }
     let text = entry
         .content
         .iter()
@@ -124,6 +136,7 @@ fn restore(app: &mut App, queued_turn: &QueuedTurn) {
         .filter_map(ImageAttachment::from_session_block)
         .collect();
     if let Some(index) = app.queue.position(message_id) {
+        super::busy::rekey_cancel(app, message_id, queue_item_id);
         let item = &mut app.queue.items[index];
         item.queue_item_id = Some(queue_item_id.to_owned());
         item.prompt.images = images.clone();
@@ -157,5 +170,6 @@ fn restore(app: &mut App, queued_turn: &QueuedTurn) {
         ever_sent: true,
         revision,
         replacing: false,
+        behind_compact: false,
     });
 }

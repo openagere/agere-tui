@@ -40,6 +40,7 @@ pub mod key {
     pub const CTRL_X: &str = "Ctrl+X";
     pub const CTRL_F: &str = "Ctrl+F";
     pub const N_SHIFT_N: &str = "n/N";
+    pub const ALT_ARROWS: &str = "Alt+↑↓";
     pub const SHIFT_ARROWS: &str = "Shift+↑↓";
     pub const CTRL_R: &str = "Ctrl+R";
     pub const CTRL_S: &str = "Ctrl+S";
@@ -108,6 +109,8 @@ pub mod action {
     pub const API_KEY: &str = "enter API key manually";
     pub const INTERRUPT: &str = "interrupt";
     pub const STEER: &str = "steer";
+    pub const COMPACT_NOW: &str = "compact now";
+    pub const READ_UNREAD: &str = "read/unread";
     pub const SEND: &str = "send";
     pub const STOP: &str = "stop";
     pub const STOP_ALL: &str = "stop all";

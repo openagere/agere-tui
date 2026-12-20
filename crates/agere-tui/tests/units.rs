@@ -41,6 +41,10 @@ mod app_server_crash;
 mod approval_keys;
 #[path = "units/approval_options.rs"]
 mod approval_options;
+#[path = "units/approval_outside_scope.rs"]
+mod approval_outside_scope;
+#[path = "units/approval_outside_scope_resize.rs"]
+mod approval_outside_scope_resize;
 #[path = "units/approval_resolved.rs"]
 mod approval_resolved;
 #[path = "units/argument_hint.rs"]
@@ -113,6 +117,8 @@ mod command_result_layout;
 mod command_submission;
 #[path = "units/compact_handoff.rs"]
 mod compact_handoff;
+#[path = "units/compact_now.rs"]
+mod compact_now;
 #[path = "units/compaction_checkpoint.rs"]
 mod compaction_checkpoint;
 #[path = "units/completion_popup.rs"]
@@ -522,8 +528,12 @@ mod queue_feedback_session;
 mod queue_hints;
 #[path = "units/queue_images.rs"]
 mod queue_images;
+#[path = "units/queue_one_by_one.rs"]
+mod queue_one_by_one;
 #[path = "units/queue_paused_after_interrupt.rs"]
 mod queue_paused_after_interrupt;
+#[path = "units/queue_promotion_settles.rs"]
+mod queue_promotion_settles;
 #[path = "units/queue_selection_flow.rs"]
 mod queue_selection_flow;
 #[path = "units/queue_spacer.rs"]

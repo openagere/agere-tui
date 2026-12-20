@@ -86,7 +86,7 @@ const CATALOG: &[Entry] = &[
     tip(
         "sessions",
         Gate::Always,
-        "Press `←` on an empty prompt or run `/sessions` to browse and resume saved sessions.",
+        "In `/sessions`, press `u` to mark a session read or unread.",
     )
     .unless_ran(&["/sessions", "/resume"]),
     tip(
@@ -161,7 +161,7 @@ const CATALOG: &[Entry] = &[
     tip(
         "queue",
         Gate::Always,
-        "Send a message while Agere works to queue it; press `↑` while busy to edit queued prompts.",
+        "Each queued prompt gets its own turn. Press `↑` to edit it.",
     ),
     tip("disable-hints", Gate::Images, PASTE_IMAGE_TIP),
     tip(

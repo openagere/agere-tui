@@ -21,7 +21,8 @@ fn summary_reads_settled_suffix_and_running_status_text() {
     assert_eq!(running.summary(), ("Running", "tail app.log", ""));
     assert_eq!(running.output_text(), "42%");
     assert_eq!(running.status_text(), "Running command");
-    assert!(!running.has_body());
+    assert!(running.has_body());
+    assert_eq!(body(&running), ["42%"]);
 
     let settled = effect(json!({
         "detail": {"kind": "web_fetch", "display": {"verb": "Fetching", "message": "url"}},

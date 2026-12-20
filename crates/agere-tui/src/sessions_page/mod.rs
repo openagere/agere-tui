@@ -83,6 +83,8 @@ pub struct SessionsPage {
     pub rename: Option<rename::Rename>,
     /// A request that owns the page until it answers (open, new).
     pub busy: Option<String>,
+    /// Ignore repeated toggles until the server answers.
+    pub marking: HashSet<String>,
     /// Numbers each open and new: an answer for an older one is dropped.
     pub ticket: u64,
     pub preview: Preview,

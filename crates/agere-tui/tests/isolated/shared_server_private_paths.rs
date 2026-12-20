@@ -59,6 +59,8 @@ impl Machine {
         }
         // Every app server start lands here: its arguments, one line per start. Under
         // `--shared` it refuses with exit 78 and a reason in its stderr log, as P2's server does.
+        // The client rejects logs timestamped before launch. Let the filesystem
+        // clock tick before this shell stub writes, as a real server startup does.
         let backend = home.path().join("backend");
         std::fs::write(
             &backend,
@@ -67,6 +69,7 @@ impl Machine {
                  printf '%s\\n' \"$*\" >> \"$AGERE_HOME/starts\"\n\
                  case \" $* \" in *\" --shared \"*)\n\
                    mkdir -p \"$AGERE_HOME/logs/app-server\"\n\
+                   sleep 0.05\n\
                    echo {REFUSAL} > \"$AGERE_HOME/logs/app-server/{BUILD}-$$.stderr.log\"\n\
                    exit 78;;\n\
                  esac\n\

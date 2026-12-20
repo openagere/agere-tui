@@ -189,7 +189,7 @@ pub(super) fn push_effect(
     // The stream widget: a running call's latest `/state/outputText` append,
     // one gutter in (cleared on settle). It holds
     // the last patch's own delta, never the accumulated state text.
-    if in_progress && !local && !crate::transcript::grouping::is_file(effect) {
+    if in_progress && !shown && !local && !crate::transcript::grouping::is_file(effect) {
         let stream_delta = clean_output(stream_delta.unwrap_or(""));
         if !stream_delta.is_empty() {
             for line in format!("→ {stream_delta}").lines() {

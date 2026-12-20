@@ -6,9 +6,4 @@ from e2e.app_server.scenario import Timeline
 
 timeline: Timeline = ["/usage\r"]
 request_methods = {"providerAuth/read", "turn/start"}
-screen_contains = (
-    "Agent Statistics",
-    "Session Total LLM Tokens",
-    "Last Turn Tokens",
-    "Cost",
-)
+screen_contains = ("Usage   Session", "Total tokens", "Estimated cost", "switch view")

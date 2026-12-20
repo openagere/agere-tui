@@ -70,8 +70,8 @@ pub fn submit(
     if value.is_empty() {
         if app.queue.paused && app.queue.selected.is_none() {
             message_queue::resume(app, client);
-        } else {
-            message_queue::steer_pending(app, client);
+        } else if !message_queue::steer_pending(app, client) {
+            super::compact_queue::run_now(app, client);
         }
         return false;
     }

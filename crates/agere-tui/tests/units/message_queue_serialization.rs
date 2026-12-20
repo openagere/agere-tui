@@ -12,19 +12,17 @@ fn queued(message_id: &str, text: &str) -> QueueItem {
 }
 
 #[test]
-fn prompt_added_while_a_promoted_replace_settles_keeps_fifo_order() {
+fn a_late_edit_copy_queues_after_prompts_already_submitted() {
     let mut app = App::default();
     let client = stub();
-    app.queue.items.push(queued("message-1", "committed"));
-    let mut unsent = queued("message-2", "second");
-    unsent.server_message_id = "message-1".to_string();
+    let mut unsent = queued("message-1", "edited");
     unsent.sent = false;
     unsent.replacing = true;
     app.queue.items.push(unsent);
 
     assert!(message_queue::turn_started(&mut app, &client, "queue-1"));
     message_queue::enqueue_prompt(&mut app, &client, "third".to_string());
-    assert_eq!(app.queue.items[1].server_message_id, "message-1");
+    assert_ne!(app.queue.items[1].server_message_id, "message-1");
 
     message_queue::apply_event(
         &mut app,
@@ -33,12 +31,12 @@ fn prompt_added_while_a_promoted_replace_settles_keeps_fifo_order() {
             server_message_id: "message-1".to_string(),
             revision: 1,
             covered: vec![(
-                "message-2".to_string(),
-                "second".to_string(),
+                "message-1".to_string(),
+                "edited".to_string(),
                 Vec::new(),
                 None,
             )],
-            delivered: vec!["message-1".to_string(), "message-2".to_string()],
+            delivered: vec!["message-1".to_string()],
             outcome: ReplacementOutcome::Consumed,
         },
     );
@@ -49,10 +47,10 @@ fn prompt_added_while_a_promoted_replace_settles_keeps_fifo_order() {
             .iter()
             .map(|item| item.prompt.text.as_str())
             .collect::<Vec<_>>(),
-        ["second", "third"]
+        ["third", "edited"]
     );
     assert_ne!(app.queue.items[0].server_message_id, "message-1");
-    assert_eq!(
+    assert_ne!(
         app.queue.items[1].server_message_id,
         app.queue.items[0].server_message_id
     );

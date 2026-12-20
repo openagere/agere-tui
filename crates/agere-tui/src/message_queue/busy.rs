@@ -2,6 +2,7 @@
 
 use super::QueueItem;
 use crate::app::{App, Status};
+use crate::operation::Kind;
 
 /// Work the user interrupted before the server started it: its turn is interrupted when it starts.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -20,8 +21,7 @@ pub(super) fn promotion_candidate(app: &App) -> Option<String> {
     (!app.queue.paused && app.session.active_turn_id.is_none() && !edited).then_some(id)
 }
 
-/// Whether the server will start a queued prompt without the user: one is being promoted, or the
-/// sent head waits for no one.
+/// Whether the server will start a queued prompt without the user: one is being promoted, or the sent head waits for no one.
 pub fn runs_next(app: &App) -> bool {
     if let Some(id) = app.queue.promoting.as_deref() {
         return !matches!(&app.queue.cancelled, Some(Cancel::Prompt(cancelled)) if cancelled == id);
@@ -42,8 +42,7 @@ fn cancels(app: &App, item: &QueueItem) -> bool {
         if *id == item.message_id || item.queue_item_id.as_deref() == Some(id.as_str()))
 }
 
-/// Once no turn runs and no operation or `!` command is in flight, be busy exactly while the server
-/// will start a queued prompt.
+/// Once no turn runs and no operation or `!` command is in flight, be busy exactly while the server will start a queued prompt.
 pub fn follow(app: &mut App) {
     if app.session.active_turn_id.is_some()
         || crate::operation::blocks(app)
@@ -64,10 +63,7 @@ pub fn follow(app: &mut App) {
 
 /// Esc before the server started the work: interrupt it when its turn starts, never another one.
 pub fn cancel_unstarted(app: &mut App) {
-    let retrying = matches!(
-        app.operation.as_ref().map(|op| op.kind),
-        Some(crate::operation::Kind::Retry)
-    );
+    let retrying = matches!(app.operation.as_ref().map(|op| op.kind), Some(Kind::Retry));
     app.queue.cancelled = Some(match app.queue.items.first() {
         Some(head) if !retrying => Cancel::Prompt(
             head.queue_item_id
@@ -76,6 +72,13 @@ pub fn cancel_unstarted(app: &mut App) {
         ),
         _ => Cancel::Unqueued,
     });
+}
+
+/// The prompt interrupted before its enqueue answer got its queue item id: the interrupt follows it.
+pub(super) fn rekey_cancel(app: &mut App, message_id: &str, queue_item_id: &str) {
+    if matches!(&app.queue.cancelled, Some(Cancel::Prompt(id)) if id == message_id) {
+        app.queue.cancelled = Some(Cancel::Prompt(queue_item_id.to_owned()));
+    }
 }
 
 /// Whether the turn that just started is the one the user interrupted; any start settles the interrupt.

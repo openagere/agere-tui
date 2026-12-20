@@ -145,13 +145,16 @@ pub fn on_entry_added(app: &mut App, entry: &EntryHead) {
     }
 }
 
-/// Silently retry a truncated stream while the budget lasts and the server queue is idle.
+/// Silently retry a truncated stream while the budget lasts and the server queue is idle, unless
+/// a queued `/compact` waits for the turn the user interrupted to run it, or a waiting command, now.
 pub fn auto_continue_incomplete_stream(
     app: &mut App,
     client: &Arc<Client>,
     turn: &crate::server::PublicTurn,
 ) -> bool {
-    if turn.failure() != Some("incomplete_stream") {
+    if turn.failure() != Some("incomplete_stream")
+        || crate::commands::compact_queue::kept_through_interrupt(app)
+    {
         return false;
     }
     if app.session.incomplete_stream_retries >= MAX_INCOMPLETE_STREAM_RETRIES {

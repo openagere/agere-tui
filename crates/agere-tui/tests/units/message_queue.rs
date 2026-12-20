@@ -40,15 +40,20 @@ async fn enqueue_when_busy_mounts_a_pending_prompt() {
 }
 
 #[tokio::test]
-async fn busy_time_prompts_merge_into_the_first_server_group() {
+async fn busy_time_prompts_each_get_their_own_server_item() {
     let mut app = generating_app();
     let client = stub();
     mq::enqueue_prompt(&mut app, &client, "one".to_owned());
     mq::enqueue_prompt(&mut app, &client, "two".to_owned());
 
-    let first = app.queue.items[0].server_message_id.clone();
-    assert_eq!(app.queue.items[1].server_message_id, first);
-    assert!(!app.queue.items[1].sent);
+    for item in &app.queue.items {
+        assert_eq!(item.server_message_id, item.message_id);
+    }
+    assert!(app.queue.items[0].sent, "the first is enqueued on its own");
+    assert!(
+        !app.queue.items[1].sent,
+        "the second waits for the first's answer"
+    );
     assert_ne!(app.queue.items[1].message_id, app.queue.items[0].message_id);
 }
 
@@ -175,17 +180,70 @@ fn an_unqueued_turn_like_retry_is_interrupted_once_it_starts_and_marked_once() {
 }
 
 #[test]
-fn an_interrupt_is_taken_once_by_the_turn_it_waits_for() {
+fn an_unstarted_interrupt_waits_for_exactly_its_own_turn() {
     let mut app = generating_app();
-    app.queue.cancelled = Some(mq::Cancel::Unqueued);
+    app.queue.items = vec![item("a", "first", Some("qa"))];
+    app.queue.items[0].ever_sent = true;
+    agere_tui::commands::submission::interrupt_turn(&mut app, &stub());
+    assert!(matches!(app.session.status, Status::Ready));
     assert!(
-        !mq::take_cancel(&mut app, Some("q1"), false),
-        "not this turn"
+        !mq::runs_next(&app),
+        "the interrupted prompt keeps no one busy"
     );
 
-    app.queue.cancelled = Some(mq::Cancel::Unqueued);
-    assert!(mq::take_cancel(&mut app, None, false));
-    assert!(!mq::take_cancel(&mut app, None, false), "taken once");
+    assert!(
+        mq::take_cancel(&mut app, Some("qa"), false),
+        "however late it starts"
+    );
+    assert!(!mq::take_cancel(&mut app, Some("qa"), false), "taken once");
+
+    app.queue.cancelled = Some(mq::Cancel::Prompt("qa".into()));
+    assert!(
+        !mq::take_cancel(&mut app, Some("qb"), false),
+        "another prompt's turn is never interrupted"
+    );
+    assert!(app.queue.cancelled.is_none());
+}
+
+/// The server takes the interrupted head off the queue just before its `turn/started`: the interrupt still waits for it.
+#[tokio::test]
+async fn an_interrupted_head_leaving_the_queue_is_still_interrupted_when_it_starts() {
+    let client = stub();
+    let mut app = generating_app();
+    app.queue.items = vec![item("a", "first", Some("qa"))];
+    agere_tui::commands::submission::interrupt_turn(&mut app, &client);
+
+    mq::sync(&mut app, &client, &json!({"paused": false, "items": []}));
+
+    assert!(
+        matches!(app.session.status, Status::Ready),
+        "Esc stays idle"
+    );
+    assert!(mq::take_cancel(&mut app, Some("qa"), false));
+}
+
+/// A snapshot that names the interrupted prompt's queue item before its enqueue answer keeps the interrupt on it.
+#[tokio::test]
+async fn an_interrupt_before_the_enqueue_answer_survives_a_snapshot_naming_the_item() {
+    let client = stub();
+    let mut app = generating_app();
+    app.queue.items = vec![QueueItem {
+        queue_item_id: None,
+        sent: true,
+        ..queued("a", "first")
+    }];
+    agere_tui::commands::submission::interrupt_turn(&mut app, &client);
+
+    let item = json!({"id": "qa", "entries": [{
+        "role": "user", "entryId": "a", "content": [{"type": "text", "text": "first"}]
+    }]});
+    mq::sync(
+        &mut app,
+        &client,
+        &json!({"paused": false, "items": [item]}),
+    );
+
+    assert!(mq::take_cancel(&mut app, Some("qa"), false));
 }
 
 #[tokio::test]
@@ -193,7 +251,7 @@ async fn a_prompt_never_merges_into_an_interrupted_turn() {
     let mut app = generating_app();
     app.queue.items = vec![item("a", "first", Some("qa"))];
     mount(&mut app, "a", "first", false);
-    app.queue.cancelled = Some(mq::Cancel::Prompt("a".into()));
+    app.queue.cancelled = Some(mq::Cancel::Prompt("qa".into()));
 
     mq::enqueue_prompt(&mut app, &stub(), "second".to_owned());
 
@@ -238,8 +296,8 @@ fn replace_selected_rewrites_an_unsent_prompt_in_place() {
     assert_eq!(app.queue.items[1].message_id, "b");
 }
 
-#[test]
-fn replace_selected_copies_when_the_prompt_already_left() {
+#[tokio::test]
+async fn replace_selected_copies_when_the_prompt_already_left() {
     let mut app = generating_app();
     app.queue.items = vec![item("a", "first", None)];
     app.queue.selected = Some("consumed".into());
@@ -377,6 +435,8 @@ async fn saving_an_edit_exits_selection_and_restores_the_draft() {
     let client = stub();
     app.chat_input.input = "draft text".into();
     mq::enqueue_prompt(&mut app, &client, "second".to_owned());
+    let message_id = app.queue.items[0].message_id.clone();
+    mq::apply_event(&mut app, &client, accepted(&message_id, "q2"));
     assert!(mq::enter(&mut app));
     mq::edit_selected(&mut app, &client);
 
@@ -539,17 +599,20 @@ async fn a_server_steer_that_beats_the_enqueue_answer_settles_the_prompt() {
     assert!(!app.view.transcript.is_pending(&message_id));
 }
 
-/// A `turn/queue/updated` queue listing `items` as `(queue item id, message id)`.
+fn accepted(message_id: &str, queue_item_id: &str) -> mq::QueueEvent {
+    mq::QueueEvent::Accepted {
+        message_id: message_id.into(),
+        queue_item_id: queue_item_id.into(),
+        session_id: "sess".into(),
+        images: Vec::new(),
+        mentions: None,
+    }
+}
+
 fn queue(items: &[(&str, &str)], paused: bool) -> serde_json::Value {
-    let items: Vec<serde_json::Value> = items
+    let items: Vec<_> = items
         .iter()
-        .map(|(queue_item_id, message_id)| {
-            json!({
-                "id": queue_item_id,
-                "entries": [{"entryId": message_id, "role": "user",
-                    "content": [{"type": "text", "text": message_id}]}]
-            })
-        })
+        .map(|(id, entry)| json!({"id": id, "entries": [{"role": "user", "entryId": entry, "content": []}]}))
         .collect();
     json!({"paused": paused, "items": items})
 }

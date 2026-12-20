@@ -21,7 +21,7 @@ mod handoff;
 mod helpers;
 pub(crate) mod keys;
 #[doc(hidden)]
-pub use keys::route_key;
+pub use keys::{handle_resize, route_key};
 pub mod notifications;
 mod paste;
 #[doc(hidden)]

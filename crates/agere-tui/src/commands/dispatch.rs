@@ -65,7 +65,7 @@ pub(super) fn run_command(
         "/find" => crate::transcript_search::command(app, command_args(value)),
         "/raw" => super::raw::command(app, command_args(value)),
         "/paste-image" => paste_image::request(app, true, false),
-        "/usage" => add_text(app, &super::simple::status_text(app)),
+        "/usage" => crate::context_app::open_usage(app),
         "/status" => super::provider_auth::status(app, client),
         "/log" => read_log(app, client),
         "/rename" => rename_session(app, client, value),

@@ -141,14 +141,15 @@ impl EffectEntry {
                     None => format_effect_output(self.detail_kind(), self.output()),
                 };
             }
-            // A hook that replaces a tool result leaves no structured output; the
-            // model-facing text lives in outputText.
-            Some("completed") => {
+            // A hook replacing a tool result leaves no structured output, a running call only its stream: show outputText.
+            status if status == Some("completed") || !self.is_terminal() => {
                 let fallback = clean_output(self.output_text());
-                match fallback.trim() {
-                    "" => Vec::new(),
-                    text => text.lines().map(str::to_owned).collect(),
-                }
+                fallback
+                    .trim_end()
+                    .lines()
+                    .skip_while(|line| line.trim().is_empty())
+                    .map(str::to_owned)
+                    .collect()
             }
             _ => Vec::new(),
         };
@@ -187,10 +188,10 @@ impl EffectEntry {
     }
 
     /// Whether the folded result section has anything to
-    /// unfold; a running call mounts no result section yet.
+    /// unfold, including the output streamed so far by a running call.
     pub fn has_body(&self) -> bool {
         if !self.is_terminal() {
-            return false;
+            return !clean_output(self.output_text()).trim().is_empty();
         }
         if self.status() != Some("completed") {
             return true;

@@ -1,4 +1,4 @@
-"""Shift+↓ scrolls a description longer than the details pane, as the wheel does."""
+"""Alt+↓ scrolls a description longer than the details pane, as the wheel does."""
 
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ handshake = {
     })
 }
 
-_SHIFT_DOWN = "\x1b[1;2B"
+_ALT_DOWN = "\x1b[1;3B"
 
-timeline: Timeline = [resize(20, 120), "/config\r", *[_SHIFT_DOWN] * 6]
+timeline: Timeline = [resize(20, 120), "/config\r", *[_ALT_DOWN] * 6]
 screen_excludes = ("Default value",)
 screen_contains = ("scroll details",)

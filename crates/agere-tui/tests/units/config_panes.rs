@@ -291,19 +291,19 @@ fn a_group_click_keeps_a_changed_draft_and_says_how_to_save_it() {
 }
 
 #[test]
-fn shift_arrows_scroll_the_details_without_moving_the_list() {
+fn alt_arrows_scroll_the_details_without_moving_the_list() {
     use crossterm::event::{KeyEvent, KeyModifiers};
     let mut app = sample();
     app.config_screen.details.show("theme", 20, 5);
     let selected = app.config_screen.list.selected();
     let (tx, _rx) = mpsc::channel(1);
-    let shift_down = KeyEvent::new(KeyCode::Down, KeyModifiers::SHIFT);
-    config::handle_key(&mut app, &stub(), &tx, shift_down);
-    config::handle_key(&mut app, &stub(), &tx, shift_down);
+    let alt_down = KeyEvent::new(KeyCode::Down, KeyModifiers::ALT);
+    config::handle_key(&mut app, &stub(), &tx, alt_down);
+    config::handle_key(&mut app, &stub(), &tx, alt_down);
     assert_eq!(app.config_screen.details.scroll, 2);
     assert_eq!(app.config_screen.list.selected(), selected);
-    let shift_up = KeyEvent::new(KeyCode::Up, KeyModifiers::SHIFT);
-    config::handle_key(&mut app, &stub(), &tx, shift_up);
+    let alt_up = KeyEvent::new(KeyCode::Up, KeyModifiers::ALT);
+    config::handle_key(&mut app, &stub(), &tx, alt_up);
     assert_eq!(app.config_screen.details.scroll, 1);
 }
 
