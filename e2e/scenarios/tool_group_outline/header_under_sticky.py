@@ -11,5 +11,5 @@ _GROUP_OUTLINE = "\x1b[<0;1;3M\x1b[<0;1;3m"
 
 timeline: Timeline = [*at_top, *[_DOWN] * 5, _GROUP_OUTLINE]
 
-screen_rows = {2: "⏵ Ran 6 commands"}
+screen_rows = {2: "● Ran 6 shell commands"}
 screen_excludes = ("line a0",)

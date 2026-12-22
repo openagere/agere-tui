@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -11,7 +13,7 @@ from e2e.app_server.events import (
 )
 from e2e.app_server.scenario import Timeline, take_snapshot
 
-screen_rows = {8: "⏵ Ran cat app.log"}
+screen_rows = {8: "● Ran 1 shell command"}
 
 _WHEEL_UP = "\x1b[<64;60;10M"
 _CTRL_O = "\x0f"
@@ -29,12 +31,14 @@ timeline: Timeline = [
     bash("cat app.log", _LOG),
     assistant_msg("Read."),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
     "next\r",
     turn_started(),
     user_msg("next"),
     assistant_msg(_reply("Next line", 15)),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
     _CTRL_O,
     take_snapshot(),

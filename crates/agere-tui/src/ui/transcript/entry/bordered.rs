@@ -2,11 +2,12 @@
 
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
+use unicode_width::UnicodeWidthStr;
 
 use super::expand_marker;
 use crate::transcript::grouping::Group;
 use crate::ui::markdown::LinkedLines;
-use crate::ui::{pulse, theme};
+use crate::ui::theme;
 use crate::utils::text;
 
 /// Columns a tool border occupies: the glyph under its toggle arrow, then one pad.
@@ -37,24 +38,60 @@ pub(super) fn push_group_header(
     lines: &mut LinkedLines,
     group: &Group<'_>,
     expanded: bool,
-    running: bool,
-    pulse_frame: usize,
     width: u16,
 ) {
-    let label_style = theme::dim(theme::effect_message());
-    let (marker, marker_style) = if running {
-        (pulse::GLYPH.to_string(), pulse::style(pulse_frame))
+    if expanded {
+        lines.push(Line::from(Span::styled(
+            format!(
+                "{} {}",
+                expand_marker(true),
+                text::ellipsize(&group.label(), usize::from(width.saturating_sub(2)))
+            ),
+            theme::muted_style(),
+        )));
     } else {
-        (expand_marker(expanded).to_owned(), label_style)
+        summary(
+            lines,
+            &group.completed_summary(),
+            group.failed,
+            group.elapsed_ms,
+            width,
+        );
+    }
+}
+
+pub(super) fn summary(
+    lines: &mut LinkedLines,
+    label: &str,
+    failed: usize,
+    elapsed: Option<u64>,
+    width: u16,
+) {
+    let style = theme::muted_style();
+    let time = elapsed
+        .map(|ms| format!(" · {}", crate::utils::datetime::elapsed(ms)))
+        .unwrap_or_default();
+    let error = if failed == 0 {
+        String::new()
+    } else {
+        format!(", {failed} failed")
     };
-    lines.push(Line::from(vec![
-        Span::styled(format!("{marker} "), marker_style),
-        // One row, so hit-testing and cached heights never depend on the label.
-        Span::styled(
-            text::ellipsize(&group.label(), usize::from(width).saturating_sub(2)),
-            label_style,
-        ),
-    ]));
+    let available = usize::from(width.saturating_sub(2));
+    let label = text::ellipsize(
+        label,
+        available.saturating_sub(error.width() + time.width()),
+    );
+    let mut spans = vec![Span::styled("● ", style), Span::styled(label, style)];
+    if !error.is_empty() {
+        spans.push(Span::styled(
+            text::ellipsize(&error, available),
+            theme::text(theme::error()),
+        ));
+    }
+    if time.width() + error.width() <= available {
+        spans.push(Span::styled(time, style));
+    }
+    lines.push(Line::from(spans));
 }
 
 pub(super) fn prefix_group_body(lines: &mut LinkedLines, group_last: bool) {

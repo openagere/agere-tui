@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -11,7 +13,7 @@ from e2e.app_server.events import (
 )
 from e2e.app_server.scenario import Timeline, take_snapshot
 
-screen_rows = {25: "⏵ Ran 8 commands"}
+screen_rows = {25: "● Ran 8 shell commands"}
 
 _WHEEL_UP = "\x1b[<64;60;10M"
 
@@ -30,6 +32,7 @@ timeline: Timeline = [
     user_msg("hello"),
     assistant_msg(_reply("Greeting line", 20)),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
     "list files\r",
     turn_started(),
@@ -37,12 +40,14 @@ timeline: Timeline = [
     *(bash(f"ls dir{index}", f"file{index}.txt") for index in range(1, 9)),
     assistant_msg(_reply("Listed", 3)),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
     "summarize\r",
     turn_started(),
     user_msg("summarize"),
     assistant_msg(_reply("Summary line", 30)),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
     _WHEEL_UP * 33,
     take_snapshot(),

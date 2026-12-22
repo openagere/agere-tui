@@ -40,4 +40,4 @@ timeline: Timeline = [
     turn_completed(),
 ]
 
-screen_contains = ("Ran 3 commands, thought",)
+screen_contains = ("Ran 3 shell commands, thought",)

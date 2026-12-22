@@ -9,9 +9,9 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
-screen_rows = {5: "  alpha reply 2", 17: "⏵ Ran 3 commands"}
+screen_rows = {5: "  alpha reply 2", 17: "● Ran 3 shell commands"}
 
 _WHEEL_UP = "\x1b[<64;60;10M"
 _CTRL_O = "\x0f"
@@ -41,6 +41,7 @@ timeline: Timeline = [
     *_turn("beta"),
     take_snapshot(),
     *_turn("gamma"),
+    advance(1100),
     take_snapshot(),
     _CTRL_O,
     take_snapshot(),

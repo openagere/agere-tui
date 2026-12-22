@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import assistant_msg, bash, in_turn, turn_started, user_msg
 from e2e.app_server.scenario import Timeline, take_snapshot
 from scenarios.turn_details._turns import HANDSHAKE, worked_turn
@@ -23,7 +25,7 @@ _RUNNING = [
     ),
 ]
 
-timeline: Timeline = [*worked_turn(), *_RUNNING, take_snapshot()]
+timeline: Timeline = [*worked_turn(), advance(1100), *_RUNNING, take_snapshot()]
 
 screen_contains = ("Worked for 1:12", "Checking the other tests.", "All green.")
 screen_excludes = ("Let me look at the test first.",)

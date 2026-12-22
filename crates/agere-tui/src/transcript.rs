@@ -1,5 +1,6 @@
 //! Transcript reducer: raw JSON and its typed render projection, kept in sync by id.
 
+mod commands;
 mod folds;
 mod goal_notice;
 pub(crate) mod grouping;
@@ -22,6 +23,7 @@ use std::collections::{HashMap, HashSet};
 use crate::server::{HistoryEntry, NoticeDetail, is_discarded_draft};
 use serde_json::Value;
 
+pub(crate) use commands::LiveTool;
 use grouping::is_hidden_hook_notice;
 pub use grouping::{Group, effect_kind, groups_with_tools};
 pub use older::HistoryCursor;
@@ -49,6 +51,8 @@ pub struct Transcript {
     /// across a successful turn, and leaves the tail on a non-grouping entry, a
     /// failed/interrupted turn, or a rebuild.
     live_tail_open: bool,
+    live_tools: Vec<commands::Activity>,
+    tool_limit: usize,
     /// The running turn: a group off the tail stays live while one of its calls still runs.
     active_turn: Option<String>,
     file_preview: Option<(String, crate::clock::UiInstant)>,
@@ -101,7 +105,7 @@ pub struct TranscriptEntry<'a> {
     pub group: Option<Group<'a>>,
     /// A live file result shown without a manual expansion.
     pub(crate) file_preview: bool,
-    recent_command: bool,
+    pub(crate) live: Option<LiveTool>,
     /// Queued prompt the server has accepted but not promoted to a turn yet.
     pub pending: bool,
     /// This prompt is visually packed against the previous user prompt.
@@ -124,12 +128,13 @@ pub struct TranscriptEntry<'a> {
 }
 
 impl TranscriptEntry<'_> {
-    /// Keep running calls, recent commands and the current file preview visible.
     pub(crate) fn preview_tool(&self) -> bool {
+        if let Some(live) = self.live {
+            return live.rows > 0;
+        }
         self.file_preview
-            || (self.group.as_ref().is_some_and(|group| !group.finalized)
-                && (self.recent_command
-                    || matches!(self.entry, HistoryEntry::Effect(effect) if !effect.is_terminal())))
+            || (self.group.as_ref().is_some_and(|g| !g.finalized)
+                && matches!(self.entry, HistoryEntry::Effect(effect) if !effect.is_terminal()))
     }
 
     fn preview_fold_key(&self) -> String {
@@ -148,7 +153,6 @@ impl TranscriptEntry<'_> {
 /// What every member of one tool group shares, computed once per group.
 struct GroupSpan<'a> {
     end: usize,
-    recent_commands: [Option<usize>; 2],
     visible: Vec<(usize, &'a StoredEntry)>,
     /// The live trailing group still spins.
     open: bool,
@@ -174,6 +178,7 @@ impl Transcript {
 
     pub fn restore(&mut self, snapshot: Snapshot) {
         self.file_preview = None;
+        self.live_tools.clear();
         self.entries.clear();
         self.indices.clear();
         self.hidden = snapshot.hidden;
@@ -216,6 +221,7 @@ impl Transcript {
     /// Discard all visible entries for an optimistic `/clear`.
     pub fn clear(&mut self) {
         self.file_preview = None;
+        self.live_tools.clear();
         self.entries.clear();
         self.indices.clear();
         self.dismissed.clear();
@@ -233,6 +239,11 @@ impl Transcript {
     /// Track the running turn; set through `App::set_active_turn`.
     pub fn set_active_turn(&mut self, turn: Option<String>) {
         if self.active_turn != turn {
+            if turn.is_none() {
+                self.live_tools.retain(|tool| tool.finished());
+            } else {
+                self.live_tools.clear();
+            }
             self.active_turn = turn;
             self.next_rev += 1;
         }
@@ -298,6 +309,7 @@ impl Transcript {
     pub fn load_snapshot(&mut self, state: &crate::server::PublicSessionState) {
         let local_entries = local::preserve(self);
         self.file_preview = None;
+        self.live_tools.clear();
         self.entries.clear();
         self.indices.clear();
         self.hidden.clear();
@@ -340,6 +352,7 @@ impl Transcript {
             },
         };
         self.file_preview = None;
+        self.live_tools.clear();
         self.entries.clear();
         self.indices.clear();
         self.hidden.clear();
@@ -404,6 +417,9 @@ impl Transcript {
             || stored.raw["turnId"].as_str() != self.active_turn.as_deref()
         {
             return;
+        }
+        if groups_with_tools(&stored.typed) && commands::tracked(effect.kind()) {
+            commands::update(&mut self.live_tools, &stored.id, effect);
         }
         if added {
             self.file_preview = None;
@@ -584,6 +600,7 @@ impl Transcript {
 
     /// Drop an entry, renumbering the indices and revisions that shift with it.
     pub fn remove(&mut self, id: &str) {
+        self.live_tools.retain(|t| t.id != id);
         let Some(index) = self.indices.remove(id) else {
             return;
         };
@@ -688,9 +705,7 @@ impl Transcript {
             rev: stored.rev,
             local: stored.local,
             group,
-            recent_command: span
-                .as_ref()
-                .is_some_and(|span| span.recent_commands.contains(&Some(index))),
+            live: self.live_tool(&stored.id),
             file_preview: self
                 .file_preview
                 .as_ref()
@@ -826,17 +841,8 @@ impl Transcript {
                 && stored.raw["turnId"].as_str() == self.active_turn.as_deref();
         }
         let tail = end == self.entries.len() && self.live_tail_open;
-        let mut commands = visible.iter().rev().filter_map(|(index, entry)| {
-            (grouping::effect_kind(&entry.typed) == Some("shell")).then_some(*index)
-        });
-        let recent_commands = if tail {
-            std::array::from_fn(|_| commands.next())
-        } else {
-            [None; 2]
-        };
         GroupSpan {
             end,
-            recent_commands,
             open: !only_waits && (tail || in_flight),
             reasoning: visible
                 .iter()
@@ -954,7 +960,8 @@ impl Transcript {
             // An effect whose section has nothing to unfold gives a click nothing to reveal.
             Some(stored) => match &stored.typed {
                 HistoryEntry::Effect(effect) => {
-                    effect.has_body()
+                    (effect.kind() == Some("shell") && self.live_tool(id).is_some())
+                        || effect.has_body()
                         || stored
                             .attached_output
                             .as_deref()

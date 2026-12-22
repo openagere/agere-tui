@@ -35,5 +35,5 @@ at_top: Timeline = [
 
 timeline: Timeline = [*at_top, *[_DOWN] * 9, _GROUP_OUTLINE]
 
-screen_rows = {10: "⏵ Ran 6 commands"}
+screen_rows = {10: "● Ran 6 shell commands"}
 screen_excludes = ("line a4",)

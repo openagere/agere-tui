@@ -16,7 +16,7 @@ screen_rows = {
     10: "⏵ Worked for 10s · 1 message · 1 tool call",
     12: "↳ also check the docs",
     14: "⏷ Worked for 1:02 · 1 tool call",
-    16: "└ ⏵ Ran cat docs/auth.md",
+    16: "└ ● Ran 1 shell command",
     17: "",
     18: "",
     19: "  Fixed, and the docs match.",

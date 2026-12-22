@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -26,6 +28,7 @@ timeline: Timeline = [
     bash_failed("flake --seed 1"),
     assistant_msg("The last one failed."),
     turn_completed(),
+    advance(1100),
     "next\r",
     turn_started(),
     user_msg("next"),
@@ -33,5 +36,6 @@ timeline: Timeline = [
     bash("echo recovered", "recovered"),
     assistant_msg("The last one succeeded."),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
 ]

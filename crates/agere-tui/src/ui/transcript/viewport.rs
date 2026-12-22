@@ -191,10 +191,12 @@ pub(super) fn render(
             let rail_top = entry_y.max(viewport_top);
             // A folded `Worked for` group paints none of its steps, tool group headers included.
             let shown = expansion.details.is_none_or(|step| step.expanded);
-            let group_header = (value.group.as_ref()).filter(|group| group.first && shown);
+            let group_header = (value.group.as_ref())
+                .filter(|group| group.first && shown && (expansion.group || group.has_summary()));
             let content_top =
                 hits::push_header(hitmap, entry_y, &bounds, group_header.map(|g| &g.key));
-            let header = content_top + i32::from(rendered.header_offset(value.group.is_some()));
+            let header = content_top
+                + i32::from(rendered.header_offset(value.group.is_some() && value.live.is_none()));
             let header = bounds.contains(&header).then_some(header as u16);
             let content_top = content_top.max(viewport_top);
             if content_visible && visible_bottom > content_top {

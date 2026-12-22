@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.scenario import Timeline, take_snapshot
 from scenarios.turn_details._turns import HANDSHAKE, worked_turn
 
@@ -9,7 +11,7 @@ handshake = HANDSHAKE
 _ESC = "\x1b[27u"
 
 timeline: Timeline = [
-    *worked_turn(),
+    *worked_turn(), advance(1100),
     "/find 1 failed\r",
     take_snapshot("preview"),
     _ESC,

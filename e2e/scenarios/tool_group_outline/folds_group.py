@@ -10,5 +10,5 @@ _GROUP_OUTLINE = "\x1b[<0;1;13M\x1b[<0;1;13m"
 
 timeline: Timeline = [*grouped_turn(), _GROUP_OUTLINE]
 
-screen_rows = {10: "⏵ Ran 3 commands"}
+screen_rows = {10: "● Ran 3 shell commands"}
 screen_excludes = ("alpha", "Ran pwd")

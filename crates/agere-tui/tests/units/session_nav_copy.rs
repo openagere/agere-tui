@@ -136,13 +136,14 @@ fn c_is_hinted_only_when_the_item_has_text_to_copy() {
 
 /// The rows of `buffer` whose column `x` carries the cursor's band (excluding the scrollbar gutter).
 pub(crate) fn banded(buffer: &ratatui::buffer::Buffer, x: u16) -> Vec<String> {
-    let band = agere_tui::ui::theme::block_hover_bg(agere_tui::ui::theme::background());
+    use agere_tui::ui::theme;
+    let bands = [theme::background(), theme::sent_prompt_bg()].map(theme::block_hover_bg);
     let width = buffer
         .area
         .width
         .saturating_sub(agere_tui::ui::transcript::GUTTER);
     (0..buffer.area.height)
-        .filter(|&y| buffer[(x, y)].bg == band)
+        .filter(|&y| bands.contains(&buffer[(x, y)].bg))
         .map(|y| {
             (0..width)
                 .map(|col| buffer[(col, y)].symbol())
@@ -167,7 +168,7 @@ fn the_band_covers_a_whole_open_group_and_a_prompt_without_its_rule() {
     );
     assert!(
         rows.last()
-            .is_some_and(|row| row.contains("Ran 2 commands")),
+            .is_some_and(|row| row.contains("Ran 2 shell commands")),
         "down to its last step: {rows:?}"
     );
 
@@ -247,7 +248,7 @@ fn the_cursor_tints_its_whole_item_block_keeping_the_text_color() {
     press(&mut app, KeyCode::Down);
     let buffer = redraw(&mut app);
     let step = (0..buffer.area.height)
-        .find(|&y| row(&buffer, y).contains("⏵ Ran 2 commands"))
+        .find(|&y| row(&buffer, y).contains("● Ran 2 shell commands"))
         .expect("the nested tool group is painted");
     assert_eq!(
         buffer[(2, step)].bg,

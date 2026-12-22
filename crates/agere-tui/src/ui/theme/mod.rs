@@ -155,11 +155,12 @@ pub fn surface() -> Color {
     active().surface
 }
 
-/// The full-width background of a sent prompt; the ANSI palettes have no wash to tint with.
+/// Full-width prompt background, with neutral shades for terminal palettes.
 pub fn sent_prompt_bg() -> Color {
-    match is_ansi() {
-        true => background(),
-        false => blend(surface(), foreground(), 0.04),
+    match (is_ansi(), is_dark()) {
+        (true, true) => Color::Indexed(236),
+        (true, false) => Color::Indexed(254),
+        _ => blend(surface(), foreground(), 0.04),
     }
 }
 

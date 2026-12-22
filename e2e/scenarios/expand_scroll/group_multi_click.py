@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -32,6 +34,7 @@ timeline: Timeline = [
     *(bash(f"ls dir{index}", f"file{index}.txt") for index in range(1, 4)),
     assistant_msg("Listed."),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
     # A double click unfolds then folds the group, selecting nothing.
     _clicks(2),

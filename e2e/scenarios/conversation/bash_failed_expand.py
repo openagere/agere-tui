@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash_failed,
@@ -25,5 +27,6 @@ timeline: Timeline = [
     bash_failed("false", _ERROR),
     assistant_msg("The command failed."),
     turn_completed(),
+    advance(1100),
     _EXPAND_RESULT,
 ]

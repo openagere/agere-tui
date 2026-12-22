@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     _updated,
     bash_failed,
@@ -50,6 +52,7 @@ timeline: Timeline = [
     ),
     bash_failed("check settings"),
     turn_completed(),
+    advance(1100),
     {"release": 5},
     take_snapshot(),
     {"release": 1},

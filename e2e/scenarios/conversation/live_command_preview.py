@@ -1,4 +1,4 @@
-"""Show the last two commands while waiting for the reply."""
+"""Completed commands disappear immediately into the summary."""
 
 from e2e.app_server.events import bash_completed, bash_started, turn_started, user_msg
 from e2e.app_server.scenario import Timeline, advance, take_snapshot
@@ -15,8 +15,11 @@ timeline: Timeline = [
     advance(85000),
     take_snapshot(),
     {"release": 1},
+    advance(1100),
     take_snapshot(),
     {"release": 1},
+    advance(1100),
 ]
 
-screen_contains = ("Ran 2 commands", "Ran cargo check", "Ran cargo fmt")
+screen_contains = ("Ran 2 shell commands",)
+screen_excludes = ("cargo check", "cargo fmt")

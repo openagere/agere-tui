@@ -47,6 +47,6 @@ timeline: Timeline = [*at_top, *[_DOWN] * 17, _GROUP_OUTLINE]
 
 screen_rows = {
     6: "⏷ Worked for <1s · 1 message · 5 tool calls",
-    8: "│ ⏵ Ran 4 commands",
+    8: "│ ● Ran 4 shell commands",
 }
 screen_excludes = ("line a3",)

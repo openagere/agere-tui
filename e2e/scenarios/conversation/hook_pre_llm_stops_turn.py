@@ -32,5 +32,5 @@ timeline: Timeline = [
     _STOPPED,
 ]
 
-screen_contains = ("Ran 1 command",)
+screen_contains = ("Ran 1 shell command",)
 screen_excludes = ("Running 1 command",)

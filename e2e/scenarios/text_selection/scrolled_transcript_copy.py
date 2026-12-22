@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -22,7 +24,7 @@ _ANSWER = "```\n\nhi\n```"
 # Drag from the second prompt's first letter to the last transcript row (1-based SGR).
 _SELECT = "\x1b[<0;3;26M\x1b[<32;119;35M\x1b[<0;119;35m"
 # The collapsed group copies its label; the gaps around it and above the answer are layout.
-expected_clipboard = f"{_PROMPT}\nRan 2 commands\n\nhi"
+expected_clipboard = f"{_PROMPT}\nRan 2 shell commands\n\nhi"
 
 timeline: Timeline = [
     f"{_FIRST}\r",
@@ -30,6 +32,7 @@ timeline: Timeline = [
     user_msg(_FIRST),
     assistant_msg(_STORY),
     turn_completed(),
+    advance(1100),
     f"{_PROMPT}\r",
     turn_started(),
     user_msg(_PROMPT),
@@ -37,5 +40,6 @@ timeline: Timeline = [
     bash("echo there", "there"),
     assistant_msg(_ANSWER),
     turn_completed(),
+    advance(1100),
     _SELECT,
 ]

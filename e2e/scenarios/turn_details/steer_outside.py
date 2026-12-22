@@ -9,7 +9,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 from scenarios.turn_details._turns import HANDSHAKE, at
 
 handshake = HANDSHAKE
@@ -27,6 +27,7 @@ timeline: Timeline = [
     bash("cat docs/auth.md", "# Auth"),
     at(assistant_msg("Fixed, and the docs match."), 1_787_593_332_500),
     turn_completed(),
+    advance(1100),
     take_snapshot(),
 ]
 

@@ -27,7 +27,7 @@ impl Transcript {
                 expanded.insert(group.key.clone());
             }
         }
-        let lone = entry.is_none_or(|entry| entry.group.is_none());
+        let lone = entry.is_none_or(|entry| entry.group.is_none() && entry.live.is_none());
         let flip = !expanded.remove(id);
         let reveal = flip != self.opens_unfolded(id);
         // A lone call carries its fold into the group a later call may open under its id.

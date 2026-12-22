@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -27,9 +29,10 @@ timeline: Timeline = [
     bash("pytest test_auth.py", "1 passed"),
     assistant_msg("Fixed."),
     turn_completed(),
+    advance(1100),
     _EXPAND,
     take_snapshot(),
     _SELECT,
 ]
 
-expected_clipboard = "Ran 2 commands\nFixed."
+expected_clipboard = "Ran 2 shell commands\nFixed."

@@ -16,7 +16,7 @@ from e2e.app_server.scenario import Timeline
 
 _PROMPT = "fix the bug"
 
-screen_contains = ("Read 2 files, edited 1 file, wrote 1 file, ran 1 command",)
+screen_contains = ("Read 2 files, edited 1 file, wrote 1 file, ran 1 shell command",)
 
 # Four reads of two files, three edits and two writes of one file each.
 timeline: Timeline = [

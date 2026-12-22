@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -26,6 +28,7 @@ timeline: Timeline = [
     bash("git status", "clean"),
     assistant_msg("Fixed."),
     turn_completed(),
+    advance(1100),
     _EXPAND,
     take_snapshot(),
     "\x1b[<0;5;15M\x1b[<0;5;15m",

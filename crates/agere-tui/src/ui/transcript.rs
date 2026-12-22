@@ -92,6 +92,7 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect, tail: u16) -> Option<i32> 
     view.selection_region.scroll_area = area;
     // Only the transcript can re-render rows scrolled out of the viewport.
     view.selection_region.document = true;
+    view.transcript.set_tool_height(area.height);
     view.transcript_cache
         .ensure_context(content_w, theme::active_index(), paused, raw);
     view.transcript_cache

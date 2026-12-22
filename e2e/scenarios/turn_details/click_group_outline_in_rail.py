@@ -16,6 +16,6 @@ timeline: Timeline = [*worked_turn(), _EXPAND, _OPEN_GROUP, _GROUP_OUTLINE]
 
 screen_rows = {
     10: "⏷ Worked for 1:12 · 2 messages · 3 tool calls",
-    14: "│ ⏵ Ran 2 commands",
+    14: "│ ● Ran 2 shell commands",
 }
 screen_excludes = ("Ran cat test_auth.py",)

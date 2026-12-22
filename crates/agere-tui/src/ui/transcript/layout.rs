@@ -75,8 +75,18 @@ pub(super) fn build<'a>(
                 .as_ref()
                 .is_some_and(|group| expanded.contains(&group.key));
             let group_first = entry.group.as_ref().is_some_and(|group| group.first);
+            let revision = if entry.live.is_some() {
+                transcript.revision()
+            } else {
+                entry.rev
+            };
             let key = effective_revision(
-                entry.rev,
+                revision
+                    .wrapping_mul(4)
+                    .wrapping_add(2 * u64::from(group_expanded))
+                    .wrapping_add(u64::from(
+                        group_first && entry.group.as_ref().is_some_and(|g| g.has_summary()),
+                    )),
                 entry_expanded,
                 entry.group.is_some(),
                 group_expanded || entry.preview_tool(),

@@ -10,7 +10,7 @@ from e2e.app_server.events import (
     turn_started,
     user_msg,
 )
-from e2e.app_server.scenario import Timeline, take_snapshot
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
 
 handshake = {
     "config/read": {"config": {"showThinkingNodes": True}},
@@ -44,9 +44,10 @@ timeline: Timeline = [
     # Space unfolds the running call into everything it printed so far.
     " ",
     take_snapshot("expanded_running"),
-    # The call settles and stays unfolded, now on its settled result.
+    # The completed call folds into the group after the live hold.
     {"release": 1},
+    advance(1100),
     take_snapshot("settled"),
 ]
 
-screen_contains = ("Ran 1 command, thought", "tick-1", "tick-2")
+screen_contains = ("Ran 1 shell command, thought",)

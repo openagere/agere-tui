@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash_completed,
@@ -32,6 +34,7 @@ timeline: Timeline = [
     bash_completed(_EFFECT_ID, "tail -f app.log", stdout="done"),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1100),
     # The first six events (turn start plus the queue drain the harness adds,
     # then the call and its two streamed chunks) pin the live `→` line on the
     # LATEST chunk, never the accumulated output.

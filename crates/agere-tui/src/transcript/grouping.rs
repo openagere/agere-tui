@@ -42,9 +42,33 @@ impl Group<'_> {
         }
     }
 
+    pub(crate) fn has_summary(&self) -> bool {
+        !self.kinds.is_empty()
+            || self.reasoning
+            || self.hooks > 0
+            || self
+                .running
+                .iter()
+                .any(|(kind, _)| !super::commands::tracked(Some(kind)))
+    }
+
+    pub(crate) fn completed_summary(&self) -> String {
+        let running = self
+            .running
+            .iter()
+            .copied()
+            .filter(|(kind, _)| !super::commands::tracked(Some(kind)))
+            .collect::<Vec<_>>();
+        self.describe(&running, true)
+    }
+
     fn summary(&self) -> String {
-        let mut labels = segments(&self.running, true);
-        labels.extend(segments(&self.kinds, false));
+        self.describe(&self.running, false)
+    }
+
+    fn describe(&self, running: &KindCounts<'_>, compact: bool) -> String {
+        let mut labels = segments(running, true, false);
+        labels.extend(segments(&self.kinds, false, compact));
         if self.reasoning {
             labels.push(if self.thinking { "thinking" } else { "thought" }.to_owned());
         }
@@ -54,7 +78,7 @@ impl Group<'_> {
             let verb = if self.finalized { "ran" } else { "running" };
             labels.push(format!("{verb} {} {noun}", self.hooks));
         }
-        if self.failed > 0 {
+        if !compact && self.failed > 0 {
             labels.push(format!("{} failed", self.failed));
         }
         let mut label = labels.join(", ");
@@ -69,7 +93,7 @@ impl Group<'_> {
 /// A wait reads as what the agent does, not as a counted call. The main view
 /// hides a running one behind the waiting status line; a subagent's view
 /// shows it, so it reads as still waiting there.
-fn segments(kinds: &[(&str, usize)], running: bool) -> Vec<String> {
+fn segments(kinds: &[(&str, usize)], running: bool, compact: bool) -> Vec<String> {
     let mut verbs: Vec<(String, Vec<String>)> = Vec::new();
     for &(kind, count) in kinds {
         if let Some(phrase) = uncounted(kind, running) {
@@ -77,7 +101,12 @@ fn segments(kinds: &[(&str, usize)], running: bool) -> Vec<String> {
             continue;
         }
         let (verb, noun) = category_terms(kind, count, running);
-        let counted = format!("{count} {noun}");
+        let prefix = if compact && kind == "shell" {
+            "shell "
+        } else {
+            ""
+        };
+        let counted = format!("{count} {prefix}{noun}");
         match verbs.iter_mut().find(|(seen, _)| seen == verb) {
             Some((_, nouns)) => nouns.push(counted),
             None => verbs.push((verb.to_owned(), vec![counted])),

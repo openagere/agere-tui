@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -40,6 +42,7 @@ timeline: Timeline = [
     bash("git status", "clean"),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1100),
     # Each border sits under its arrow and climbs through the wrapped header.
     "\x0f",
     # A narrow terminal ellipsizes the group header to one row.

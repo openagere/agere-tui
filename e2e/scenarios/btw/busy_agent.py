@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     AppServerEvent,
     assistant_delta,
@@ -46,6 +48,7 @@ timeline: Timeline = [
     *_burst(3),
     assistant_msg("All done: the parser is refactored."),
     turn_completed(),
+    advance(1100),
     {"release": 2},
     "/btw what is it doing?\r",
     {"release": _BURSTS},

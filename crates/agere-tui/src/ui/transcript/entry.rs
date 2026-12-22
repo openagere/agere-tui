@@ -6,6 +6,7 @@ mod agent_result;
 mod bordered;
 mod effect;
 mod effect_body;
+mod live;
 mod loop_prompt;
 mod message;
 mod notice;
@@ -87,18 +88,50 @@ fn render_entry(
 
     let mut lines = LinkedLines::default();
     if let Some(group) = &entry.group {
-        if group.first {
+        if group.first && (expansion.group || group.has_summary()) {
             lines.push_gap();
-            push_group_header(
-                &mut lines,
-                group,
-                expansion.group,
-                !group.finalized,
-                pulse_frame,
-                width,
-            );
+            push_group_header(&mut lines, group, expansion.group, width);
         }
         if !expansion.group && !entry.preview_tool() {
+            return RenderedEntry::owned(lines);
+        }
+    }
+    if !expansion.group
+        && let H::Effect(effect) = entry.entry
+    {
+        if let Some(tool) = entry.live.filter(|tool| !tool.finished || !expansion.entry) {
+            if tool.rows > 0 {
+                if tool.first {
+                    lines.push_gap();
+                }
+                live::push(
+                    &mut lines,
+                    effect,
+                    tool,
+                    width,
+                    pulse_frame,
+                    expansion.entry,
+                );
+            }
+            return RenderedEntry::owned(lines);
+        }
+        if !expansion.entry
+            && entry.group.is_none()
+            && !entry.local
+            && effect.kind() == Some("shell")
+            && effect.is_terminal()
+            && crate::transcript::groups_with_tools(entry.entry)
+        {
+            lines.push_gap();
+            let failed = effect.status() == Some("failed")
+                || (effect.status() == Some("completed") && !effect.success());
+            bordered::summary(
+                &mut lines,
+                "Ran 1 shell command",
+                usize::from(failed),
+                None,
+                width,
+            );
             return RenderedEntry::owned(lines);
         }
     }

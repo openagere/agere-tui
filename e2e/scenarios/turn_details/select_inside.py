@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.scenario import Timeline, take_snapshot
 from scenarios.turn_details._turns import HANDSHAKE, markdown_turn
 
@@ -12,7 +14,7 @@ _EXPAND = "\x1b[<0;5;11M\x1b[<0;5;11m"
 # Drag from the notes row (SGR 13) to the end of the code block (SGR 24).
 _SELECT = "\x1b[<0;1;13M\x1b[<32;119;24M\x1b[<0;119;24m"
 
-timeline: Timeline = [*markdown_turn(), _EXPAND, _SELECT, take_snapshot()]
+timeline: Timeline = [*markdown_turn(), advance(1100), _EXPAND, _SELECT, take_snapshot()]
 
 _TABLE = "\n".join([
     '┌───────────────────────────────────────┬──────────────────────────────────────────────────────────────────────────┐',

@@ -89,11 +89,22 @@ pub(in crate::ui::transcript) fn queue_header_line(
     Line::from(spans)
 }
 
-pub(super) fn push_separator(lines: &mut LinkedLines, width: u16) {
+fn push_separator(lines: &mut LinkedLines, width: u16) {
     lines.push(Line::from(Span::styled(
         "─".repeat(width.max(1) as usize),
         theme::muted_style(),
     )));
+}
+
+pub(super) fn shade_prompt(lines: &mut LinkedLines, start: usize, width: u16) {
+    let bg = theme::sent_prompt_bg();
+    for line in &mut lines.lines_mut()[start..] {
+        line.style = line.style.bg(bg);
+        let pad = usize::from(width).saturating_sub(line.width());
+        if pad > 0 {
+            line.spans.push(Span::raw(" ".repeat(pad)));
+        }
+    }
 }
 
 /// The per-entry state a user prompt renders with.
@@ -182,6 +193,7 @@ pub(super) fn push_user(
             lines.push_gap();
         }
     }
+    let start = lines.len();
     // A settled message's content widget spans the row (`width: 1fr`), so its
     // rewind highlight reverses the padding too; a queued one is `width: auto`.
     let padded = selected && !pending;
@@ -191,8 +203,11 @@ pub(super) fn push_user(
         let styles = (prompt, content);
         let prompt = (text.as_str(), loop_hook_rows(hook_lines, width));
         push_loop_prompt(lines, prompt, fired, expanded, styles, content_width);
-        if !pending && !followed_by_user {
-            push_separator(lines, width);
+        if !pending {
+            shade_prompt(lines, start, width);
+            if !followed_by_user {
+                lines.push_gap();
+            }
         }
         return;
     }
@@ -255,8 +270,11 @@ pub(super) fn push_user(
         }
     }
     lines.append(hook_rows(hook_lines, width));
-    if !pending && !followed_by_user && !steer {
-        push_separator(lines, width);
+    if !pending {
+        shade_prompt(lines, start, width);
+        if !followed_by_user && !steer {
+            lines.push_gap();
+        }
     }
 }
 

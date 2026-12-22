@@ -38,4 +38,4 @@ timeline: Timeline = [
 ]
 
 # The quick group, stamped with one timestamp, shows no duration.
-screen_rows = {10: "⏵ Ran 2 commands · 1:12", 14: "⏵ Ran 2 commands"}
+screen_rows = {10: "● Ran 2 shell commands · 1:12", 14: "● Ran 2 shell commands"}

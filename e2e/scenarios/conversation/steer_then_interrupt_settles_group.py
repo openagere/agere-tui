@@ -24,5 +24,5 @@ timeline: Timeline = [
     turn_interrupted(),
 ]
 
-screen_contains = ("⏵ Ran 2 commands",)
+screen_contains = ("● Ran 2 shell commands",)
 screen_excludes = ("Running 1 command", "nh os build .")

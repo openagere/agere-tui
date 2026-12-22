@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from e2e.app_server.scenario import advance
+
 from e2e.app_server.events import (
     assistant_msg,
     bash,
@@ -33,6 +35,7 @@ timeline: Timeline = [
     bash(_COMMAND, _STDOUT),
     assistant_msg("Done."),
     turn_completed(),
+    advance(1100),
     _CLICK,
     take_snapshot(),
 ]
