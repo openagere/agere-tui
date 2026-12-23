@@ -29,7 +29,7 @@ timeline: Timeline = [
     bash("pytest test_auth.py", "1 passed"),
     assistant_msg("Fixed."),
     turn_completed(),
-    advance(1100),
+    advance(3200),
     _EXPAND,
     take_snapshot(),
     _SELECT,

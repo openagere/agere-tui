@@ -382,14 +382,14 @@ fn orange_title(f: &mut Frame, x: u16, y: u16, text: &str) {
     );
 }
 
-/// The current puppy frame, as braille rows.
+/// The current whale frame, as braille rows in the brand gradient.
 fn draw_puppy(f: &mut Frame, x: u16, y: u16, frame: &str) {
     for (offset, line) in frame.lines().enumerate() {
         f.buffer_mut().set_string(
             x,
             y + offset as u16,
             line,
-            Style::default().fg(theme::foreground()),
+            crate::ui::banner::puppy::row_gradient_style(offset),
         );
     }
 }

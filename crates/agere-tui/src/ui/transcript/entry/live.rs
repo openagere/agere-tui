@@ -106,13 +106,8 @@ pub(super) fn push(
                     theme::text(color).add_modifier(Modifier::BOLD),
                 ),
             ]
-        } else if output.is_empty() {
-            vec![Span::raw(" ".repeat(indent))]
         } else {
-            vec![Span::styled(
-                format!("  │{}", " ".repeat(indent.saturating_sub(3))),
-                theme::muted_style(),
-            )]
+            vec![Span::raw(" ".repeat(indent))]
         };
         lines.push_row(lead, &row);
         if index == 0
@@ -140,14 +135,19 @@ fn output_tail(lines: &mut LinkedLines, output: &str, count: usize, width: usize
     while tail.last().is_some_and(|row| row.trim().is_empty()) {
         tail.pop();
     }
-    for (i, row) in tail.into_iter().enumerate().rev() {
+    // The `└` opens the output once; its rows align under the text it starts.
+    let opening = tail.len().saturating_sub(1);
+    for (index, row) in tail.into_iter().enumerate().rev() {
         let style = if row.trim_start().to_ascii_lowercase().starts_with("error") {
             theme::text(theme::error())
         } else {
             theme::muted_style()
         };
         lines.push(Line::from(vec![
-            Span::styled(if i == 0 { "  └ " } else { "  │ " }, theme::muted_style()),
+            Span::styled(
+                if index == opening { "  └ " } else { "    " },
+                theme::muted_style(),
+            ),
             Span::styled(row, style),
         ]));
     }

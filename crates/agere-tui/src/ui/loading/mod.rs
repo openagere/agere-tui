@@ -155,8 +155,7 @@ impl LoadingAnim {
             .trim_end_matches("...")
             .trim_end();
         let width = usize::from(width);
-        let bars = width.saturating_sub(label.width() + 6).clamp(1, 5);
-        let mut room = width.saturating_sub(6 + bars);
+        let mut room = width.saturating_sub(5);
         let mut visible = "";
         for (i, g) in label.grapheme_indices(true) {
             let Some(left) = room.checked_sub(g.width()) else {
@@ -170,26 +169,18 @@ impl LoadingAnim {
         const CYCLE_MS: usize = 5000;
         let elapsed = self.frame.wrapping_mul(130) % CYCLE_MS;
         let phase = (elapsed.min(CYCLE_MS - elapsed) as f32 - 400.0) / 70.0;
-        let mut spans = Vec::with_capacity(visible.len() + 11);
-        // The bar sweep clears before the label glow starts, so the bars rest while the label and dots light.
-        for i in 0..bars {
-            let peak = 8.0 * i as f32 / (bars - 1).max(1) as f32;
-            let glow = crest(phase, peak, 3.8);
-            let bar = LEVELS[(glow * 2.0).round() as usize];
-            spans.push(Span::styled(bar, light(0.30 + 0.20 * glow)));
-        }
-        spans.push(Span::raw(" "));
+        let mut spans = Vec::with_capacity(visible.len() + 5);
         let length = visible.width().saturating_sub(1).max(1) as f32;
         let mut x = 0;
         for g in visible.graphemes(true) {
             let columns = g.width();
             let center = x as f32 + columns.saturating_sub(1) as f32 / 2.0;
-            let glow = crest(phase, 15.0 + 12.0 * center / length, 4.2);
+            let glow = crest(phase, 4.0 + 12.0 * center / length, 4.2);
             spans.push(Span::styled(g.to_owned(), light(0.55 + 0.45 * glow)));
             x += columns;
         }
         spans.push(Span::raw(" "));
-        for peak in [26.0, 28.0, 30.0] {
+        for peak in [19.0, 21.0, 23.0] {
             let height = crest(phase, peak, 5.0);
             let dot = ["⠄", "⠂", "⠁"][(height * 2.0).round() as usize];
             spans.push(Span::styled(dot, light(0.33 + 0.67 * height)));
@@ -199,15 +190,9 @@ impl LoadingAnim {
     }
 }
 
-const LEVELS: [&str; 3] = ["⡀", "⡄", "⡆"];
-
 /// Use spare columns only, after wrapping and status chip layout.
-pub(super) fn inset(line: &Line, width: u16) -> u16 {
-    if line
-        .spans
-        .first()
-        .is_some_and(|s| LEVELS.contains(&s.content.as_ref()))
-    {
+pub(super) fn inset(line: &Line, width: u16, first_row: bool) -> u16 {
+    if first_row {
         usize::from(width).saturating_sub(line.width()).min(2) as u16
     } else {
         0
@@ -249,7 +234,7 @@ pub fn draw(app: &App, f: &mut Frame, area: Rect) {
     let height = (rows.len() as u16).min(area.height);
     let top = area.bottom() - height;
     for (y, row) in (top..).zip(rows).take(usize::from(height)) {
-        let pad = inset(&row, area.width);
+        let pad = inset(&row, area.width, y == top);
         f.render_widget(row, Rect::new(area.x + pad, y, area.width - pad, 1));
     }
 }

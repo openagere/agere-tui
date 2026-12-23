@@ -27,7 +27,7 @@ timeline: Timeline = [
     bash("cat docs/auth.md", "# Auth"),
     at(assistant_msg("Fixed, and the docs match."), 1_787_593_332_500),
     turn_completed(),
-    advance(1100),
+    advance(3200),
     take_snapshot(),
 ]
 

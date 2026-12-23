@@ -100,34 +100,30 @@ fn a_long_startup_error_wraps_so_its_closing_hint_is_visible() {
 }
 
 #[test]
-fn wave_retraces_its_path_without_moving_the_label() {
+fn the_glow_crosses_the_label_then_the_dots_and_retraces_its_path() {
     let mut anim = super::LoadingAnim::default();
     // At 1.3x, 500 ticks cover exactly 13 round trips.
     let frames: Vec<_> = (0..=500)
         .map(|_| {
             let row = ratatui::text::Line::from(anim.spans("Running command", 80));
-            assert_eq!(row.width(), 26);
+            assert_eq!(row.width(), 20);
             anim.tick();
             row
         })
         .collect();
     assert!(frames.iter().eq(frames.iter().rev()));
-    assert!(frames[0].to_string().starts_with("⡀⡀⡀⡀⡀ Running command"));
-    for row in &frames[10..=29] {
-        assert_eq!(row.spans[..5], frames[0].spans[..5]);
-    }
+    assert!(frames[0].to_string().starts_with("Running command ⠄⠄⠄ "));
     assert!(
-        frames[14].spans[6..21]
+        frames[5].spans[..15]
             .iter()
-            .any(|span| span.style != frames[0].spans[6].style)
+            .any(|span| span.style != frames[0].spans[0].style),
+        "the glow lights the label before the dots"
     );
-    assert!(frames[3].to_string().starts_with("⡆⡄"));
-    assert!(frames[7].to_string().starts_with("⡀⡀⡀⡄⡆"));
-    assert!(frames[8].to_string().contains("⡆ Running command"));
-    assert!(frames[19].to_string().ends_with("⠁ "));
-    assert!(frames[250].to_string().ends_with("⠄⠂⠁ "));
-    for width in 26..=29 {
-        assert_eq!(super::inset(&frames[0], width), (width - 26).min(2));
+    assert!(frames[5].to_string().ends_with("⠄⠄⠄ "));
+    assert!(frames[14].to_string().ends_with("⠁⠁⠂ "));
+    assert!(frames[16].to_string().ends_with("⠄⠂⠁ "));
+    for width in 20..=23 {
+        assert_eq!(super::inset(&frames[0], width, true), (width - 20).min(2));
     }
 }
 
@@ -139,9 +135,9 @@ fn loading_keeps_three_moving_dots_and_no_repeated_ellipsis() {
         for label in ["正在生成...", "正在生成…", "正在生成很长的内容"] {
             let spans = anim.spans(label, 15);
             let row = ratatui::text::Line::from(spans);
-            assert_eq!(row.width(), 15);
+            assert!(row.width() <= 15);
             let text = row.to_string();
-            assert!(text.contains(" 正在生成 "), "{text}");
+            assert!(text.starts_with("正在生成"), "{text}");
             let dots = text.split_whitespace().last().unwrap();
             assert_eq!(dots.chars().count(), 3);
             assert!(dots.chars().all(|c| "⠁⠂⠄".contains(c)));
@@ -297,8 +293,8 @@ mod easter_eggs {
         for saved in 1..=3 {
             let compact = super::super::line::spans(&app, natural + longer - saved).unwrap();
             let row = ratatui::text::Line::from(compact);
-            assert!(row.to_string().contains(egg));
-            assert_eq!(row.width(), usize::from(natural + longer - saved));
+            assert!(!row.to_string().contains(egg), "{row}");
+            assert_eq!(row.width(), usize::from(natural));
         }
         let width = natural + longer - 4;
         let spans = super::super::line::spans(&app, width).expect("a loading line");

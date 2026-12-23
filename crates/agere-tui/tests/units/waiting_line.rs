@@ -92,7 +92,7 @@ fn a_wait_names_the_subagents_and_background_tasks_still_running() {
 }
 
 #[test]
-fn a_waiting_line_leads_with_the_spinner() {
+fn a_waiting_line_leads_with_its_label_and_trails_the_dots() {
     let mut app = waiting_app(
         vec![wait_entry("running")],
         json!([child("a", "running")]),
@@ -104,7 +104,7 @@ fn a_waiting_line_leads_with_the_spinner() {
         .lines()
         .find(|line| line.contains("Waiting"))
         .expect("a waiting line");
-    assert!(row.starts_with("  ⡀⡀⡀⡀⡀ Waiting "), "{row}");
+    assert!(row.starts_with("  Waiting for 1 subagent ⠄⠄⠄"), "{row}");
 }
 
 #[test]
@@ -129,8 +129,8 @@ fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_
             "◐ 1 agent · ▪ 1 task",
         ),
         (44, "Waiting ⠄⠄⠄ (0s)", "◐ 1 agent · ▪ 1 task"),
-        (39, "Waiting ⠄⠄⠄  ", "◐ 1 agent · ▪ 1 task"),
-        (29, "Waiting ⠄⠄⠄  ", "◐ 1 · ▪ 1"),
+        (36, "Waiting ⠄⠄⠄", "◐ 1 agent · ▪ 1 task"),
+        (25, "Waiting ⠄⠄⠄", "◐ 1 · ▪ 1"),
     ];
     for (width, line, rail) in cases {
         let mut app = waiting();
@@ -139,7 +139,7 @@ fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_
         assert!(screen.contains(rail), "{width}: {rail}\n{screen}");
     }
     let mut tiny = waiting();
-    let screen = rows(&render(12, 12, |frame| ui::draw(&mut tiny, frame))).join("\n");
+    let screen = rows(&render(10, 12, |frame| ui::draw(&mut tiny, frame))).join("\n");
     assert!(
         screen.contains("Waiti ⠄⠄⠄") && !screen.contains("(0s"),
         "{screen}"

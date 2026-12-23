@@ -5,6 +5,11 @@ use crate::clock::{self, UiInstant};
 use crate::server::EffectEntry;
 use std::time::Duration;
 
+/// How long a finished row rests once nothing else runs.
+const FINISHED_HOLD_ALONE: Duration = Duration::from_secs(3);
+/// How long a finished row stays when another command takes over the floor.
+const FINISHED_HOLD_REPLACED: Duration = Duration::from_secs(1);
+
 pub(super) struct Activity {
     pub(super) id: String,
     start: UiInstant,
@@ -123,11 +128,12 @@ impl Transcript {
     }
 
     pub(crate) fn tool_deadline(&self) -> Option<UiInstant> {
+        let hold = self.finished_hold();
         self.live_tools
             .iter()
             .map(|tool| {
                 if let Some(at) = tool.finished {
-                    return at + Duration::from_secs(1);
+                    return at + hold;
                 }
                 let tick = if tool.visible {
                     tool.start + Duration::from_secs((tool.seconds + 1).max(3))
@@ -139,12 +145,27 @@ impl Transcript {
             .min()
     }
 
+    /// Whether a running command holds the floor, so a finished row stands down.
+    fn running_holds_floor(&self) -> bool {
+        self.live_tools
+            .iter()
+            .any(|tool| tool.finished.is_none() && tool.visible)
+    }
+
+    /// How long a finished row rests: alone it lingers, another command takes its place.
+    fn finished_hold(&self) -> Duration {
+        if self.running_holds_floor() {
+            FINISHED_HOLD_REPLACED
+        } else {
+            FINISHED_HOLD_ALONE
+        }
+    }
+
     pub(crate) fn refresh_tools(&mut self) {
         let now = clock::now();
-        self.live_tools.retain(|tool| {
-            tool.finished
-                .is_none_or(|at| clock::since(at) < Duration::from_secs(1))
-        });
+        let hold = self.finished_hold();
+        self.live_tools
+            .retain(|tool| tool.finished.is_none_or(|at| clock::since(at) < hold));
         for tool in &mut self.live_tools {
             if tool.finished.is_some() {
                 continue;
@@ -167,6 +188,12 @@ impl Transcript {
     pub(super) fn live_tool(&self, id: &str) -> Option<LiveTool> {
         let rank = self.live_tools.iter().position(|tool| tool.id == id)?;
         let tool = &self.live_tools[rank];
+        // A finished row stands down while a command still runs: only the live one shows.
+        let floor = self.running_holds_floor();
+        let hidden = |tool: &Activity| floor && tool.finished.is_some();
+        if hidden(tool) {
+            return None;
+        }
         let total = self.live_tools.iter().take_while(|t| t.visible).count();
         let limit = if self.tool_limit == 0 {
             8
@@ -181,7 +208,7 @@ impl Transcript {
             1
         };
         Some(LiveTool {
-            first: rank == 0,
+            first: self.live_tools[..rank].iter().all(hidden),
             finished: tool.finished.is_some(),
             rows,
             seconds: tool.seconds,

@@ -1,4 +1,4 @@
-"""Completed commands disappear immediately into the summary."""
+"""A finished command holds briefly, then collapses into the summary."""
 
 from e2e.app_server.events import bash_completed, bash_started, turn_started, user_msg
 from e2e.app_server.scenario import Timeline, advance, take_snapshot
@@ -18,7 +18,7 @@ timeline: Timeline = [
     advance(1100),
     take_snapshot(),
     {"release": 1},
-    advance(1100),
+    advance(3200),
 ]
 
 screen_contains = ("Ran 2 shell commands",)

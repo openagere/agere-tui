@@ -24,7 +24,7 @@ _RUNNING = [
     ),
 ]
 
-timeline: Timeline = [*worked_turn(), advance(1100), *_RUNNING, advance(1100), "/sessions", "\r"]
+timeline: Timeline = [*worked_turn(), advance(1100), *_RUNNING, advance(3200), "/sessions", "\r"]
 
 screen_contains = (
     "Sessions",

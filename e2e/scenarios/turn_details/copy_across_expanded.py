@@ -14,7 +14,7 @@ _EXPAND = "\x1b[<0;5;11M\x1b[<0;5;11m"
 # From the second message (SGR 17) across the blank rows to the final answer (SGR 22).
 _SELECT = "\x1b[<0;1;17M\x1b[<32;60;22M\x1b[<0;60;22m"
 
-timeline: Timeline = [*worked_turn(), advance(1100), _EXPAND, _SELECT]
+timeline: Timeline = [*worked_turn(), advance(3200), _EXPAND, _SELECT]
 
 expected_clipboard = (
     "The token expires during the retry. Patching it.\n"

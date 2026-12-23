@@ -1,4 +1,4 @@
-"""The banner puppy keeps the info block on its three rows, and a copy skips the puppy."""
+"""The banner whale keeps the info block on its three rows, and a copy skips the whale."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-//! Welcome banner: the animated braille puppy beside an info block.
+//! Welcome banner: the animated braille whale beside an info block.
 
 pub mod puppy;
 
@@ -15,14 +15,14 @@ use crate::selection::Fold;
 use crate::utils::startup_cache::StartupConfig;
 use puppy::Puppy;
 
-/// Columns before the info block: the puppy's 11 cells plus a margin, so the text never moves.
+/// Columns before the info block: the whale's 11 cells plus a margin, so the text never moves.
 const PUPPY_COLS: usize = 14;
-/// The first banner-block row of the puppy, under the gap row above it.
+/// The first banner-block row of the whale, under the gap row above it.
 const PUPPY_FIRST_ROW: u16 = 1;
-/// The puppy's screen rows: its 12 dot rows pack four-per-glyph into braille rows.
+/// The whale's screen rows: its 12 dot rows pack four-per-glyph into braille rows.
 const PUPPY_ROW_COUNT: u16 = 3;
 
-/// The welcome banner: an animated puppy beside a static info block.
+/// The welcome banner: an animated whale beside a static info block.
 #[derive(Default)]
 pub struct Banner {
     puppy: Puppy,
@@ -31,12 +31,12 @@ pub struct Banner {
 }
 
 impl Banner {
-    /// Advance the puppy animation, returning whether its visible dots changed.
+    /// Advance the whale animation, returning whether its visible dots changed.
     pub fn tick(&mut self) -> bool {
         self.puppy.tick()
     }
 
-    /// Replay the puppy's animation round, e.g. after a click on it.
+    /// Replay the whale's animation round, e.g. after a click on it.
     pub fn restart(&mut self) {
         self.puppy.restart();
     }
@@ -46,14 +46,14 @@ impl Banner {
         self.plan_title = plan_title;
     }
 
-    /// The current puppy frame as braille rows, for screens that reuse it.
+    /// The current whale frame as braille rows, for screens that reuse it.
     pub fn puppy_frame(&self) -> String {
         self.puppy.render()
     }
 
-    /// The full banner: the info block beside the puppy, or under it when `width` is too narrow. `model` replaces the session's.
+    /// The full banner: the info block beside the whale, or under it when `width` is too narrow. `model` replaces the session's.
     pub fn view(&self, config: &StartupConfig, model: Option<&str>, width: u16) -> LinkedLines {
-        // `#banner-container` `padding: 1 1 0 0`: one blank row above the puppy.
+        // `#banner-container` `padding: 1 1 0 0`: one blank row above the whale.
         let mut lines = LinkedLines::default();
         lines.push_gap();
 
@@ -84,10 +84,7 @@ impl Banner {
                 Span::styled(" for more information", meta),
             ]),
         ];
-        let grid = self.puppy.render();
-        let puppy = grid
-            .lines()
-            .map(|row| Line::from(Span::styled(format!("{row:<PUPPY_COLS$}"), meta)));
+        let puppy = self.puppy.render_gradient_lines(PUPPY_COLS);
         if info
             .iter()
             .any(|line| PUPPY_COLS + line.width() > usize::from(width))
@@ -96,8 +93,8 @@ impl Banner {
             lines.push_gap();
             lines.extend(info);
         } else {
-            // The puppy is indentation, so a copy keeps only the info text.
-            for (mut line, info) in puppy.zip(info) {
+            // The whale is indentation, so a copy keeps only the info text.
+            for (mut line, info) in puppy.into_iter().zip(info) {
                 line.spans.extend(info.spans);
                 lines.push_folded(line, Some(Fold::indented(PUPPY_COLS as u16)));
             }
@@ -106,14 +103,14 @@ impl Banner {
     }
 }
 
-/// The puppy's click area within a painted banner block: `PUPPY_COLS` wide, its rows
+/// The whale's click area within a painted banner block: `PUPPY_COLS` wide, its rows
 /// under the block's leading gap, clipped to the painted like the block itself.
 pub(crate) fn puppy_click_area(painted: Rect, scrolled: u16) -> Option<Rect> {
     let first = scrolled.max(PUPPY_FIRST_ROW);
     let last = scrolled
         .saturating_add(painted.height)
         .min(PUPPY_FIRST_ROW + PUPPY_ROW_COUNT);
-    // A fully clipped puppy (scrolled past, or an empty block) has no click area.
+    // A fully clipped whale (scrolled past, or an empty block) has no click area.
     let height = last.checked_sub(first).filter(|height| *height > 0)?;
     let y = painted.y + first - scrolled;
     let width = (PUPPY_COLS as u16).min(painted.width);

@@ -139,7 +139,7 @@ fn loader(app: &App, f: &mut Frame, area: Rect) {
     };
     let line = ratatui::text::Line::from(app.view.loading.spans(label, area.width));
     let y = area.bottom().saturating_sub(1).max(area.y);
-    let pad = crate::ui::loading::inset(&line, area.width);
+    let pad = crate::ui::loading::inset(&line, area.width, true);
     f.buffer_mut()
         .set_line(area.x + pad, y, &line, area.width - pad);
 }

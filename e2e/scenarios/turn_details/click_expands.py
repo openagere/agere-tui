@@ -12,7 +12,7 @@ handshake = HANDSHAKE
 # The `Worked for` header lands on SGR row 11.
 _CLICK = "\x1b[<0;5;11M\x1b[<0;5;11m"
 
-timeline: Timeline = [*worked_turn(), advance(1100), _CLICK, take_snapshot()]
+timeline: Timeline = [*worked_turn(), advance(3200), _CLICK, take_snapshot()]
 
 screen_rows = {
     10: "⏷ Worked for 1:12 · 2 messages · 3 tool calls",

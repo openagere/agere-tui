@@ -1,4 +1,4 @@
-"""A terminal too narrow for the info block beside the puppy stacks it under the puppy."""
+"""A terminal too narrow for the info block beside the whale stacks it under the whale."""
 
 from __future__ import annotations
 

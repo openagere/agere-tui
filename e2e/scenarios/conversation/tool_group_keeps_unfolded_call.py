@@ -30,7 +30,7 @@ timeline: Timeline = [
     advance(1100),
     # Turn start, the harness's queue drain, the prompt, and the first call.
     {"release": 4},
-    advance(1100),
+    advance(3200),
     _UNFOLD,
     {"release": 3},
     advance(1100),

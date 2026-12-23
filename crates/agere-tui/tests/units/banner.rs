@@ -121,14 +121,18 @@ fn the_text_stays_at_column_14_through_a_whole_round() {
 }
 
 #[test]
-fn the_puppy_uses_the_banner_text_color() {
+fn the_whale_rows_use_the_brand_gradient() {
     let config = config("Medium", "off", json!({}));
     let lines = Banner::default().view(&config, None, 120);
-    let row = &lines.lines()[1];
-    assert_eq!(
-        row.spans[0].style.fg,
-        Some(agere_tui::ui::theme::foreground())
-    );
+    let rows = &lines.lines()[1..4];
+    let gradient = [
+        agere_tui::ui::theme::fixed::ORANGE_LIGHT,
+        agere_tui::ui::theme::fixed::ORANGE,
+        agere_tui::ui::theme::fixed::ORANGE_DARK,
+    ];
+    for (row, want) in rows.iter().zip(gradient) {
+        assert_eq!(row.spans[0].style.fg, Some(want));
+    }
 }
 
 #[test]

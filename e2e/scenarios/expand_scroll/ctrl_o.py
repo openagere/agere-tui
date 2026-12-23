@@ -41,7 +41,7 @@ timeline: Timeline = [
     *_turn("beta"),
     take_snapshot(),
     *_turn("gamma"),
-    advance(1100),
+    advance(3200),
     take_snapshot(),
     _CTRL_O,
     take_snapshot(),

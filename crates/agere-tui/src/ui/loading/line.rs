@@ -129,31 +129,8 @@ fn build(app: &App, width: Option<u16>, show_egg: bool) -> Option<Vec<Span<'stat
             note,
             width,
         )),
-        (false, Some(width)) => {
-            fit_bars(&mut spans, width);
-            Some(spans)
-        }
         _ => Some(spans),
     }
-}
-
-/// Shorten the wave before wrapping a timer or dropping a hint.
-fn fit_bars(spans: &mut Vec<Span<'static>>, width: u16) -> bool {
-    let excess = super::spans_width(spans).saturating_sub(width) as usize;
-    if excess == 0 {
-        return true;
-    }
-    let bars = spans.iter().take_while(|s| s.content != " ").count();
-    if bars < excess + 2 {
-        return false;
-    }
-    // Sample the whole wave so both endpoints survive on narrow rows.
-    let remaining = bars - excess;
-    for i in 0..remaining {
-        spans.swap(i, i * (bars - 1) / (remaining - 1));
-    }
-    spans.drain(remaining..bars);
-    true
 }
 
 /// A waiting line too wide for `width` first reads `Waiting`, then drops its typing note, its hints, then its timer: it never wraps.
@@ -173,6 +150,6 @@ fn shrink(
     };
     [full, with(hints, note), with(hints, None), with(&[], None)]
         .into_iter()
-        .find_map(|mut line| fit_bars(&mut line, width).then_some(line))
+        .find(|line| super::spans_width(line) <= width)
         .unwrap_or(short)
 }

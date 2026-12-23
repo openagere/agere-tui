@@ -40,6 +40,6 @@ timeline: Timeline = [
     bash("echo there", "there"),
     assistant_msg(_ANSWER),
     turn_completed(),
-    advance(1100),
+    advance(3200),
     _SELECT,
 ]
