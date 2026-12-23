@@ -1,4 +1,4 @@
-"""Without pay-as-you-go a nearly spent allowance fills the usage gauge in the error color, with no other label."""
+"""An exhausted allowance adds no alarm to the footer."""
 
 from __future__ import annotations
 
@@ -14,5 +14,5 @@ handshake["account/read"]["account"]["budget"] = {
 }
 
 timeline: Timeline = [take_snapshot()]
-screen_contains = ("usage ██████ 100% · ctx",)
-screen_excludes = ("paused", "PAYG")
+screen_contains = ("ctx        0/600k",)
+screen_excludes = ("usage ", "paused", "PAYG")

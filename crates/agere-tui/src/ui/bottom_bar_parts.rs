@@ -27,8 +27,8 @@ fn style(tone: Tone) -> Style {
         Tone::Muted => theme::muted_style(),
         Tone::Text => theme::text(theme::foreground()),
         Tone::Gauge => gauge(theme::gauge_fill()),
-        Tone::GaugeWarn => gauge(theme::warning()),
-        Tone::GaugeAlarm => gauge(theme::error()),
+        Tone::Success => theme::text(theme::success()),
+        Tone::Error => theme::text(theme::error()),
     }
 }
 

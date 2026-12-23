@@ -9,6 +9,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::Paragraph;
 
 use super::context_bar::{self, Segment, percent};
+use super::footer_gauge::{cache_rate, token_count};
 use super::theme::{self, on_bg};
 use super::{bottom_app, hint_line};
 use crate::app::App;
@@ -73,23 +74,41 @@ fn draw_usage(app: &App, f: &mut Frame, inner: Rect, page: crate::context_app::U
             stats.last_turn_completion_tokens,
         ),
     };
+    let metric = |label: &str, value: String, style| {
+        Line::from(vec![
+            Span::raw(format!("{label:<20}")),
+            Span::styled(format!("{value:>9}"), style),
+        ])
+    };
+    let text = on_bg::text();
+    let green = text.fg(theme::success());
+    let rate =
+        cache_rate(prompt, cached).map_or_else(|| "–".to_owned(), |rate| format!("{rate:.1}%"));
     let mut lines = vec![
         Line::styled(format!("Usage   {title}"), strong()),
         Line::default(),
-        Line::from(format!(
-            "Total tokens      {}",
-            prompt.saturating_add(completion)
-        )),
-        Line::from(format!("Prompt            {prompt}")),
-        Line::from(format!("  of which cached {cached}")),
-        Line::from(format!("Completion        {completion}")),
+        metric(
+            "Total tokens",
+            token_count(prompt.saturating_add(completion)),
+            strong(),
+        ),
+        metric("Prompt", token_count(prompt), text),
+        metric("  of which cached", token_count(cached), green),
+        metric(
+            "  of which uncached",
+            token_count(prompt.saturating_sub(cached)),
+            text,
+        ),
+        metric("  cache hit rate", rate, green),
+        metric("Completion", token_count(completion), text),
     ];
     if matches!(page, UsagePage::Session) {
-        lines.push(Line::from(format!("Steps             {}", stats.steps)));
-        lines.push(Line::from(format!(
-            "Estimated cost    ${:.4}",
-            stats.cost()
-        )));
+        lines.push(metric("Steps", stats.steps.to_string(), text));
+        lines.push(metric(
+            "Estimated cost",
+            format!("${:.4}", stats.cost()),
+            text,
+        ));
     }
     f.render_widget(
         Paragraph::new(lines).style(on_bg::text()),

@@ -92,7 +92,10 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
         tokens: app.session.tokens,
         context_unmeasured: app.session.context_unmeasured
             && app.subagents.viewed_subagent_id.is_none(),
-        usage: crate::usage_gauge::footer_usage(app),
+        usage: (
+            app.session.stats.session_prompt_tokens,
+            app.session.stats.session_cached_tokens,
+        ),
     };
     // The model and mode labels follow the cwd: the widest form whose cwd keeps its minimum wins, else they hide.
     // A viewed child hides them as its input box does: the session's model is not the child's.
@@ -170,6 +173,11 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
         left.extend(segment.spans);
     }
     let mut right = Vec::new();
+    let usage_width = fitted
+        .usage
+        .iter()
+        .map(|(text, _)| text.width())
+        .sum::<usize>() as u16;
     let gauge = fitted.context.iter().map(|(text, _)| text.width());
     let context_width =
         (gauge.sum::<usize>() + context_letter.iter().map(Span::width).sum::<usize>()) as u16;
@@ -223,6 +231,8 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
             ..area
         },
     );
+    app.view.footer_usage_area =
+        Rect::new(right_x, area.y, usage_width.min(area.right() - right_x), 1);
     // The context gauge ends the right side; a click on it opens `/context`.
     app.view.footer_tokens_area = if context_width == 0 {
         Rect::default()
@@ -234,8 +244,8 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
             ..area
         }
     };
-    if app.view.mouse_position.is_some_and(|at| tokens_at(app, at)) {
-        super::list_hover::paint_button(f.buffer_mut(), app.view.footer_tokens_area);
+    if let Some(rect) = app.view.mouse_position.and_then(|at| token_area(app, at)) {
+        super::list_hover::paint_button(f.buffer_mut(), rect);
     }
     if let Some(
         chrome @ (Chrome::Cwd | Chrome::Model | Chrome::Thinking | Chrome::Mode | Chrome::Context),
@@ -247,14 +257,20 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
     paint_selection(app, f, area);
 }
 
-/// Whether `at` is on the footer's context gauge; a click there toggles `/context`, a side-channel read that also runs while a turn generates.
+/// Whether either token indicator is clickable here.
 pub fn tokens_at(app: &App, at: (u16, u16)) -> bool {
+    token_area(app, at).is_some()
+}
+
+pub(crate) fn token_area(app: &App, at: (u16, u16)) -> Option<Rect> {
     use crate::focus::Focus;
-    // A rail window is no picker: the gauge stays clickable over it.
     let focus = app.focus();
-    (focus.is_rail_surface() || matches!(focus, Focus::Composer | Focus::ContextApp))
-        && !app.view.footer_tokens_area.is_empty()
-        && app.view.footer_tokens_area.contains(at.into())
+    if !focus.is_rail_surface() && !matches!(focus, Focus::Composer | Focus::ContextApp) {
+        return None;
+    }
+    [app.view.footer_usage_area, app.view.footer_tokens_area]
+        .into_iter()
+        .find(|area| area.contains(at.into()))
 }
 
 /// Whether a click at `at` acts on the footer (the context gauge or a painted link) instead of selecting text.

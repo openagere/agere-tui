@@ -1,4 +1,4 @@
-"""The account's monthly Agere Code usage paints as a gauge between the model and the context gauge."""
+"""A monthly budget leaves the full footer available for context."""
 
 from __future__ import annotations
 
@@ -18,7 +18,8 @@ handshake = {
 }
 
 _LEFT = "← sessions · /test/workdir · agere-medium-3.5[medium] · accept edits"
-_RIGHT = "usage ██▍    40% · ctx        0/600k"
+_RIGHT = "ctx        0/600k"
 screen_rows = {ROWS - 1: _LEFT.ljust(COLUMNS - len(_RIGHT)) + _RIGHT}
 
 timeline: Timeline = [take_snapshot()]
+screen_excludes = ("usage ",)

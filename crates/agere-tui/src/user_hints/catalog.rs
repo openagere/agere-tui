@@ -179,7 +179,7 @@ const CATALOG: &[Entry] = &[
     tip(
         "usage",
         Gate::Always,
-        "Run `/usage` to see session tokens, cached input and estimated cost.",
+        "Click `used` or run `/usage` to see tokens, cache hit rate and estimated cost.",
     )
     .unless_ran(&["/usage"]),
     tip(

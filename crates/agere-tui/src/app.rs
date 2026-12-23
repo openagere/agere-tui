@@ -367,6 +367,7 @@ pub struct View {
     pub footer_cwd_area: Rect,
     /// The context gauge in the bottom bar painted last frame, which a click opens `/context` on.
     pub footer_tokens_area: Rect,
+    pub footer_usage_area: Rect,
     /// The loading-area row a drag can select, published by whichever screen
     /// paints it.
     pub loading_selection_region: Region,
@@ -486,6 +487,7 @@ impl Default for View {
             search_area: Rect::default(),
             footer_cwd_area: Rect::default(),
             footer_tokens_area: Rect::default(),
+            footer_usage_area: Rect::default(),
             loading_selection_region: Region::default(),
             loading_selection_folds: crate::selection::Folds::default(),
             goal_selection_region: Region::default(),

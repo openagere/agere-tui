@@ -1,4 +1,4 @@
-"""Picking another model re-reads the account, so the usage gauge comes back for the new model."""
+"""Switching models refreshes account data without adding a quota gauge."""
 
 from __future__ import annotations
 
@@ -32,4 +32,5 @@ timeline: Timeline = [
     "\r",
     take_snapshot(),
 ]
-screen_contains = ("devstral-small[off] · accept edits", "usage ██▍    40% · ctx")
+screen_contains = ("devstral-small[off] · accept edits", "ctx")
+screen_excludes = ("usage ",)

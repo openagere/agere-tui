@@ -1,4 +1,4 @@
-"""A spent Agere Code allowance fills the gauge and says pay-as-you-go now bills it; the plan title stays plain."""
+"""A spent allowance leaves the team label visible without a PAYG gauge."""
 
 from __future__ import annotations
 
@@ -16,6 +16,6 @@ handshake = {
     }
 }
 
-screen_contains = ("usage ██████ 100% · PAYG", "agere-medium-3.5[medium] · Team")
-screen_excludes = ("PAYG Enabled",)
+screen_contains = ("ctx", "agere-medium-3.5[medium] · Team")
+screen_excludes = ("usage ", "PAYG Enabled",)
 timeline: Timeline = [take_snapshot()]

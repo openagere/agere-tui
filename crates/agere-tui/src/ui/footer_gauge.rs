@@ -1,4 +1,4 @@
-//! Footer gauges: the context window and the monthly Agere Code usage, as bars on a track.
+//! Footer context gauge and session input counts.
 
 use crate::utils::text::format_compact_count;
 
@@ -8,10 +8,6 @@ use super::footer_fit::{Form, Tone};
 pub const BAR_CELLS: usize = 6;
 const EIGHTHS: [&str; 8] = ["▏", "▎", "▍", "▌", "▋", "▊", "▉", "█"];
 const LEVELS: [&str; 8] = ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"];
-/// Without pay-as-you-go the usage fill warns, then alarms, as the allowance runs out.
-const WARN_AT: f64 = 75.0;
-const ALARM_AT: f64 = 90.0;
-
 /// The monthly Agere Code allowance from `account/read`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Usage {
@@ -65,11 +61,6 @@ fn percent_label(percent: f64) -> String {
     format!("{}%", percent.max(0.0).round() as u64)
 }
 
-/// Rounded down, so `100%` always means the allowance is spent.
-fn spent_label(percent: f64) -> String {
-    format!("{}%", percent.max(0.0).floor() as u64)
-}
-
 /// `ctx ▍      23k/600k`, `ctx ▁ 4%`, then `ctx ▁`; `ctx –/600k` then `ctx –`
 /// twice while `unmeasured`, one form per narrowing step; absent while `max == 0`.
 pub fn context_forms((current, max): (u64, u64), unmeasured: bool) -> Vec<Form> {
@@ -100,37 +91,25 @@ pub fn context_forms((current, max): (u64, u64), unmeasured: bool) -> Vec<Form> 
     ]
 }
 
-/// `usage ██▍    40%`, `usage ▃ 40%`, then `usage ▃`; `PAYG` follows when usage past 100% is billed.
-pub fn usage_forms(usage: Option<Usage>) -> Vec<Form> {
-    let Some(Usage { percent, payg }) = usage else {
+pub(super) fn token_count(value: u64) -> String {
+    let mut count = format_compact_count(value);
+    count.make_ascii_uppercase();
+    count
+}
+
+pub(super) fn cache_rate(prompt: u64, cached: u64) -> Option<f64> {
+    (prompt > 0).then(|| cached.min(prompt) as f64 * 100.0 / prompt as f64)
+}
+
+pub fn usage_forms((prompt, cached): (u64, u64)) -> Vec<Form> {
+    let Some(rate) = cache_rate(prompt, cached) else {
         return vec![];
     };
-    let tone = match percent {
-        _ if payg => Tone::Gauge,
-        p if p >= ALARM_AT => Tone::GaugeAlarm,
-        p if p >= WARN_AT => Tone::GaugeWarn,
-        _ => Tone::Gauge,
-    };
-    let label = || ("usage ".to_owned(), Tone::Muted);
-    let tail = |pct: bool| {
-        let parts = [
-            pct.then(|| spent_label(percent)),
-            payg.then(|| "PAYG".to_owned()),
-        ];
-        let text = parts.into_iter().flatten().collect::<Vec<_>>().join(" · ");
-        (!text.is_empty()).then(|| (format!(" {text}"), Tone::Muted))
-    };
-    [
-        (bar(percent, BAR_CELLS), true),
-        (level(percent), true),
-        (level(percent), false),
-    ]
-    .into_iter()
-    .map(|((gauge, _), pct)| {
-        [Some(label()), Some((gauge, tone)), tail(pct)]
-            .into_iter()
-            .flatten()
-            .collect()
-    })
-    .collect()
+    let short = vec![
+        ("used ".to_owned(), Tone::Muted),
+        (token_count(prompt), Tone::Muted),
+    ];
+    let mut full = short.clone();
+    full.push((format!(" {rate:.0}%"), Tone::Error));
+    vec![full, short]
 }

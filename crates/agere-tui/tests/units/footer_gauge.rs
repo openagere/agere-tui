@@ -1,4 +1,4 @@
-//! The footer's context and usage gauges: fill steps, their track, PAYG, how they narrow, and when the usage shows.
+//! Context levels and session usage in the footer.
 
 use agere_tui::app::App;
 use agere_tui::post_ready::AccountReads;
@@ -72,12 +72,15 @@ fn another_model_hides_the_usage_read_for_the_previous_credential() {
 }
 
 #[test]
-fn a_wide_row_shows_the_usage_then_the_context() {
+fn a_wide_row_shows_session_input_and_cache_hits_before_context() {
     let mut app = app(json!({ "usagePercentage": 40.0 }));
+    app.session.stats.session_prompt_tokens = 35_119_113;
+    app.session.stats.session_cached_tokens = 34_519_488;
+    app.session.stats.session_completion_tokens = 103_136;
 
     let row = bottom_bar_row(&mut app, 120);
 
-    let tail = "   usage ██▍    40% · ctx ▎      23k/600k";
+    let tail = "   used 35.1M 98% · ctx ▎      23k/600k";
     assert!(row.ends_with(tail), "{row:?}");
 }
 
@@ -109,101 +112,37 @@ fn a_compacted_context_reads_unmeasured_but_a_viewed_subagent_its_own() {
 }
 
 #[test]
-fn pay_as_you_go_reads_by_the_gauge_and_a_spent_allowance_reads_full() {
-    let mut payg = app(json!({ "usagePercentage": 40.0, "paygEnabled": true }));
-    let mut billed = app(json!({ "usagePercentage": 104.0, "paygEnabled": true }));
-    let mut spent = app(json!({ "usagePercentage": 100.0, "paygEnabled": false }));
-    let mut nearly = app(json!({ "usagePercentage": 99.7, "paygEnabled": false }));
-    let usage = |app: &mut App| {
-        let row = bottom_bar_row(app, 120);
-        row[row.find("usage").expect("usage")..row.find(" · ctx").expect("ctx")].to_owned()
-    };
-
-    assert_eq!(usage(&mut payg), "usage ██▍    40% · PAYG");
-    assert_eq!(usage(&mut billed), "usage ██████ 104% · PAYG");
-    assert_eq!(usage(&mut spent), "usage ██████ 100%");
-    assert_eq!(usage(&mut nearly), "usage █████▉ 99%");
-    assert!(!bottom_bar_row(&mut spent, 50).contains("paused"));
+fn narrowing_drops_rate_then_usage_and_keeps_context() {
+    let mut app = app(Value::Null);
+    app.session.stats.session_prompt_tokens = 12_300;
+    app.session.stats.session_cached_tokens = 6_150;
+    for unmeasured in [false, true] {
+        app.session.context_unmeasured = unmeasured;
+        let mut row = |width| bottom_bar_row(&mut app, width);
+        assert!(row(120).contains("used 12.3K 50% · ctx"));
+        assert!((20..50).any(|width| row(width).contains("used 12.3K · ctx")));
+        let narrow = row(18);
+        assert!(
+            narrow.contains("ctx") && !narrow.contains("used"),
+            "{narrow:?}"
+        );
+    }
 }
 
 #[test]
-fn narrowing_turns_bars_into_levels_then_drops_their_numbers() {
-    let mut app = app(json!({ "usagePercentage": 40.0 }));
-    let mut row = |width| bottom_bar_row(&mut app, width).trim_end().to_owned();
-
-    // The gauges give way first, context then usage. The model label shrinks and
-    // goes before the cwd loses its path, and the numbers go last.
-    assert!(
-        row(64).ends_with("usage ██▍    40% · ctx ▁ 4%"),
-        "the context gauge becomes a level first: {}",
-        row(64)
-    );
-    assert_eq!(
-        row(58),
-        "/tmp/project · agere-medium-3.5     usage ▃ 40% · ctx ▁ 4%",
-        "the usage bar becomes a level"
-    );
-    assert_eq!(
-        row(53),
-        "…/project ⧉ · agere-medium-3.5 usage ▃ 40% · ctx ▁ 4%",
-        "only then the cwd shortens"
-    );
-    assert_eq!(row(30), "/tmp/project   usage ▃ · ctx ▁");
-}
-
-#[test]
-fn an_unmeasured_context_narrows_like_a_measured_one_and_never_hides() {
-    let mut app = app(json!({ "usagePercentage": 40.0 }));
-    app.session.tokens = (0, 600_000);
-    app.session.context_unmeasured = true;
-    let mut row = |width| bottom_bar_row(&mut app, width).trim_end().to_owned();
-
-    assert_eq!(row(38), "/tmp/project  usage ██▍    40% · ctx –");
-    assert_eq!(row(32), "/tmp/project usage ▃ 40% · ctx –");
-    // Every narrowing step taken, the context still reads.
-    let narrowest = row(24);
-    assert!(narrowest.ends_with(" usage ▃ · ctx –"), "{narrowest:?}");
-}
-
-/// The usage fill's color at `percent`, with or without pay-as-you-go.
-fn usage_fill(percent: f64, payg: bool) -> Option<ratatui::style::Color> {
-    let mut app = app(json!({ "usagePercentage": percent, "paygEnabled": payg }));
-    let buffer = bottom_bar(&mut app, 120);
-    let at = column(&row(&buffer, 0), "usage ") + "usage ".len() as u16;
-    buffer[(at, 0)].style().fg
-}
-
-#[test]
-fn without_pay_as_you_go_the_usage_fill_warns_then_alarms() {
-    assert_eq!(usage_fill(74.0, false), Some(theme::gauge_fill()));
-    assert_eq!(usage_fill(75.0, false), Some(theme::warning()));
-    assert_eq!(usage_fill(90.0, false), Some(theme::error()));
-    assert_eq!(usage_fill(100.0, false), Some(theme::error()));
-}
-
-#[test]
-fn with_pay_as_you_go_the_usage_fill_keeps_its_color() {
-    assert_eq!(usage_fill(95.0, true), Some(theme::gauge_fill()));
-    assert_eq!(usage_fill(120.0, true), Some(theme::gauge_fill()));
-}
-
-#[test]
-fn the_fills_paint_on_their_track_and_the_labels_stay_muted() {
+fn usage_numbers_match_context_numbers_and_context_keeps_its_track() {
     let mut app = app(json!({ "usagePercentage": 95.0 }));
+    app.session.stats.session_prompt_tokens = 1_000_000_000;
+    app.session.stats.session_cached_tokens = 0;
     let buffer = bottom_bar(&mut app, 120);
     let row = row(&buffer, 0);
+    assert!(row.contains("used 1B 0% · ctx"));
     let at = |text: &str| buffer[(column(&row, text), 0)].style();
-    let usage = column(&row, "usage ") + "usage ".len() as u16;
+    assert_eq!(at("used"), at("/tmp/project"));
+    assert_eq!(at("1B"), at("ctx "));
+    assert_eq!(at("0%").fg, Some(theme::error()));
+    assert_eq!(at("1B"), at("23k/600k"));
     let ctx = column(&row, "ctx ") + "ctx ".len() as u16;
-    let style = |x: u16| buffer[(x, 0)].style();
-
-    assert_eq!(style(usage).bg, Some(theme::gauge_track()));
-    assert_eq!(
-        style(ctx).fg,
-        Some(theme::gauge_fill()),
-        "the context never warns"
-    );
-    assert_eq!(style(ctx + 5).bg, Some(theme::gauge_track()), "the track");
-    assert_eq!(at("usage"), at("/tmp/project"));
-    assert_eq!(at("95%"), at("/tmp/project"));
+    assert_eq!(buffer[(ctx, 0)].style().fg, Some(theme::gauge_fill()));
+    assert_eq!(buffer[(ctx + 5, 0)].style().bg, Some(theme::gauge_track()));
 }

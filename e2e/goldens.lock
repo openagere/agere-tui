@@ -173,7 +173,7 @@ context/ctrl_x_over_context 92418a263362
 
 context/rail_chip_over_context 1ace0b305797
 
-context/session_usage e7013cef6eb8
+context/session_usage 77edcf6c9b65
 
 conversation/approval_hides_interrupt_hint c774d4977819
 
@@ -653,17 +653,17 @@ file_mention/vertical_caret_completion f017ea2887ed
 
 footer/copy_path 85e897b281c8
 
-footer/usage_after_model_switch 62596e8cf6dd
+footer/usage_after_model_switch 1c24e18435e7
 
-footer/usage_alarm 3532e1d7e174
+footer/usage_alarm adb511ecca07
 
-footer/usage_gauge 883dae2f7866
+footer/usage_gauge 78b3243636b1
 
-footer/usage_gauge_narrow 4bdd1091c501
+footer/usage_gauge_narrow 88ae6a7e88b2
 
-footer/usage_refresh a666b7675c8f
+footer/usage_refresh 9921aba29406
 
-footer/usage_spent 09a7f200ba7e
+footer/usage_spent 95561edfa059
 
 goal/blocked_reason c774d4977819
 

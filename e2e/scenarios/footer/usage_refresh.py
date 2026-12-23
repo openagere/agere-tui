@@ -1,4 +1,4 @@
-"""A rate-limited turn re-reads the account at once, so the usage gauge can show the allowance ran out."""
+"""A rate limit refreshes account data without adding a quota gauge."""
 
 from __future__ import annotations
 
@@ -16,4 +16,5 @@ timeline: Timeline = [
     turn_failed(code="rate_limit", message="Too many requests"),
     take_snapshot(),
 ]
-screen_contains = ("usage ██▍    40%",)
+screen_contains = ("ctx",)
+screen_excludes = ("usage ",)

@@ -3,7 +3,7 @@
 use unicode_segmentation::UnicodeSegmentation;
 use unicode_width::UnicodeWidthStr;
 
-use super::footer_gauge::{Usage, context_forms, usage_forms};
+use super::footer_gauge::{context_forms, usage_forms};
 
 /// Between the gauges.
 pub const GAUGE_SEP: &str = " · ";
@@ -18,10 +18,10 @@ pub enum Tone {
     Muted,
     /// Plain text color: the copy icon.
     Text,
-    /// A gauge's fill on its track, then the same nearing and at the end of the allowance.
+    /// Context fill on its track.
     Gauge,
-    GaugeWarn,
-    GaugeAlarm,
+    Success,
+    Error,
 }
 
 /// One rendering of a segment: styled parts painted side by side.
@@ -44,9 +44,9 @@ impl Slot {
 }
 
 /// Each step moves one segment to its next narrower form; a segment past its last form is hidden.
-/// The gauges turn from bars to one-cell levels, then lose their numbers, but never hide.
+/// Keep the context level after dropping the rate and input count.
 const LADDER: [Slot; 4] = [Slot::Context, Slot::Usage, Slot::Context, Slot::Usage];
-/// The steps taken before the cwd shortens: the gauges turn into levels.
+/// Steps taken before shortening the path.
 const BEFORE_CWD: usize = 2;
 
 pub struct Inputs<'a> {
@@ -61,7 +61,7 @@ pub struct Inputs<'a> {
     pub tokens: (u64, u64),
     /// No reading since a compaction reset it.
     pub context_unmeasured: bool,
-    pub usage: Option<Usage>,
+    pub usage: (u64, u64),
 }
 
 /// The chosen forms; an empty form or string is hidden.
