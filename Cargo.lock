@@ -21,7 +21,7 @@ dependencies = [
 
 [[package]]
 name = "agere-client"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "agere-protocol",
  "anyhow",
@@ -42,7 +42,7 @@ dependencies = [
 
 [[package]]
 name = "agere-protocol"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "caseless",
  "serde",
@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "agere-tui"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "agere-client",
  "agere-protocol",
@@ -103,7 +103,7 @@ dependencies = [
 
 [[package]]
 name = "agere-tui-core"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "agere-client",
  "agere-protocol",
@@ -113,7 +113,7 @@ dependencies = [
 
 [[package]]
 name = "agere-tui-ui"
-version = "0.0.6"
+version = "0.0.7"
 dependencies = [
  "agere-protocol",
  "agere-tui-core",
