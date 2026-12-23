@@ -170,9 +170,10 @@ fn body(
     if chrome
         && (visible.iter().all(|&(x, symbol)| {
             symbol == EDGE[0]
-                && buf
-                    .cell((x, y))
-                    .is_some_and(|cell| cell.style().fg == theme::md_keyline().fg)
+                && buf.cell((x, y)).is_some_and(|cell| {
+                    let fg = cell.style().fg;
+                    fg == theme::md_keyline().fg || fg == Some(theme::border_blurred())
+                })
         }) || (boxed
             && visible.iter().all(|&(x, symbol)| {
                 symbol == EDGE[0] || (EDGE[1..].contains(&symbol) && fence_glyph(buf, x, y))
