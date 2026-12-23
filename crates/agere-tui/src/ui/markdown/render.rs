@@ -36,7 +36,7 @@ pub(super) fn render_block(b: &Block, width: u16, frame: Frame, out: &mut Out) {
             }
             rule(out);
         }
-        Block::Code(lang, lines) => render_code(lang, lines, width, frame, out),
+        Block::Code(_, lines) => render_code(lines, width, frame, out),
         Block::List { start, items } => render_list(*start, items, (0, 0), width, frame, out),
         Block::Table { headers, rows } => {
             super::table::render_table(headers, rows, frame.body(width), frame.pad, out);
@@ -67,15 +67,9 @@ fn push_wrapped(
 /// A fence body. A standalone widget keeps the `MarkdownFence > Label`
 /// padding (one blank row above and below, two indent columns on truecolor)
 /// and washes the label box in the fence background; the chat tcss zeroes it.
-/// A chat fence sits inside a keyline box, like a table: one rule row above
-/// and below, one rail column either side.
-fn render_code(lang: &str, lines: &[Vec<Span<'static>>], width: u16, frame: Frame, out: &mut Out) {
+/// Chat fences use the highlighted content without a border or language label.
+fn render_code(lines: &[Vec<Span<'static>>], width: u16, frame: Frame, out: &mut Out) {
     let content = frame.body(width);
-    // Below five content columns the box cannot fit its rails and text: bare fence.
-    if frame.profile == Profile::Assistant && content >= 5 {
-        boxed_code(lang, lines, content, frame, out);
-        return;
-    }
     let (wrap, indent, bg) = match frame.profile {
         Profile::Assistant => (content, 0, None),
         Profile::Widget => {
@@ -133,60 +127,6 @@ fn bg_style(bg: Option<ratatui::style::Color>) -> Style {
     match bg {
         Some(bg) => Style::default().bg(bg),
         None => Style::default(),
-    }
-}
-
-/// A chat fence's keyline box: `rule (with the language label), content rows, rule`.
-fn boxed_code(
-    lang: &str,
-    lines: &[Vec<Span<'static>>],
-    content: usize,
-    frame: Frame,
-    out: &mut Out,
-) {
-    let border = Style::default().fg(theme::md_fence_border());
-    let rule = |left: char, label: &str, right: char| {
-        let fill = content.saturating_sub(2 + label.width());
-        Line::from(vec![
-            pad(frame.pad),
-            Span::styled(format!("{left}{label}{}{right}", "─".repeat(fill)), border),
-        ])
-    };
-    let inner = content.saturating_sub(4);
-    let hang = (frame.pad + 2) as u16;
-    out.lines.push(rule('┌', &fence_label(lang, content), '┐'));
-    for line in lines {
-        if line.iter().all(|span| span.content.trim().is_empty()) {
-            out.lines.push(Line::from(vec![
-                pad(frame.pad),
-                Span::styled("│", border),
-                Span::raw(" ".repeat(inner + 2)),
-                Span::styled("│", border),
-            ]));
-            continue;
-        }
-        for (row, gap) in styled_text::wrap_hard_folded(line, inner) {
-            let mut spans = vec![pad(frame.pad), Span::styled("│ ", border)];
-            let mut used = 0;
-            for span in row {
-                used += span.content.width();
-                spans.push(span);
-            }
-            spans.push(pad(inner.saturating_sub(used)));
-            spans.push(Span::styled(" │", border));
-            out.lines
-                .push_folded(Line::from(spans), Fold::hung(gap, hang));
-        }
-    }
-    out.lines.push(rule('└', "", '┘'));
-}
-
-/// `─ lang ` after the top-left corner, dropped when it would crowd the rule.
-fn fence_label(lang: &str, content: usize) -> String {
-    let label = format!("─ {lang} ");
-    match lang.is_empty() || label.width() + 4 > content {
-        true => String::new(),
-        false => label,
     }
 }
 

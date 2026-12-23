@@ -26,10 +26,10 @@ timeline: Timeline = [
     assistant_msg(_ANSWER),
     turn_completed(),
 ]
-screen_contains = ("│ make build",)
+screen_contains = ("make build",)
 screen_rows = {
     10: "   1. Build the binary.",
-    14: "      It lands in the target directory.",
-    15: "      Run it once to warm the cache.",
-    16: "   2. Run the tests.",
+    12: "      It lands in the target directory.",
+    13: "      Run it once to warm the cache.",
+    14: "   2. Run the tests.",
 }

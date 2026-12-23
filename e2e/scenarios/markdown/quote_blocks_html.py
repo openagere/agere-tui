@@ -37,23 +37,23 @@ timeline: Timeline = [
     assistant_msg(_ANSWER),
     turn_completed(),
     # Drag through the whole quote: bar-only gaps copy as blank lines, the fence as its code only.
-    "\x1b[<0;1;12M\x1b[<32;119;23M\x1b[<0;119;23m",
+    "\x1b[<0;1;12M\x1b[<32;119;21M\x1b[<0;119;21m",
 ]
 expected_clipboard = (
     "Before you start:\n\n• back up the config\n• stop the service\n\nmake backup\n\n"
     "Nested note.\n\nSecond nested line."
 )
-screen_contains = ("▌ │ make backup",)
+screen_contains = ("▌ make backup",)
 screen_rows = {
     11: "  ▌ Before you start:",
     12: "  ▌",
     13: "  ▌ • back up the config",
     14: "  ▌ • stop the service",
-    20: "  ▌ ▌ Nested note.",
-    21: "  ▌ ▌",
-    22: "  ▌ ▌ Second nested line.",
-    24: "  <details>",
-    25: "  <summary>Why?</summary>",
-    27: "  Because the migration rewrites it.",
-    29: "  </details>",
+    18: "  ▌ ▌ Nested note.",
+    19: "  ▌ ▌",
+    20: "  ▌ ▌ Second nested line.",
+    22: "  <details>",
+    23: "  <summary>Why?</summary>",
+    25: "  Because the migration rewrites it.",
+    27: "  </details>",
 }

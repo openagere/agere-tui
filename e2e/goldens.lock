@@ -1063,23 +1063,25 @@ markdown/code_link_preview_telemetry 7b3a2be94515
 
 markdown/code_link_preview_telemetry_key 23d6b1afc0be
 
-markdown/code_palette_agere_dark 070f78e964ac
+markdown/code_palette_agere_dark ce6ad7baa4c3
 
-markdown/code_palette_agere_light a81a8eb29617
+markdown/code_palette_agere_light 1708b11cf3c3
 
-markdown/code_palette_ansi_dark 7834bb0ab4ae
+markdown/code_palette_ansi_dark 3723b8397268
 
-markdown/code_palette_ansi_light fc77fc45dd43
+markdown/code_palette_ansi_light f33d3d9f87b9
 
-markdown/code_palette_atom_one_light 892e7dba5770
+markdown/code_palette_atom_one_light bf726b24d059
 
-markdown/code_palette_textual_dark 6324ed19332c
+markdown/code_palette_textual_dark 572479589c2d
 
-markdown/code_palette_textual_light ba19e1509da5
+markdown/code_palette_textual_light a3b0b0cefdcc
 
-markdown/fence_highlight ec59f61bd2b3
+markdown/code_without_border 06d38bd39817
 
-markdown/fence_word_wrap c40bbac2234e
+markdown/fence_highlight a383410636d4
+
+markdown/fence_word_wrap 842402a947e7
 
 markdown/file_link_blocked cf81ce0b5677
 
@@ -1095,9 +1097,9 @@ markdown/list_item_blocks c774d4977819
 
 markdown/long_autolink eadc84a3ee3f
 
-markdown/markdown_render a7bb9d748cf5
+markdown/markdown_render 23837e91d307
 
-markdown/markdown_structures_wrap 88826a3cd502
+markdown/markdown_structures_wrap 398ea21d2904
 
 markdown/markdown_syntax_parity 8e6336871aac
 
@@ -1111,17 +1113,17 @@ markdown/math_layout c774d4977819
 
 markdown/nested_list 9f7ff10ea49a
 
-markdown/palette_agere_dark b68aa777a3cd
+markdown/palette_agere_dark 0e15074c005a
 
-markdown/palette_agere_light 50958fcdf6f7
+markdown/palette_agere_light 415f81a129dd
 
-markdown/palette_ansi_dark eb477d8695b7
+markdown/palette_ansi_dark 2d57ddebae5a
 
-markdown/palette_ansi_light d3ab05eb8251
+markdown/palette_ansi_light d7455f7d8d00
 
-markdown/palette_atom_one_light 546398288f39
+markdown/palette_atom_one_light df448f930a37
 
-markdown/palette_textual_dark 19889a00913c
+markdown/palette_textual_dark df7cbe56fd51
 
 markdown/quote_blocks_html c774d4977819
 
@@ -1795,7 +1797,7 @@ raw/raw_copy_wrapped c774d4977819
 
 raw/raw_off bd0feffa23c3
 
-raw/raw_on d2e35cde480c
+raw/raw_on 32f3bdcdfe06
 
 raw/raw_streaming c774d4977819
 
@@ -2951,7 +2953,7 @@ turn_details/rail_click_step_under_sticky 370431378211
 
 turn_details/running_turn 6c32c9788df9
 
-turn_details/select_inside cfd51d2e438a
+turn_details/select_inside dc7a3238448e
 
 turn_details/setting_off_live c774d4977819
 
@@ -2963,7 +2965,7 @@ turn_details/steer_outside 9b554b1909ef
 
 turn_details/subagent_result_keeps_reply c774d4977819
 
-turn_details/table_cell_inside 2efa848e711c
+turn_details/table_cell_inside 58e6e186d066
 
 turn_details/tool_first_click_answer c774d4977819
 

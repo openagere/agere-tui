@@ -9,8 +9,8 @@ handshake = HANDSHAKE
 env = {"SSH_TTY": "/dev/pts/0"}
 
 _EXPAND = "\x1b[<0;5;11M\x1b[<0;5;11m"
-# On `let` (column 12), in the code block's indented row (SGR 23).
-_CLICK = "\x1b[<0;12;23M\x1b[<0;12;23m"
+# On `let` (column 10), in the code block's indented row (SGR 22).
+_CLICK = "\x1b[<0;10;22M\x1b[<0;10;22m"
 
 timeline: Timeline = [*markdown_turn(), _EXPAND, _CLICK * 3]
 

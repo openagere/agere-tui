@@ -11,8 +11,8 @@ handshake = HANDSHAKE
 env = {"SSH_TTY": "/dev/pts/0"}
 
 _EXPAND = "\x1b[<0;5;11M\x1b[<0;5;11m"
-# Drag from the notes row (SGR 13) to the end of the code block (SGR 24).
-_SELECT = "\x1b[<0;1;13M\x1b[<32;119;24M\x1b[<0;119;24m"
+# Drag from the notes row (SGR 13) to the end of the code block (SGR 23).
+_SELECT = "\x1b[<0;1;13M\x1b[<32;119;23M\x1b[<0;119;23m"
 
 timeline: Timeline = [*markdown_turn(), advance(1100), _EXPAND, _SELECT, take_snapshot()]
 
