@@ -107,7 +107,7 @@ fn copying_keeps_rail_colored_content_inside_a_fence() {
     use ratatui::widgets::Paragraph;
 
     let text = "```rust\nfn main() {\n    │ keep\n}\n```";
-    let lines = markdown::render(&text, WIDTH);
+    let lines = markdown::render(text, WIDTH);
     let area = Rect::new(0, 0, WIDTH, lines.len() as u16);
     let mut buf = Buffer::empty(area);
     for (y, line) in lines.iter().enumerate() {
