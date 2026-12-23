@@ -60,19 +60,37 @@ fn color_of(segment: Segment) -> Color {
 fn draw_usage(app: &App, f: &mut Frame, inner: Rect, page: crate::context_app::UsagePage) {
     use crate::context_app::UsagePage;
     let stats = &app.session.stats;
-    let (title, prompt, cached, completion) = match page {
-        UsagePage::Session => (
+    let child_view = app.subagents.viewed_subagent_id.is_some();
+    let (title, prompt, cached, completion) = if child_view {
+        let Some(child) = app.subagents.viewed_child() else {
+            f.render_widget(
+                Paragraph::new("Usage unavailable.").style(on_bg::text()),
+                inner,
+            );
+            return;
+        };
+        let usage = child.token_usage;
+        (
             "Session",
-            stats.session_prompt_tokens,
-            stats.session_cached_tokens,
-            stats.session_completion_tokens,
-        ),
-        UsagePage::LastTurn => (
-            "Last turn",
-            stats.last_turn_prompt_tokens,
-            stats.last_turn_cached_tokens,
-            stats.last_turn_completion_tokens,
-        ),
+            usage.input_tokens,
+            usage.cached_input_tokens,
+            usage.output_tokens,
+        )
+    } else {
+        match page {
+            UsagePage::Session => (
+                "Session",
+                stats.session_prompt_tokens,
+                stats.session_cached_tokens,
+                stats.session_completion_tokens,
+            ),
+            UsagePage::LastTurn => (
+                "Last turn",
+                stats.last_turn_prompt_tokens,
+                stats.last_turn_cached_tokens,
+                stats.last_turn_completion_tokens,
+            ),
+        }
     };
     let metric = |label: &str, value: String, style| {
         Line::from(vec![
@@ -102,7 +120,7 @@ fn draw_usage(app: &App, f: &mut Frame, inner: Rect, page: crate::context_app::U
         metric("  cache hit rate", rate, green),
         metric("Completion", token_count(completion), text),
     ];
-    if matches!(page, UsagePage::Session) {
+    if !child_view && matches!(page, UsagePage::Session) {
         lines.push(metric("Steps", stats.steps.to_string(), text));
         lines.push(metric(
             "Estimated cost",
@@ -122,7 +140,11 @@ fn draw_usage(app: &App, f: &mut Frame, inner: Rect, page: crate::context_app::U
         inner.x,
         inner.bottom() - 1,
         inner.width,
-        &[(hints::key::LEFT_RIGHT, "switch view"), hints::CLOSE],
+        if child_view {
+            CLOSE_HINTS
+        } else {
+            &[(hints::key::LEFT_RIGHT, "switch view"), hints::CLOSE]
+        },
     );
 }
 

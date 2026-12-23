@@ -146,3 +146,29 @@ fn usage_numbers_match_context_numbers_and_context_keeps_its_track() {
     assert_eq!(buffer[(ctx, 0)].style().fg, Some(theme::gauge_fill()));
     assert_eq!(buffer[(ctx + 5, 0)].style().bg, Some(theme::gauge_track()));
 }
+
+#[test]
+fn usage_follows_the_viewed_child_and_returns_to_main() {
+    let mut app = app(Value::Null);
+    app.session.stats.session_prompt_tokens = 90_000;
+    app.session.stats.session_cached_tokens = 45_000;
+    for (id, input, cached) in [("first", 12_300, 9_840), ("second", 45_600, 22_800)] {
+        let child = serde_json::from_value(json!({
+            "id": id, "name": id, "agentType": "explore", "status": {"type": "idle"},
+            "createdAt": 1, "updatedAt": 1,
+            "tokenUsage": {"inputTokens": input, "cachedInputTokens": cached}
+        }))
+        .unwrap();
+        app.subagents.replace_child_session(child);
+    }
+    for (id, expected) in [
+        (Some("first"), "used 12.3K 80%"),
+        (Some("second"), "used 45.6K 50%"),
+        (None, "used 90K 50%"),
+    ] {
+        app.subagents.viewed_subagent_id = id.map(str::to_owned);
+        assert!(bottom_bar_row(&mut app, 120).contains(expected));
+    }
+    app.subagents.viewed_subagent_id = Some("missing".into());
+    assert!(!bottom_bar_row(&mut app, 120).contains("used "));
+}

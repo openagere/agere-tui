@@ -411,6 +411,8 @@ conversation/subagent_loop_prompt 7a7f2c2eabcb
 
 conversation/subagent_stopped_result 5100d7e960fd
 
+conversation/subagent_usage 9e3f3a5a7819
+
 conversation/subagent_view_complete_history e1bd74262693
 
 conversation/subagent_view_ctrl_c 0e8e55fe50b0

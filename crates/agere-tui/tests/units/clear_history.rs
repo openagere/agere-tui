@@ -100,6 +100,7 @@ fn clearing_adopts_the_replacement_session() {
     app.subagents.main_tokens = app.session.tokens;
     app.session.active_turn_id = Some("turn-1".into());
     app.session.usage_baseline = Some(TokenUsage {
+        cached_input_tokens: 0,
         input_tokens: 1000,
         output_tokens: 500,
         total_tokens: 0,
@@ -114,6 +115,7 @@ fn clearing_adopts_the_replacement_session() {
     assert_eq!(
         app.session.usage_baseline,
         Some(TokenUsage {
+            cached_input_tokens: 0,
             input_tokens: 30,
             output_tokens: 12,
             total_tokens: 42

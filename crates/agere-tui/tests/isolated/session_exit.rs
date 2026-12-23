@@ -25,6 +25,7 @@ fn summary(session_id: Option<&str>, usage: TokenUsage) -> SessionExitSummary {
 fn usage_line_uses_thousands_separators() {
     assert_eq!(
         format_session_usage(TokenUsage {
+            cached_input_tokens: 0,
             input_tokens: 1234567,
             output_tokens: 890,
             total_tokens: 1235457,
@@ -53,6 +54,7 @@ fn resume_lines_carry_richs_sgr_spans() {
             Some(&summary(
                 Some("abcd1234efgh5678"),
                 TokenUsage {
+                    cached_input_tokens: 0,
                     input_tokens: 1000,
                     output_tokens: 250,
                     total_tokens: 1250,
@@ -94,11 +96,13 @@ fn a_short_session_id_stays_whole() {
 fn baseline_delta_clamps_each_component_at_zero() {
     let delta = usage_since_baseline(
         TokenUsage {
+            cached_input_tokens: 0,
             input_tokens: 100,
             output_tokens: 50,
             total_tokens: 150,
         },
         TokenUsage {
+            cached_input_tokens: 0,
             input_tokens: 150,
             output_tokens: 30,
             total_tokens: 180,
@@ -107,6 +111,7 @@ fn baseline_delta_clamps_each_component_at_zero() {
     assert_eq!(
         delta,
         TokenUsage {
+            cached_input_tokens: 0,
             input_tokens: 0,
             output_tokens: 20,
             total_tokens: 20,

@@ -92,10 +92,18 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
         tokens: app.session.tokens,
         context_unmeasured: app.session.context_unmeasured
             && app.subagents.viewed_subagent_id.is_none(),
-        usage: (
-            app.session.stats.session_prompt_tokens,
-            app.session.stats.session_cached_tokens,
-        ),
+        usage: match app.subagents.viewed_subagent_id.as_deref() {
+            Some(_) => app.subagents.viewed_child().map_or((0, 0), |child| {
+                (
+                    child.token_usage.input_tokens,
+                    child.token_usage.cached_input_tokens,
+                )
+            }),
+            None => (
+                app.session.stats.session_prompt_tokens,
+                app.session.stats.session_cached_tokens,
+            ),
+        },
     };
     // The model and mode labels follow the cwd: the widest form whose cwd keeps its minimum wins, else they hide.
     // A viewed child hides them as its input box does: the session's model is not the child's.

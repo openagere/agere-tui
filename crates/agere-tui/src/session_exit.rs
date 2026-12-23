@@ -31,6 +31,7 @@ pub fn current_usage(app: &App) -> TokenUsage {
     let input_tokens = app.session.stats.session_prompt_tokens;
     let output_tokens = app.session.stats.session_completion_tokens;
     TokenUsage {
+        cached_input_tokens: app.session.stats.session_cached_tokens,
         input_tokens,
         output_tokens,
         total_tokens: input_tokens + output_tokens,
@@ -42,6 +43,9 @@ pub fn usage_since_baseline(current: TokenUsage, baseline: TokenUsage) -> TokenU
     let input_tokens = current.input_tokens.saturating_sub(baseline.input_tokens);
     let output_tokens = current.output_tokens.saturating_sub(baseline.output_tokens);
     TokenUsage {
+        cached_input_tokens: current
+            .cached_input_tokens
+            .saturating_sub(baseline.cached_input_tokens),
         input_tokens,
         output_tokens,
         total_tokens: input_tokens + output_tokens,

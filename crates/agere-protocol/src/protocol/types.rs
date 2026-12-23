@@ -745,6 +745,8 @@ pub struct PublicSessionState {
 #[serde(rename_all = "camelCase")]
 pub struct TokenUsage {
     #[serde(default)]
+    pub cached_input_tokens: u64,
+    #[serde(default)]
     pub input_tokens: u64,
     #[serde(default)]
     pub output_tokens: u64,

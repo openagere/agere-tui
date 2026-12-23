@@ -138,6 +138,9 @@ pub fn handle_key(app: &mut App, key: KeyEvent) {
     }
     match key.code {
         KeyCode::Left | KeyCode::Right | KeyCode::Tab | KeyCode::BackTab => {
+            if app.subagents.viewed_subagent_id.is_some() {
+                return;
+            }
             if let Some(page) = &mut app.context_app.usage {
                 *page = match page {
                     UsagePage::Session => UsagePage::LastTurn,
