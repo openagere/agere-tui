@@ -166,13 +166,17 @@ fn body(
     {
         return blank_row(y, content_start + CHROME_WIDTH, x0, x1, copy_blank_rows);
     }
-    // Rule rows and fence box edges are decoration, never selectable text:
-    // dashes, like any rule paints them, plus the box's cornered edges. A
-    // code row quoting either keeps its rails and stays content.
+    // Markdown rules and warning box edges are decoration.
     if chrome
-        && visible.iter().all(|&(x, symbol)| {
-            symbol == EDGE[0] || (EDGE[1..].contains(&symbol) && fence_glyph(buf, x, y))
-        })
+        && (visible.iter().all(|&(x, symbol)| {
+            symbol == EDGE[0]
+                && buf
+                    .cell((x, y))
+                    .is_some_and(|cell| cell.style().fg == theme::md_keyline().fg)
+        }) || (boxed
+            && visible.iter().all(|&(x, symbol)| {
+                symbol == EDGE[0] || (EDGE[1..].contains(&symbol) && fence_glyph(buf, x, y))
+            })))
     {
         return None;
     }
@@ -258,9 +262,9 @@ fn fence_glyph(buf: &Buffer, x: u16, y: u16, boxed: bool) -> bool {
     })
 }
 
-/// The fence color always frames; the warning color only on a row its box glyphs bracket.
+/// Warning colors frame rows bracketed by warning box glyphs.
 fn frame_color(fg: Option<Color>, boxed: bool) -> bool {
-    fg == Some(theme::md_fence_border()) || (boxed && fg == Some(theme::warning()))
+    boxed && fg == Some(theme::warning())
 }
 
 /// A row of the startup Warnings box: it opens and closes on a warning-colored box glyph.

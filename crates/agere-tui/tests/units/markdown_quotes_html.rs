@@ -29,9 +29,7 @@ fn lists_code_and_headings_inside_a_quote_keep_its_bar_across_the_gaps() {
             "  ▌",
             "  ▌ Title",
             "  ▌",
-            "  ▌ ┌────────────────────────────────────────────┐",
-            "  ▌ │ code                                       │",
-            "  ▌ └────────────────────────────────────────────┘",
+            "  ▌ code",
         ]
     );
 }

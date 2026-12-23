@@ -1,4 +1,4 @@
-//! Boxed fence copies: rails and rules are layout; code text copies clean.
+//! Fenced code renders without frames and copies its source text.
 
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
@@ -59,8 +59,8 @@ fn fenced_app(code: &str) -> App {
     app.view.selection_region.end_exclusive = true;
     app.selection.region = Some(Selection {
         owner: RegionId::Main,
-        // From the box's top rule row to its bottom one: both rules drop.
-        anchor: (2, top + 2),
+        // Select the entire code block.
+        anchor: (0, top),
         head: (WIDTH - 2, top + i32::from(height) - 1),
         pending_copy: false,
         edge_scroll: 0,
@@ -72,27 +72,28 @@ fn fenced_app(code: &str) -> App {
 }
 
 #[test]
-fn a_boxed_fence_renders_rails_and_rules() {
+fn a_fence_renders_code_without_a_frame_or_label() {
     let text = format!("```rust\n{CODE}\n```");
     let rows: Vec<String> = markdown::render(&text, WIDTH)
         .iter()
         .map(|line| line.spans.iter().map(|s| s.content.as_ref()).collect())
         .collect();
-    // The message opens with a blank row, the fence with its own top margin.
-    assert!(rows[2].starts_with("  ┌─ rust ─") && rows[2].ends_with('┐'));
-    assert!(rows[3].starts_with("  │ fn main() {") && rows[3].ends_with('│'));
-    assert!(rows[5].starts_with("  │  ") && rows[5].ends_with('│'));
-    assert!(rows.last().unwrap().starts_with("  └"));
+    assert!(rows.iter().any(|row| row == "  fn main() {"));
+    assert!(rows.iter().any(|row| row == "      let value = 1;"));
+    assert!(
+        rows.iter()
+            .all(|row| !row.contains("┌") && !row.contains("rust") && !row.contains("│"))
+    );
 }
 
 #[test]
-fn copying_a_boxed_fence_copies_only_its_code() {
+fn copying_a_fence_copies_only_its_code() {
     assert_eq!(region::extract_document(&fenced_app(CODE)).unwrap(), CODE);
 }
 
 #[test]
 fn copying_a_fence_keeps_code_that_quotes_the_box_glyphs() {
-    // The fence border's color tells chrome from content quoting the glyphs.
+    // Box glyphs inside code are part of the source.
     let code = "┌──────┐\n────────\n│ keep │\n└──────┘";
     assert_eq!(region::extract_document(&fenced_app(code)).unwrap(), code);
 }
@@ -105,7 +106,7 @@ fn copying_keeps_rail_colored_content_inside_a_fence() {
     use ratatui::prelude::Widget;
     use ratatui::widgets::Paragraph;
 
-    let text = format!("```rust\n{CODE}\n```");
+    let text = "```rust\nfn main() {\n    │ keep\n}\n```";
     let lines = markdown::render(&text, WIDTH);
     let area = Rect::new(0, 0, WIDTH, lines.len() as u16);
     let mut buf = Buffer::empty(area);
@@ -119,10 +120,13 @@ fn copying_keeps_rail_colored_content_inside_a_fence() {
             &mut buf,
         );
     }
-    // A `│` mid-code painted in the border color: the collision case.
-    buf.cell_mut((8, 4))
+    // A content rail painted in the former border color remains selectable.
+    let rail = (0..area.height)
+        .flat_map(|y| (0..area.width).map(move |x| (x, y)))
+        .find(|&at| buf.cell(at).is_some_and(|cell| cell.symbol() == "│"))
+        .unwrap();
+    buf.cell_mut(rail)
         .unwrap()
-        .set_symbol("│")
         .set_style(ratatui::style::Style::default().fg(theme::md_fence_border()));
     let mut app = App::default();
     app.view.selection_region.area = area;
@@ -137,7 +141,7 @@ fn copying_keeps_rail_colored_content_inside_a_fence() {
         text: String::new(),
     });
     let copied = region::extract(&buf, &region::spans(&app, &buf, area));
-    // The content rail copies; the box's rails do not.
+    // The content rail copies even when its color matches the former border.
     assert_eq!(copied.matches('│').count(), 1);
     assert!(copied.contains("fn main() {"));
 }
@@ -213,18 +217,25 @@ fn copying_a_warning_row_keeps_its_box_glyphs() {
 }
 
 #[test]
-fn a_bare_or_cramped_fence_drops_the_language_label() {
-    let top = |text: &str, width: u16| -> String {
-        let rows = markdown::render(text, width);
-        rows[2].spans.iter().map(|s| s.content.as_ref()).collect()
-    };
-    assert!(top("```\nx\n```", WIDTH).starts_with("  ┌──"));
-    assert!(top("```typescript\nx\n```", 16).starts_with("  ┌──"));
+fn bare_and_labelled_fences_render_without_labels_at_any_width() {
+    for width in [16, WIDTH] {
+        for text in ["```\nx\n```", "```typescript\nx\n```"] {
+            let rows: Vec<String> = markdown::render(text, width)
+                .iter()
+                .map(|line| line.spans.iter().map(|s| s.content.as_ref()).collect())
+                .collect();
+            assert!(rows.iter().any(|row| row == "  x"));
+            assert!(
+                rows.iter()
+                    .all(|row| !row.contains("typescript") && !row.contains('┌'))
+            );
+        }
+    }
 }
 
 #[test]
 fn a_narrow_fence_renders_bare() {
-    // Below five content columns the box cannot fit its rails and text.
+    // Narrow code still wraps without adding a frame.
     let rows: Vec<String> = markdown::render("```rust\nlet x = 1;\n```", 6)
         .iter()
         .map(|line| line.spans.iter().map(|s| s.content.as_ref()).collect())
