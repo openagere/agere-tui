@@ -50,4 +50,4 @@ timeline: Timeline = [
 ]
 
 # The panel keeps its column and the rail keeps its plan item while the question app owns the input box.
-screen_contains = ("Todos · 1/3 done", "Which database should we use", "≡ 1/3")
+screen_contains = ("Todos · 1/3 done", "Which database should we use", "● 1/3")

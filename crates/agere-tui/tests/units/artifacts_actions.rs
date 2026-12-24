@@ -267,7 +267,7 @@ async fn clicking_the_rail_chip_opens_the_list_in_the_composer_place() {
     let rows = crate::support::rows(&after);
     let title = rows
         .iter()
-        .position(|line| line.contains("┌─ Pull Requests 1 "))
+        .position(|line| line.contains("╭─ Pull Requests 1 "))
         .expect("the PR window");
-    assert!(title > usize::from(rail_y) && rows[title + 1].contains("● #1"));
+    assert!(title > usize::from(app.rail.area.y) && rows[title + 1].contains("● #1"));
 }

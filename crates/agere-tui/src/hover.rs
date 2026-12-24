@@ -154,7 +154,7 @@ fn option(app: &mut App, target: MouseTarget, at: (u16, u16)) -> Option<Hover> {
         _ => mouse::option_list(app, target)?,
     };
     let option = list.index_at(at)?;
-    let own = option == list.selected() || target == MouseTarget::SubagentList;
+    let own = option == list.selected();
     let look = if own { Look::Own } else { Look::Tint };
     hover(look, list.rows_of(option))
 }

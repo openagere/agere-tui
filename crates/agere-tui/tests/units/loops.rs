@@ -165,11 +165,11 @@ fn the_loops_chip_is_the_first_to_shrink_then_to_drop() {
         }]);
     let rail =
         |app: &mut App, width: u16| crate::support::row(&crate::support::rail(app, width), 0);
-    assert!(rail(&mut app, 40).contains("◷ loop in 5m · ≡ 0/1"));
-    assert!(rail(&mut app, 16).contains("◷ 5m · ≡ 0/1"));
+    assert!(rail(&mut app, 40).contains("◷ loop in 5m · ● 0/1"));
+    assert!(rail(&mut app, 16).contains("◷ 5m · ● 0/1"));
     let narrow = rail(&mut app, 10);
     assert!(
-        narrow.contains("≡ 0/1") && !narrow.contains('◷'),
+        narrow.contains("● 0/1") && !narrow.contains('◷'),
         "{narrow:?}"
     );
 }
@@ -705,7 +705,7 @@ fn the_box_fits_the_longest_instructions_and_keeps_that_height() {
     let blank = |screen: &str| {
         screen
             .lines()
-            .skip_while(|row| !row.contains('─') || row.contains('┌'))
+            .skip_while(|row| !row.contains('─') || row.contains('╭'))
             .take_while(|row| !row.contains("navigate"))
             .filter(|row| row.trim_matches(['│', ' ']).is_empty())
             .count()
@@ -719,8 +719,8 @@ fn the_box_fits_the_longest_instructions_and_keeps_that_height() {
     let second = screen(&mut app, 80);
     assert!(second.contains("Three."), "{second}");
     assert_eq!(
-        first.lines().position(|row| row.contains('┌')),
-        second.lines().position(|row| row.contains('┌')),
+        first.lines().position(|row| row.contains('╭')),
+        second.lines().position(|row| row.contains('╭')),
         "{second}"
     );
 }

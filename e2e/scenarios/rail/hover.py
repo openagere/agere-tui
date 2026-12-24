@@ -12,4 +12,4 @@ _HOVER_GOAL = "\x1b[<35;106;36M"
 
 timeline: Timeline = [*SETUP, _HOVER_GOAL, take_snapshot()]
 
-screen_contains = ("◐ 1 agent · ▪ 2 tasks · ▶ goal 4m · ≡ 1/3",)
+screen_contains = ("● 1 agent · ● 2 tasks · ● goal 4m · ● 1/3",)

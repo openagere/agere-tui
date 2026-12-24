@@ -47,4 +47,4 @@ timeline: Timeline = [
     take_snapshot(),
 ]
 
-screen_contains = ("✓ goal · ≡ 0/1",)
+screen_contains = ("✓ goal · ● 0/1",)

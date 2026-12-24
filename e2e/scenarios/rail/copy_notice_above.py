@@ -21,5 +21,5 @@ timeline: Timeline = [
     take_snapshot("after_copy"),
 ]
 expected_clipboard = "draft"
-screen_contains = ("◐ 1 agent · ▪ 2 tasks · ▶ goal 4m · ≡ 1/3",)
+screen_contains = ("● 1 agent · ● 2 tasks · ● goal 4m · ● 1/3",)
 screen_excludes = ("Copied",)

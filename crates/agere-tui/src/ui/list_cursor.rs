@@ -18,6 +18,11 @@ pub(crate) fn style() -> Style {
         .add_modifier(Modifier::BOLD)
 }
 
+/// Block-cursor `(fg, bg)` colors for widgets blending over the highlight bar.
+pub(crate) fn colors() -> (Color, Color) {
+    (theme::block_cursor_fg(), theme::block_cursor_bg())
+}
+
 /// A text field's caret on the bar: the bar colors reversed, so its row stays a bar.
 pub(crate) fn caret() -> Style {
     style().add_modifier(Modifier::REVERSED)

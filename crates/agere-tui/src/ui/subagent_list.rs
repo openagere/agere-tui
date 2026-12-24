@@ -5,13 +5,11 @@ use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
-use super::{list_cursor, scrollbar, theme};
-use crate::app::App;
+use super::{list_cursor, pulse, scrollbar, theme};
+use crate::app::{App, Status};
 use crate::mouse;
-use crate::server::PublicChildSession;
-use crate::subagents::{
-    MAIN_SESSION_ID, MAX_ROWS, StatusTone, display_name, status_label, status_tone,
-};
+use crate::server::{PublicChildSession, SessionStatus};
+use crate::subagents::{MAIN_SESSION_ID, MAX_ROWS, display_name, status_label};
 
 /// List height: the Main row and the children, up to one page; the rail window frames it.
 pub fn height(app: &App) -> u16 {
@@ -36,8 +34,9 @@ fn open(app: &App) -> bool {
 struct Rows {
     highlighted: usize,
     selected: Option<String>,
-    mouse: Option<String>,
     focused: bool,
+    pulse_frame: usize,
+    main_running: bool,
     children: Vec<PublicChildSession>,
 }
 
@@ -47,17 +46,15 @@ impl Rows {
         Self {
             highlighted: list.options.selected(),
             selected: list.selected_session_id.clone(),
-            mouse: list.mouse_session_id.clone(),
             focused: list.focused,
+            pulse_frame: app.view.pulse_frame,
+            main_running: matches!(app.session.status, Status::Generating { .. }),
             children: list.rows.clone(),
         }
     }
 
-    /// The mouse row wins, else the highlight while focused.
+    /// Primary cursor bar stays locked on the keyboard-selected row; hover only tints.
     fn marker_id(&self) -> Option<String> {
-        if let Some(mouse) = &self.mouse {
-            return Some(mouse.clone());
-        }
         self.focused
             .then(|| self.row_id(self.highlighted))
             .flatten()
@@ -123,8 +120,14 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
 /// The main row: bold `Main conversation`, current while in main chat.
 fn main_row(rows: &Rows, marked: bool) -> Line<'static> {
     let style = row_style(marked);
+    let status = if rows.main_running {
+        SessionStatus::Running
+    } else {
+        SessionStatus::Idle
+    };
     Line::from(vec![
         current_marker(rows.selected.is_none(), marked),
+        status_dot(status, rows.pulse_frame, style, marked),
         Span::styled("Main conversation", style.add_modifier(Modifier::BOLD)),
     ])
 }
@@ -138,15 +141,39 @@ fn current_marker(current: bool, marked: bool) -> Span<'static> {
     Span::styled(list_cursor::marker(current), style)
 }
 
+/// Leading 2-column status dot: breathing green ● while running, static semantic markers otherwise.
+fn status_dot(
+    status: SessionStatus,
+    pulse_frame: usize,
+    style: Style,
+    marked: bool,
+) -> Span<'static> {
+    let muted = match marked {
+        true => list_cursor::styles(true).1,
+        false => theme::muted_style(),
+    };
+    match status {
+        SessionStatus::Running => Span::styled(
+            format!("{} ", pulse::GLYPH),
+            pulse::row_breathing(pulse_frame, theme::success(), marked),
+        ),
+        SessionStatus::Blocked => Span::styled("● ", list_cursor::accent(style, theme::warning())),
+        SessionStatus::Failed => Span::styled("✕ ", list_cursor::accent(style, theme::error())),
+        SessionStatus::Idle | SessionStatus::Archived | SessionStatus::Unknown => {
+            Span::styled("○ ", muted)
+        }
+    }
+}
+
 /// A child row: `AgentType (name) [status] · model · N tokens` when a model is declared.
 fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'static> {
     let current = rows.selected.as_deref() == Some(session.id.as_str());
     let style = row_style(marked);
-    let status_color = match status_tone(session.status) {
-        StatusTone::Success => theme::success(),
-        StatusTone::Warning => theme::warning(),
-        StatusTone::Error => theme::error(),
-        StatusTone::Muted => theme::muted(),
+    let status_color = match crate::subagents::status_tone(session.status) {
+        crate::subagents::StatusTone::Success => theme::success(),
+        crate::subagents::StatusTone::Warning => theme::warning(),
+        crate::subagents::StatusTone::Error => theme::error(),
+        crate::subagents::StatusTone::Muted => theme::muted(),
     };
     let muted = match marked {
         true => list_cursor::styles(true).1,
@@ -154,6 +181,7 @@ fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'s
     };
     let mut spans = vec![
         current_marker(current, marked),
+        status_dot(session.status, rows.pulse_frame, style, marked),
         Span::styled(
             display_name(&session.agent_type),
             style.add_modifier(Modifier::BOLD),
@@ -177,7 +205,7 @@ fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'s
     Line::from(spans)
 }
 
-/// A row's text: the list-cursor bar under keyboard focus or the mouse, plain otherwise.
+/// A row's text: the list-cursor bar under keyboard focus, plain otherwise.
 fn row_style(marked: bool) -> Style {
     match marked {
         true => list_cursor::style(),

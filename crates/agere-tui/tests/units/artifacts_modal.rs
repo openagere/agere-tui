@@ -77,12 +77,12 @@ async fn rows_show_the_number_title_and_state_only() {
         pr(2, 11, checks(&["build", "lint"])),
     ]);
     let lines = screen(&mut app, 30);
-    let title = row_of(&lines, "┌─ Pull Requests 2 ");
+    let title = row_of(&lines, "╭─ Pull Requests 2 ");
     assert_eq!(row_of(&lines, "● #2  Title 2  open"), title + 1);
     assert_eq!(row_of(&lines, "● #1  Title 1  open"), title + 2);
     assert_eq!(
         row_of(&lines, "Esc close"),
-        title + 3,
+        title + 6,
         "two rows plus borders"
     );
     let shown = |text: &str| lines.iter().any(|line| line.contains(text));

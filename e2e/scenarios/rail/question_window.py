@@ -10,5 +10,5 @@ __all__ = ["env", "handshake"]
 
 timeline: Timeline = [*ASKED, CTRL_X, "t"]
 
-screen_contains = ("Todo 1/3", "▶ Run the parity suite")
+screen_contains = ("Todo 1/3", "● Run the parity suite")
 screen_excludes = (QUESTION,)

@@ -4,7 +4,7 @@ use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Clear};
+use ratatui::widgets::{Block, BorderType, Borders, Clear};
 
 use super::{scrollbar, theme};
 use crate::app::App;
@@ -121,6 +121,7 @@ fn paint(
     );
     let block = Block::default()
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(theme::on_bg::border())
         .title(Line::from(title));
     let visible = area.height.saturating_sub(2) as usize;

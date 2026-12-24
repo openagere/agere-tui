@@ -11,5 +11,5 @@ _CLICK_TODO = "\x1b[<0;117;30M\x1b[<0;117;30m"
 
 timeline: Timeline = [*ASKED, _CLICK_TODO]
 
-screen_contains = ("Todo 1/3", "▶ Run the parity suite")
+screen_contains = ("Todo 1/3", "● Run the parity suite")
 screen_excludes = (QUESTION,)

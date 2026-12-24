@@ -484,6 +484,8 @@ mod plugins_detail;
 mod plugins_toggle;
 #[path = "units/pointer_shape.rs"]
 mod pointer_shape;
+#[path = "units/popup_polish.rs"]
+mod popup_polish;
 #[path = "units/provider_auth.rs"]
 mod provider_auth;
 #[path = "units/provider_key.rs"]

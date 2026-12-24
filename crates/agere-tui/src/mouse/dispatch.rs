@@ -70,7 +70,7 @@ pub(super) fn dispatch(
         }
         // A click highlights a task and a click on the highlight shows its output; stopping one takes `s`.
         MouseTarget::TasksPanel => {
-            if app.tasks_panel.list.confirmed(event).is_some() {
+            if rail_confirmed(app, event, |app| &mut app.tasks_panel.list) {
                 crate::tasks_panel::show_output(app, client);
             }
         }
@@ -107,7 +107,7 @@ pub(super) fn dispatch(
             }
         }
         MouseTarget::ArtifactsModal => {
-            if confirmed(app, event, |app| &mut app.artifacts_modal.list) {
+            if rail_confirmed(app, event, |app| &mut app.artifacts_modal.list) {
                 artifacts_modal::select(app);
             }
         }
@@ -272,6 +272,16 @@ fn confirmed(
     matches!(click, Some(Click::Confirm(_)))
 }
 
+/// A click on the highlighted option of a multi-action rail-window list.
+fn rail_confirmed(
+    app: &mut App,
+    event: MouseEvent,
+    list: fn(&mut App) -> &mut OptionList<MultiAction>,
+) -> bool {
+    let click = option_gesture(app, event, RegionId::RailWindow, list);
+    matches!(click, Some(Click::Confirm(_)))
+}
+
 /// Drags select text; a press, and a release on the pressed cell, also click.
 fn bottom_app_event(app: &mut App, event: MouseEvent, click: impl FnOnce(&mut App, MouseEvent)) {
     let at = (event.column, event.row);
@@ -292,7 +302,7 @@ fn bottom_app_event(app: &mut App, event: MouseEvent, click: impl FnOnce(&mut Ap
     }
 }
 
-/// The subagent list: hover moves the marker and a click selects the row.
+/// The subagent list: hover freezes order (tint only), and a click selects the row with drift tolerance.
 fn subagent_list_event(app: &mut App, event: MouseEvent) {
     let index = app
         .subagents
@@ -315,7 +325,9 @@ fn subagent_list_event(app: &mut App, event: MouseEvent) {
         }
         _ => {}
     }
-    if let Some(index) = app.subagents.list.options.mouse(event) {
+    if let Some(index) = option_gesture(app, event, RegionId::RailWindow, |app| {
+        &mut app.subagents.list.options
+    }) {
         let session_id = crate::subagents::list::session_id_at(app, index);
         crate::subagents::select(app, session_id);
     }

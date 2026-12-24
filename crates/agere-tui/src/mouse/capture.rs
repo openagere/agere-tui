@@ -30,6 +30,8 @@ pub(crate) fn cancel_capture(app: &mut App, keep_selection: bool) {
                 | MouseTarget::ModePicker
                 | MouseTarget::LogLevelPicker
                 | MouseTarget::ArtifactsModal
+                | MouseTarget::TasksPanel
+                | MouseTarget::SubagentList
                 | MouseTarget::TranscriptSearch
                 | MouseTarget::Loops
                 | MouseTarget::GoalConfirm

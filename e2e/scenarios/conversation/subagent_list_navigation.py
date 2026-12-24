@@ -15,7 +15,7 @@ _TASK = "find the grouping code"
 screen_contains = (
     "Main conversation",
     "Explore (Explore 1) [running] · 2.5k tokens",
-    "› Main conversation",
+    "› ○ Main conversation",
 )
 
 timeline: Timeline = [

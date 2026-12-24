@@ -133,6 +133,7 @@ fn close_text(app: &mut App) {
         crate::transcript_search::restore_snapshot(app);
     }
     app.rail.window = None;
+    app.rail.locked_rows = 0;
     app.tasks_panel.close_output();
     app.transcript_search.search.focused = false;
     crate::selection::clear_region(app, crate::selection::RegionId::RailWindow);

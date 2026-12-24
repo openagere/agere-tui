@@ -9,4 +9,4 @@ __all__ = ["handshake"]
 
 timeline: Timeline = [*SETUP, CTRL_X, "t"]
 
-screen_contains = ("Todo 1/3", "▶ Run the parity suite", "▶ goal 4m · ≡ 1/3")
+screen_contains = ("Todo 1/3", "● Run the parity suite", "● goal 4m · ● 1/3")

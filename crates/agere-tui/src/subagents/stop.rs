@@ -95,11 +95,9 @@ pub fn failed(app: &mut App, turns: &[(String, String)], id: &str, message: &str
     super::anchor(app);
 }
 
-/// The row the bar marks: the hovered row, else the highlighted one.
+/// The row the bar marks: the highlighted one (hover never steals it).
 fn target(app: &App) -> Option<String> {
-    let list = &app.subagents.list;
-    let marked = list.mouse_session_id.clone();
-    marked.or_else(|| session_id_at(app, list.options.selected()))
+    session_id_at(app, app.subagents.list.options.selected())
 }
 
 /// Remember `turns` as asked to stop, dropping turns no child still runs.

@@ -41,20 +41,21 @@ pub fn hints(app: &App) -> Vec<Hint> {
     hints
 }
 
-/// One row per artifact in `content`, the highlighted one on the list-cursor bar, a scrollbar on overflow.
-pub fn draw_rows(app: &mut App, f: &mut Frame, content: Rect) {
+/// One row per artifact in `content`, the highlighted one on the list-cursor bar across `inner`, a scrollbar on overflow.
+pub fn draw_rows(app: &mut App, f: &mut Frame, inner: Rect, content: Rect) {
     let total = option_count(app);
-    let scrolls = total > usize::from(content.height);
+    let scrolls = total > usize::from(inner.height);
     let options = Rect {
-        width: content.width.saturating_sub(if scrolls { 2 } else { 0 }),
-        ..content
+        width: inner.width.saturating_sub(if scrolls { 2 } else { 0 }),
+        ..inner
     };
     app.artifacts_modal.list_area = options;
     let offset = app.artifacts_modal.list.layout_rows(total, options);
     let target = crate::mouse::MouseTarget::ArtifactsModal;
-    crate::mouse::register_region(app, content, target);
+    crate::mouse::register_region(app, inner, target);
     let prs: Vec<_> = app.session.artifacts.iter().collect();
-    let columns = Columns::fit(&prs, options.width.into());
+    let text_w = content.width.saturating_sub(u16::from(scrolls));
+    let columns = Columns::fit(&prs, text_w.into());
     let selected = app.artifacts_modal.list.selected();
     for (row, i) in (offset..total).take(options.height.into()).enumerate() {
         let row = Rect {
@@ -66,8 +67,8 @@ pub fn draw_rows(app: &mut App, f: &mut Frame, content: Rect) {
             list_cursor::paint(f, row);
         }
         let line = Line::from(pr_row::spans(prs[i], columns, i == selected));
-        f.buffer_mut().set_line(row.x, row.y, &line, row.width);
+        f.buffer_mut().set_line(content.x, row.y, &line, text_w);
     }
-    let x = content.right().saturating_sub(1);
-    scrollbar::column(app, f, target, x, content, total, offset);
+    let x = inner.right().saturating_sub(1);
+    scrollbar::column(app, f, target, x, inner, total, offset);
 }

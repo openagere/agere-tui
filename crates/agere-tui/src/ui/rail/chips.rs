@@ -7,7 +7,8 @@ use crate::app::App;
 use crate::goal::format;
 use crate::rail::{self, Item};
 use crate::server::GoalStatus;
-use crate::ui::{goal_row, pr_row, theme};
+use crate::todo_tracker::TodoStatus;
+use crate::ui::{goal_row, pr_row, pulse, theme};
 
 /// An item's glyph, the glyph's style, and the text after it: `count noun` with the noun muted, or the count alone when compact.
 pub(super) fn content(
@@ -21,25 +22,59 @@ pub(super) fn content(
             let (running, listed) = rail::agent_counts(app);
             let (glyph, style, count) = match running {
                 0 => ("○", theme::muted_style(), listed),
-                _ => (spinner(app), theme::text(theme::primary()), running),
+                _ => (
+                    pulse::GLYPH,
+                    pulse::breathing(
+                        app.view.pulse_frame,
+                        theme::success(),
+                        theme::background(),
+                        false,
+                    ),
+                    running,
+                ),
             };
             (glyph, style, counted(count, "agent", compact, fg()))
         }
         Item::Tasks => (
-            "▪",
-            theme::text(theme::text_accent()),
+            pulse::GLYPH,
+            pulse::breathing(
+                app.view.pulse_frame,
+                theme::text_accent(),
+                theme::background(),
+                false,
+            ),
             counted(app.session.background_tasks.len(), "task", compact, fg()),
         ),
         Item::Prs => prs(app, compact),
         Item::Goal => goal(app, compact),
-        Item::Plan => (
-            "≡",
-            theme::dim(theme::muted()),
-            vec![Span::styled(
-                crate::todo_tracker::progress_label(app.todo_tracker.todos()),
-                fg(),
-            )],
-        ),
+        Item::Plan => {
+            let active = app
+                .todo_tracker
+                .todos()
+                .iter()
+                .any(|todo| todo.status == TodoStatus::InProgress);
+            let (glyph, style) = if active {
+                (
+                    pulse::GLYPH,
+                    pulse::breathing(
+                        app.view.pulse_frame,
+                        theme::warning(),
+                        theme::background(),
+                        false,
+                    ),
+                )
+            } else {
+                ("≡", theme::dim(theme::muted()))
+            };
+            (
+                glyph,
+                style,
+                vec![Span::styled(
+                    crate::todo_tracker::progress_label(app.todo_tracker.todos()),
+                    fg(),
+                )],
+            )
+        }
         Item::Search => search(compact),
     }
 }
@@ -69,17 +104,6 @@ fn next_loop(app: &App, compact: bool) -> (&'static str, Style, Vec<Span<'static
     };
     rest.push(Span::styled(when, fg()));
     ("◷", theme::muted_style(), rest)
-}
-
-/// The running-subagents glyph: a quarter-turn every 250ms while a turn runs, else still.
-fn spinner(app: &App) -> &'static str {
-    const FRAMES: [&str; 4] = ["◐", "◓", "◑", "◒"];
-    match app.session.status {
-        crate::app::Status::Generating { since } => {
-            FRAMES[(crate::clock::since(since).as_millis() / 250 % 4) as usize]
-        }
-        _ => FRAMES[0],
-    }
 }
 
 /// `● PR #123` with its state dot and a red `✗` when it needs action, or `● 2 PRs` counting every PR its window lists; unseen ones stand out until the list opens.
@@ -120,13 +144,25 @@ fn prs(app: &App, compact: bool) -> (&'static str, Style, Vec<Span<'static>>) {
     ("●", dot, rest)
 }
 
-/// `▶ goal 4m` while it runs, `‖ goal paused` once it stops, `✓ goal` when done; compact keeps the glyph and a running goal's time.
+/// `● goal 4m` while it runs, `‖ goal paused` once it stops, `✓ goal` when done; compact keeps the glyph and a running goal's time.
 fn goal(app: &App, compact: bool) -> (&'static str, Style, Vec<Span<'static>>) {
     let Some(goal) = &app.goal.goal else {
         return ("▶", Style::default(), Vec::new());
     };
-    let (glyph, glyph_style) = goal_row::icon(goal.status);
     let active = goal.status == GoalStatus::Active;
+    let (glyph, glyph_style) = if active {
+        (
+            pulse::GLYPH,
+            pulse::breathing(
+                app.view.pulse_frame,
+                theme::primary(),
+                theme::background(),
+                false,
+            ),
+        )
+    } else {
+        goal_row::icon(goal.status)
+    };
     let detail = match goal.status {
         GoalStatus::Active => format::duration(goal.time_used_seconds),
         GoalStatus::Complete => String::new(),

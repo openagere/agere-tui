@@ -194,26 +194,26 @@ fn esc_or_a_typed_key_hands_focus_back_to_the_prompt() {
 fn a_narrow_row_shrinks_chips_from_the_left_before_dropping_any() {
     let mut app = with_items(true);
     let full = crate::support::row(&crate::support::rail(&mut app, 80), 0);
-    assert!(full.contains("◐ 1 agent · ▶ goal 4m · ≡ 0/1"), "{full:?}");
+    assert!(full.contains("● 1 agent · ● goal 4m · ● 0/1"), "{full:?}");
 
     let first_short = crate::support::row(&crate::support::rail(&mut app, 26), 0);
     assert!(
-        first_short.contains("◐ 1 · ▶ goal 4m · ≡ 0/1"),
+        first_short.contains("● 1 · ● goal 4m · ● 0/1"),
         "{first_short:?}"
     );
     let all_short = crate::support::row(&crate::support::rail(&mut app, 21), 0);
-    assert!(all_short.contains("◐ 1 · ▶ 4m · ≡ 0/1"), "{all_short:?}");
+    assert!(all_short.contains("● 1 · ● 4m · ● 0/1"), "{all_short:?}");
 }
 
 #[test]
 fn a_narrow_row_drops_other_chips_before_subagents_and_prs() {
     let mut app = with_items(true);
     let no_goal = crate::support::row(&crate::support::rail(&mut app, 15), 0);
-    assert!(no_goal.contains("◐ 1 · ≡ 0/1"), "{no_goal:?}");
+    assert!(no_goal.contains("● 1 · ● 0/1"), "{no_goal:?}");
 
     let agents_only = crate::support::row(&crate::support::rail(&mut app, 8), 0);
-    assert!(agents_only.contains("◐ 1"), "{agents_only:?}");
-    assert!(!agents_only.contains('≡'), "{agents_only:?}");
+    assert!(agents_only.contains("● 1"), "{agents_only:?}");
+    assert!(!agents_only.contains("0/1"), "{agents_only:?}");
 }
 
 #[test]
@@ -226,9 +226,9 @@ fn a_long_loading_line_wraps_to_keep_the_subagents_on_the_rail() {
         .loading
         .set_label("Reading every file of a very large repository");
     let width = agere_tui::ui::rail::width_beside(&app, 70, 0);
-    assert_eq!(width, "  ◐ 1 ".chars().count() as u16);
+    assert_eq!(width, "  ● 1 ".chars().count() as u16);
     let rail = crate::support::row(&crate::support::rail(&mut app, width), 0);
-    assert!(rail.contains("◐ 1"), "{rail:?}");
+    assert!(rail.contains("● 1"), "{rail:?}");
 }
 
 #[test]

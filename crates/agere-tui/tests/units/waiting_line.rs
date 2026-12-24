@@ -121,16 +121,16 @@ fn a_narrow_waiting_line_shortens_its_label_then_drops_its_hints_then_its_timer_
         (
             104,
             "1 background task ⠄⠄⠄ (0s Esc/Ctrl+C to interrupt)",
-            "◐ 1 agent · ▪ 1 task",
+            "● 1 agent · ● 1 task",
         ),
         (
             80,
             "Waiting ⠄⠄⠄ (0s Esc/Ctrl+C to interrupt)",
-            "◐ 1 agent · ▪ 1 task",
+            "● 1 agent · ● 1 task",
         ),
-        (44, "Waiting ⠄⠄⠄ (0s)", "◐ 1 agent · ▪ 1 task"),
-        (36, "Waiting ⠄⠄⠄", "◐ 1 agent · ▪ 1 task"),
-        (25, "Waiting ⠄⠄⠄", "◐ 1 · ▪ 1"),
+        (44, "Waiting ⠄⠄⠄ (0s)", "● 1 agent · ● 1 task"),
+        (36, "Waiting ⠄⠄⠄", "● 1 agent · ● 1 task"),
+        (25, "Waiting ⠄⠄⠄", "● 1 · ● 1"),
     ];
     for (width, line, rail) in cases {
         let mut app = waiting();

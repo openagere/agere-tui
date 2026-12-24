@@ -2,12 +2,12 @@
 
 use ratatui::Frame;
 use ratatui::layout::Rect;
-use ratatui::style::{Modifier, Style};
+use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Padding, Paragraph};
+use ratatui::widgets::{Block, BorderType, Borders, Padding, Paragraph};
 
 use super::super::mouse::{self, MouseTarget};
-use super::theme;
+use super::{pulse, theme};
 use crate::app::App;
 use crate::hints;
 use crate::todo_tracker::{self, TodoItem, TodoStatus};
@@ -43,6 +43,7 @@ pub fn draw_sidebar(app: &mut App, f: &mut Frame, area: Rect) {
     let title = format!(" Todos · {} done ", todo_tracker::progress_label(&todos));
     let block = Block::default()
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(theme::text(theme::primary()))
         .style(Style::default().bg(theme::surface()))
         .title(Span::styled(
@@ -65,7 +66,7 @@ pub fn draw_sidebar(app: &mut App, f: &mut Frame, area: Rect) {
         height: inner.bottom() - list_area.bottom(),
         ..inner
     };
-    let rows = sidebar_rows(&todos, list_area.width as usize);
+    let rows = sidebar_rows(&todos, list_area.width as usize, app.view.pulse_frame);
     let max_scroll = rows.len().saturating_sub(list_area.height as usize);
     app.todo_sidebar.scroll = app.todo_sidebar.scroll.min(max_scroll);
     let visible: Vec<Line> = rows
@@ -81,7 +82,7 @@ pub fn draw_sidebar(app: &mut App, f: &mut Frame, area: Rect) {
 }
 
 /// Sidebar items grouped in order: in-progress, pending, completed, cancelled.
-fn sidebar_rows(todos: &[TodoItem], width: usize) -> Vec<Line<'static>> {
+fn sidebar_rows(todos: &[TodoItem], width: usize, pulse_frame: usize) -> Vec<Line<'static>> {
     if todos.is_empty() {
         return vec![Line::from(Span::styled("No todos", theme::muted_style()))];
     }
@@ -94,9 +95,10 @@ fn sidebar_rows(todos: &[TodoItem], width: usize) -> Vec<Line<'static>> {
     ] {
         ordered.extend(todos.iter().filter(|todo| todo.status == status));
     }
+    let bg = theme::surface();
     let mut rows = Vec::new();
     for (index, todo) in ordered.iter().enumerate() {
-        rows.extend(item_rows(todo, width));
+        rows.extend(item_rows(todo, width, pulse_frame, bg));
         if index + 1 < ordered.len() {
             rows.push(Line::default());
         }
@@ -105,22 +107,34 @@ fn sidebar_rows(todos: &[TodoItem], width: usize) -> Vec<Line<'static>> {
 }
 
 /// `icon text` wrapped to `width`, continuation rows indented under the text.
-pub(super) fn item_rows(todo: &TodoItem, width: usize) -> Vec<Line<'static>> {
-    let icon = todo_tracker::status_icon(todo.status);
+pub(super) fn item_rows(
+    todo: &TodoItem,
+    width: usize,
+    pulse_frame: usize,
+    bg: Color,
+) -> Vec<Line<'static>> {
     let style = status_style(todo.status);
+    let (icon, icon_style) = if todo.status == TodoStatus::InProgress {
+        (
+            pulse::GLYPH,
+            pulse::breathing(pulse_frame, theme::warning(), bg, false),
+        )
+    } else {
+        (todo_tracker::status_icon(todo.status), style)
+    };
     let wrapped = crate::utils::text::wrap_hard(&todo.content, width.saturating_sub(2));
     if wrapped.is_empty() {
-        return vec![Line::from(Span::styled(format!("{icon} "), style))];
+        return vec![Line::from(Span::styled(format!("{icon} "), icon_style))];
     }
     wrapped
         .into_iter()
         .enumerate()
-        .map(|(line_index, line)| {
-            let text = match line_index {
-                0 => format!("{icon} {line}"),
-                _ => format!("  {line}"),
-            };
-            Line::from(Span::styled(text, style))
+        .map(|(line_index, line)| match line_index {
+            0 => Line::from(vec![
+                Span::styled(format!("{icon} "), icon_style),
+                Span::styled(line, style),
+            ]),
+            _ => Line::from(Span::styled(format!("  {line}"), style)),
         })
         .collect()
 }

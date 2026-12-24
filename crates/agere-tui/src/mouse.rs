@@ -338,7 +338,12 @@ pub fn route_at(app: &mut App, event: MouseEvent, row: f64) -> Option<MouseTarge
         // and clears once it leaves the list.
         _ => {
             let target = target_at(app, at);
-            if event.kind == MouseEventKind::Moved && target != Some(MouseTarget::SubagentList) {
+            let inside_agents_window = target == Some(MouseTarget::RailWindow)
+                && crate::rail::open_item(app) == Some(crate::rail::Item::Agents);
+            if event.kind == MouseEventKind::Moved
+                && target != Some(MouseTarget::SubagentList)
+                && !inside_agents_window
+            {
                 crate::subagents::list::set_hover(app, None);
             }
             target

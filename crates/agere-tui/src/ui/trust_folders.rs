@@ -2,7 +2,7 @@
 
 use ratatui::Frame;
 use ratatui::layout::Rect;
-use ratatui::widgets::{Block, Borders};
+use ratatui::widgets::{Block, BorderType, Borders};
 
 use super::theme;
 use super::trust_folders_layout::{CONTENT_MAX, build, decision_rows};
@@ -56,7 +56,10 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
         box_height,
     );
     f.render_widget(
-        Block::default().borders(Borders::ALL).border_style(border),
+        Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
+            .border_style(border),
         dialog,
     );
     let chrome = paint(app, f, dialog, content_width, &layout);

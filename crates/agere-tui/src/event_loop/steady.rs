@@ -20,6 +20,23 @@ fn turn_animating(app: &App) -> bool {
             Status::Starting | Status::Generating { .. }
         )
 }
+
+/// Whether any rail chip or popup displays an active breathing dot.
+fn pulse_animating(app: &App) -> bool {
+    !app.session.background_tasks.is_empty()
+        || crate::rail::agent_counts(app).0 > 0
+        || app
+            .todo_tracker
+            .todos()
+            .iter()
+            .any(|todo| todo.status == crate::todo_tracker::TodoStatus::InProgress)
+        || app
+            .goal
+            .goal
+            .as_ref()
+            .is_some_and(|goal| goal.status == crate::server::GoalStatus::Active)
+        || (app.tasks_panel.shown().is_some() && crate::tasks_panel::shown_index(app).is_some())
+}
 use crate::{completion_manager, event_handler, turn_summary, ui};
 
 use super::deadlines::{approval_pause_deadline, next_loop_deadline, typing_pause_deadline};
@@ -150,8 +167,11 @@ impl EventLoop {
                 }
                 _ = spin.tick() => {
                     let active = turn_animating(&self.app);
+                    let pulsing = active || pulse_animating(&self.app);
                     if active {
                         self.app.view.loading.tick();
+                    }
+                    if pulsing {
                         self.app.view.pulse_frame = self.app.view.pulse_frame.wrapping_add(1);
                     }
                     let switching = self.app.agents.switching_indicator;
@@ -164,7 +184,7 @@ impl EventLoop {
                     if completion_manager::sync_files(&mut self.app) {
                         state.redraw_pending = true;
                     }
-                    state.redraw_pending |= active || switching;
+                    state.redraw_pending |= pulsing || switching;
                 }
                 _ = blink.tick(), if self.app.view.app_focus => {
                     self.app.view.cursor_on = !self.app.view.cursor_on;

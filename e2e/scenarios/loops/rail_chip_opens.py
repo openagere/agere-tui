@@ -28,5 +28,5 @@ timeline: Timeline = [
     "\x1b[Z",
 ]
 
-screen_contains = ("Todo 1/3", "◷ loop in 5m · ◐ 1 agent")
+screen_contains = ("Todo 1/3", "◷ loop in 5m · ● 1 agent")
 screen_excludes = ("Check the PR's CI",)

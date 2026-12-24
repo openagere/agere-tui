@@ -37,6 +37,13 @@ pub fn width_beside(app: &App, row: u16, others: u16) -> u16 {
     if items.is_empty() {
         return 0;
     }
+    if rail::pointer_on_rail(app)
+        && let Some((frozen_row, ref frozen_items, frozen_w)) = app.rail.frozen_width
+        && frozen_row == row
+        && *frozen_items == items
+    {
+        return frozen_w.min(free);
+    }
     let full = super::loading::width(app).max(LOADING_MIN);
     let room_beside_full = free.saturating_sub(full);
     if !rail::has_status_items(app) {
