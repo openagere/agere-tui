@@ -231,3 +231,17 @@ fn file_autocomplete_flags_round_trip_through_the_cache() {
         assert!(!loaded.file_watcher_for_autocomplete);
     });
 }
+
+#[test]
+fn a_cache_written_by_an_older_patch_names_the_running_client() {
+    with_isolated_home("older-patch", |_home| {
+        let older = format!("{}.0", CLIENT_VERSION.rsplit_once('.').unwrap().0);
+        let config = StartupConfig::from_runtime(&older, &runtime()).unwrap();
+        assert!(config.update_cache().unwrap());
+
+        assert_eq!(
+            StartupConfig::load().unwrap().server_version,
+            CLIENT_VERSION
+        );
+    });
+}

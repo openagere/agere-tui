@@ -200,8 +200,16 @@ fn release_prefix(version: &str) -> Option<(u64, u64)> {
 }
 
 impl StartupConfig {
+    /// The cached config for the first frame. It names the running client:
+    /// the cached server version can be a patch behind the one it talks to.
     pub fn load() -> Option<Self> {
-        cache_file().as_deref().and_then(Self::load_from)
+        cache_file()
+            .as_deref()
+            .and_then(Self::load_from)
+            .map(|mut cache| {
+                cache.server_version = env!("CARGO_PKG_VERSION").into();
+                cache
+            })
     }
 
     fn load_from(path: &Path) -> Option<Self> {
