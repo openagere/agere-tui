@@ -6,7 +6,7 @@ use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
 use super::{list_cursor, pulse, scrollbar, theme};
-use crate::app::{App, Status};
+use crate::app::App;
 use crate::mouse;
 use crate::server::{PublicChildSession, SessionStatus};
 use crate::subagents::{MAIN_SESSION_ID, MAX_ROWS, display_name, status_label};
@@ -37,7 +37,7 @@ struct Rows {
     focused: bool,
     pulse_frame: usize,
     main_running: bool,
-    children: Vec<PublicChildSession>,
+    children: Vec<(PublicChildSession, bool, bool)>,
 }
 
 impl Rows {
@@ -48,8 +48,17 @@ impl Rows {
             selected: list.selected_session_id.clone(),
             focused: list.focused,
             pulse_frame: app.view.pulse_frame,
-            main_running: matches!(app.session.status, Status::Generating { .. }),
-            children: list.rows.clone(),
+            main_running: pulse::main_running(app),
+            children: list
+                .rows
+                .iter()
+                .map(|row| {
+                    let breathing = pulse::agent_active(app, row);
+                    let stopping =
+                        row.status == SessionStatus::Running && app.subagents.stop_requested(row);
+                    (row.clone(), breathing, stopping)
+                })
+                .collect(),
         }
     }
 
@@ -65,7 +74,9 @@ impl Rows {
         if index == 0 {
             return Some(MAIN_SESSION_ID.to_owned());
         }
-        self.children.get(index - 1).map(|row| row.id.clone())
+        self.children
+            .get(index - 1)
+            .map(|(row, _, _)| row.id.clone())
     }
 }
 
@@ -99,7 +110,10 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
         let marked = marker.as_deref() == rows.row_id(index).as_deref();
         let line = match index {
             0 => main_row(&rows, marked),
-            _ => child_row(&rows, &rows.children[index - 1], marked),
+            _ => {
+                let (session, breathing, stopping) = &rows.children[index - 1];
+                child_row(&rows, session, *breathing, *stopping, marked)
+            }
         };
         if marked {
             f.buffer_mut().set_style(row_area, list_cursor::style());
@@ -127,7 +141,14 @@ fn main_row(rows: &Rows, marked: bool) -> Line<'static> {
     };
     Line::from(vec![
         current_marker(rows.selected.is_none(), marked),
-        status_dot(status, rows.pulse_frame, style, marked),
+        status_dot(
+            status,
+            rows.main_running,
+            false,
+            rows.pulse_frame,
+            style,
+            marked,
+        ),
         Span::styled("Main conversation", style.add_modifier(Modifier::BOLD)),
     ])
 }
@@ -141,9 +162,11 @@ fn current_marker(current: bool, marked: bool) -> Span<'static> {
     Span::styled(list_cursor::marker(current), style)
 }
 
-/// Leading 2-column status dot: breathing green ● while running, static semantic markers otherwise.
+/// Leading 2-column status dot: native geometric icons for active and terminal states.
 fn status_dot(
     status: SessionStatus,
+    breathing: bool,
+    is_child: bool,
     pulse_frame: usize,
     style: Style,
     marked: bool,
@@ -153,12 +176,16 @@ fn status_dot(
         false => theme::muted_style(),
     };
     match status {
-        SessionStatus::Running => Span::styled(
+        SessionStatus::Running if breathing => Span::styled(
             format!("{} ", pulse::GLYPH),
             pulse::row_breathing(pulse_frame, theme::success(), marked),
         ),
-        SessionStatus::Blocked => Span::styled("● ", list_cursor::accent(style, theme::warning())),
-        SessionStatus::Failed => Span::styled("✕ ", list_cursor::accent(style, theme::error())),
+        SessionStatus::Running => Span::styled("▪ ", muted),
+        SessionStatus::Blocked => Span::styled("◆ ", list_cursor::accent(style, theme::warning())),
+        SessionStatus::Failed => Span::styled("× ", list_cursor::accent(style, theme::error())),
+        SessionStatus::Idle if is_child => {
+            Span::styled("✓ ", list_cursor::accent(style, theme::success()))
+        }
         SessionStatus::Idle | SessionStatus::Archived | SessionStatus::Unknown => {
             Span::styled("○ ", muted)
         }
@@ -166,14 +193,29 @@ fn status_dot(
 }
 
 /// A child row: `AgentType (name) [status] · model · N tokens` when a model is declared.
-fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'static> {
+fn child_row(
+    rows: &Rows,
+    session: &PublicChildSession,
+    breathing: bool,
+    stopping: bool,
+    marked: bool,
+) -> Line<'static> {
     let current = rows.selected.as_deref() == Some(session.id.as_str());
     let style = row_style(marked);
-    let status_color = match crate::subagents::status_tone(session.status) {
-        crate::subagents::StatusTone::Success => theme::success(),
-        crate::subagents::StatusTone::Warning => theme::warning(),
-        crate::subagents::StatusTone::Error => theme::error(),
-        crate::subagents::StatusTone::Muted => theme::muted(),
+    let (label, status_color) = if stopping {
+        ("stopping", theme::muted())
+    } else if session.status == SessionStatus::Running && !breathing {
+        (status_label(session.status), theme::muted())
+    } else if session.status == SessionStatus::Idle {
+        (status_label(session.status), theme::success())
+    } else {
+        let color = match crate::subagents::status_tone(session.status) {
+            crate::subagents::StatusTone::Success => theme::success(),
+            crate::subagents::StatusTone::Warning => theme::warning(),
+            crate::subagents::StatusTone::Error => theme::error(),
+            crate::subagents::StatusTone::Muted => theme::muted(),
+        };
+        (status_label(session.status), color)
     };
     let muted = match marked {
         true => list_cursor::styles(true).1,
@@ -181,14 +223,21 @@ fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'s
     };
     let mut spans = vec![
         current_marker(current, marked),
-        status_dot(session.status, rows.pulse_frame, style, marked),
+        status_dot(
+            session.status,
+            breathing,
+            true,
+            rows.pulse_frame,
+            style,
+            marked,
+        ),
         Span::styled(
             display_name(&session.agent_type),
             style.add_modifier(Modifier::BOLD),
         ),
         Span::styled(format!(" ({}) ", display_name(&session.name)), style),
         Span::styled(
-            format!("[{}]", status_label(session.status)),
+            format!("[{label}]"),
             list_cursor::accent(style, status_color),
         ),
     ];

@@ -8,13 +8,14 @@ use ratatui::text::{Line, Span};
 use super::{list_cursor, pulse, task_output, theme};
 use crate::app::App;
 use crate::hints::{self, action, key};
+use crate::ui::pulse::TaskState;
 use crate::utils::text::ellipsize;
 
 /// Rows the content needs at `width`, up to `cap`: one per task, or the output's search and last lines.
 pub fn content_rows(app: &App, width: u16, cap: u16) -> u16 {
     let rows = match app.tasks_panel.shown() {
         Some(view) => {
-            let running = crate::tasks_panel::shown_index(app).is_some();
+            let running = pulse::shown_task_active(app);
             task_output::content_rows(view, running, width, cap)
         }
         None => app.session.background_tasks.len(),
@@ -28,9 +29,9 @@ pub fn title(app: &App, width: u16) -> Vec<Span<'static>> {
     let mut spans = Vec::new();
     let (head, detail) = match app.tasks_panel.shown() {
         Some(view) => {
-            let running = crate::tasks_panel::shown_index(app).is_some();
-            let (dot, dot_style) = if running {
-                (
+            let state = pulse::shown_task_state(app);
+            let (dot, dot_style, label) = match state {
+                TaskState::Running => (
                     pulse::GLYPH,
                     pulse::breathing(
                         app.view.pulse_frame,
@@ -38,16 +39,15 @@ pub fn title(app: &App, width: u16) -> Vec<Span<'static>> {
                         theme::background(),
                         false,
                     ),
-                )
-            } else {
-                ("○", theme::muted_style())
+                    "running",
+                ),
+                TaskState::Failed => ("×", theme::text(theme::error()), "failed"),
+                TaskState::Completed => ("✓", theme::text(theme::success()), "completed"),
+                TaskState::Stopped => ("○", theme::muted_style(), "ended"),
             };
             spans.push(Span::styled(format!("{dot} "), dot_style));
-            let room = command_room(running, width);
-            (
-                ellipsize(&view.output.command, room),
-                detail(running).to_owned(),
-            )
+            let room = usize::from(width).saturating_sub(label.len() + 9);
+            (ellipsize(&view.output.command, room), label.to_owned())
         }
         None => (
             "Background tasks".to_owned(),
@@ -102,7 +102,6 @@ fn list(app: &mut App, f: &mut Frame, area: Rect, content: Rect) {
     let offset = app.tasks_panel.list.layout_rows(rows, options);
     let target = crate::mouse::MouseTarget::TasksPanel;
     crate::mouse::register_region(app, inner, target);
-    let pulse_frame = app.view.pulse_frame;
     for (row, index) in (offset..rows).take(options.height.into()).enumerate() {
         let row = row as u16;
         let highlighted = index == app.tasks_panel.list.selected();
@@ -114,18 +113,9 @@ fn list(app: &mut App, f: &mut Frame, area: Rect, content: Rect) {
         if highlighted {
             list_cursor::paint(f, line_area);
         }
-        let (text, dim) = list_cursor::styles(highlighted);
+        let (text, _) = list_cursor::styles(highlighted);
         let task = &app.session.background_tasks[index];
-        let (glyph, glyph_style) = if task.status == "running" {
-            (
-                pulse::GLYPH,
-                pulse::row_breathing(pulse_frame, theme::text_accent(), highlighted),
-            )
-        } else if highlighted {
-            ("○", dim)
-        } else {
-            ("○", theme::muted_style())
-        };
+        let (glyph, glyph_style) = pulse::task_row_badge(app, task, highlighted);
         let command = task.command.clone();
         let line = Line::from(vec![
             Span::styled(format!("{glyph} "), glyph_style),

@@ -157,6 +157,9 @@ fn the_rail_chip_shows_the_soonest_loop_idle_or_busy_and_never_its_title() {
 #[test]
 fn the_loops_chip_is_the_first_to_shrink_then_to_drop() {
     let mut app = with_loops(json!([scheduled("l", "Build watch\nCheck it.", 290.0)]));
+    app.set_status(agere_tui::app::Status::Generating {
+        since: agere_tui::clock::now(),
+    });
     app.todo_tracker
         .record(vec![agere_tui::todo_tracker::TodoItem {
             id: "1".into(),

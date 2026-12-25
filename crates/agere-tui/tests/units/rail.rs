@@ -24,6 +24,9 @@ pub(crate) fn with_tasks(app: &mut App, commands: &[&str]) {
 
 pub(crate) fn with_items(running_child: bool) -> App {
     let mut app = App::default();
+    app.set_status(agere_tui::app::Status::Generating {
+        since: agere_tui::clock::now(),
+    });
     app.goal.goal = Some(
         serde_json::from_value(json!({
             "goalId": "goal-1", "revision": 1, "objectiveRevision": 1,

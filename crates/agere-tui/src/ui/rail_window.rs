@@ -7,14 +7,12 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Borders};
 
 use super::{
-    artifacts_modal, goal_panel, goal_row, hint_line, pulse, subagent_list, tasks_window, theme,
-    todo,
+    artifacts_modal, goal_panel, hint_line, pulse, subagent_list, tasks_window, theme, todo,
 };
 use crate::app::App;
 use crate::goal::format;
 use crate::hints::{self, Hint, action, key};
 use crate::rail::{self, Item, Scroll};
-use crate::server::GoalStatus;
 use crate::todo_tracker::TodoStatus;
 
 /// Content rows a window shows at least before it clips, unless the screen is short.
@@ -205,19 +203,7 @@ fn title(app: &App, item: Item) -> Vec<Span<'static>> {
             let Some(goal) = &app.goal.goal else {
                 return Vec::new();
             };
-            let (glyph, style) = if goal.status == GoalStatus::Active {
-                (
-                    pulse::GLYPH,
-                    pulse::breathing(
-                        app.view.pulse_frame,
-                        theme::primary(),
-                        theme::background(),
-                        false,
-                    ),
-                )
-            } else {
-                goal_row::icon(goal.status)
-            };
+            let (glyph, style) = pulse::goal_badge(app, goal.status);
             return vec![
                 Span::styled(format!("{glyph} "), style),
                 Span::styled("Goal", bold),
@@ -285,10 +271,11 @@ fn goal_lines(app: &App, width: u16) -> Vec<Line<'static>> {
 fn plan_lines(app: &App, width: u16) -> Vec<Line<'static>> {
     let bg = theme::background();
     let frame = app.view.pulse_frame;
+    let animate = pulse::main_running(app);
     app.todo_tracker
         .todos()
         .iter()
-        .flat_map(|todo| todo::item_rows(todo, usize::from(width), frame, bg))
+        .flat_map(|todo| todo::item_rows(todo, usize::from(width), frame, animate, bg))
         .collect()
 }
 
@@ -304,7 +291,7 @@ fn current_row(app: &App, width: u16) -> usize {
     let bg = theme::background();
     todos[..current]
         .iter()
-        .map(|todo| todo::item_rows(todo, usize::from(width), 0, bg).len())
+        .map(|todo| todo::item_rows(todo, usize::from(width), 0, false, bg).len())
         .sum()
 }
 

@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crate::app::App;
 use crate::focus::Focus;
-use crate::server::{Client, SessionStatus};
+use crate::server::Client;
 
 mod focus;
 mod keys;
@@ -135,12 +135,7 @@ pub fn prune(app: &mut App) {
 
 /// Subagent counts the rail shows: `(running, listed)`, waiting ones included in `listed`.
 pub fn agent_counts(app: &App) -> (usize, usize) {
-    let running = app
-        .subagents
-        .sessions
-        .iter()
-        .filter(|child| child.status == SessionStatus::Running)
-        .count();
+    let running = crate::ui::pulse::running_agents(app);
     let listed = app.subagents.list.rows.len();
     (running, listed)
 }

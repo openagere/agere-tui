@@ -55,15 +55,17 @@ pub struct Subagents {
 }
 
 impl Subagents {
+    /// Whether the user already asked to stop `child`'s current turn.
+    pub fn stop_requested(&self, child: &PublicChildSession) -> bool {
+        child.active_turn_id.as_ref().is_some_and(|turn| {
+            self.stop_requested
+                .contains(&(child.id.clone(), turn.clone()))
+        })
+    }
+
     /// Whether `child` runs or waits on a turn the user has not asked to stop yet.
     pub fn stoppable(&self, child: &PublicChildSession) -> bool {
-        let Some(turn) = &child.active_turn_id else {
-            return false;
-        };
-        is_active(child.status)
-            && !self
-                .stop_requested
-                .contains(&(child.id.clone(), turn.clone()))
+        child.active_turn_id.is_some() && is_active(child.status) && !self.stop_requested(child)
     }
 
     /// Upsert, keeping `(createdAt, id)` order.

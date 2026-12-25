@@ -5,10 +5,9 @@ use ratatui::text::Span;
 
 use crate::app::App;
 use crate::goal::format;
-use crate::rail::{self, Item};
+use crate::rail::Item;
 use crate::server::GoalStatus;
-use crate::todo_tracker::TodoStatus;
-use crate::ui::{goal_row, pr_row, pulse, theme};
+use crate::ui::{pr_row, pulse, theme};
 
 /// An item's glyph, the glyph's style, and the text after it: `count noun` with the noun muted, or the count alone when compact.
 pub(super) fn content(
@@ -19,53 +18,21 @@ pub(super) fn content(
     match item {
         Item::Loops => next_loop(app, compact),
         Item::Agents => {
-            let (running, listed) = rail::agent_counts(app);
-            let (glyph, style, count) = match running {
-                0 => ("○", theme::muted_style(), listed),
-                _ => (
-                    pulse::GLYPH,
-                    pulse::breathing(
-                        app.view.pulse_frame,
-                        theme::success(),
-                        theme::background(),
-                        false,
-                    ),
-                    running,
-                ),
-            };
+            let (glyph, style, count) = pulse::agent_chip_badge(app);
             (glyph, style, counted(count, "agent", compact, fg()))
         }
-        Item::Tasks => (
-            pulse::GLYPH,
-            pulse::breathing(
-                app.view.pulse_frame,
-                theme::text_accent(),
-                theme::background(),
-                false,
-            ),
-            counted(app.session.background_tasks.len(), "task", compact, fg()),
-        ),
+        Item::Tasks => {
+            let (glyph, style) = pulse::task_chip_badge(app);
+            (
+                glyph,
+                style,
+                counted(app.session.background_tasks.len(), "task", compact, fg()),
+            )
+        }
         Item::Prs => prs(app, compact),
         Item::Goal => goal(app, compact),
         Item::Plan => {
-            let active = app
-                .todo_tracker
-                .todos()
-                .iter()
-                .any(|todo| todo.status == TodoStatus::InProgress);
-            let (glyph, style) = if active {
-                (
-                    pulse::GLYPH,
-                    pulse::breathing(
-                        app.view.pulse_frame,
-                        theme::warning(),
-                        theme::background(),
-                        false,
-                    ),
-                )
-            } else {
-                ("≡", theme::dim(theme::muted()))
-            };
+            let (glyph, style) = pulse::todo_chip_badge(app);
             (
                 glyph,
                 style,
@@ -150,19 +117,7 @@ fn goal(app: &App, compact: bool) -> (&'static str, Style, Vec<Span<'static>>) {
         return ("▶", Style::default(), Vec::new());
     };
     let active = goal.status == GoalStatus::Active;
-    let (glyph, glyph_style) = if active {
-        (
-            pulse::GLYPH,
-            pulse::breathing(
-                app.view.pulse_frame,
-                theme::primary(),
-                theme::background(),
-                false,
-            ),
-        )
-    } else {
-        goal_row::icon(goal.status)
-    };
+    let (glyph, glyph_style) = pulse::goal_badge(app, goal.status);
     let detail = match goal.status {
         GoalStatus::Active => format::duration(goal.time_used_seconds),
         GoalStatus::Complete => String::new(),

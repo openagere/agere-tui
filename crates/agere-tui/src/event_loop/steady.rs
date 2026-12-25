@@ -6,10 +6,12 @@ use crate::app::{App, Status};
 
 /// Whether a turn, compaction, command or subagent is in flight, so its indicators animate.
 fn turn_animating(app: &App) -> bool {
-    let subagent_loading = app
-        .subagents
-        .viewed_child()
-        .is_some_and(|child| crate::subagents::is_active(child.status));
+    if !crate::ui::pulse::backend_alive(app) {
+        return false;
+    }
+    let subagent_loading = app.subagents.viewed_child().is_some_and(|child| {
+        crate::subagents::is_active(child.status) && !app.subagents.stop_requested(child)
+    });
     app.view.command_loading
         || crate::sessions_page::loading_shown(app)
         || crate::operation::compacting(app)
@@ -23,19 +25,7 @@ fn turn_animating(app: &App) -> bool {
 
 /// Whether any rail chip or popup displays an active breathing dot.
 fn pulse_animating(app: &App) -> bool {
-    !app.session.background_tasks.is_empty()
-        || crate::rail::agent_counts(app).0 > 0
-        || app
-            .todo_tracker
-            .todos()
-            .iter()
-            .any(|todo| todo.status == crate::todo_tracker::TodoStatus::InProgress)
-        || app
-            .goal
-            .goal
-            .as_ref()
-            .is_some_and(|goal| goal.status == crate::server::GoalStatus::Active)
-        || (app.tasks_panel.shown().is_some() && crate::tasks_panel::shown_index(app).is_some())
+    crate::ui::pulse::any_active(app)
 }
 
 /// Whether terminal-focus-gated visual animations should advance.

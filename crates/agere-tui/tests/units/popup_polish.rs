@@ -1,6 +1,7 @@
 //! Rounded popup breathing dots, stable rail height, hit padding, and click drift tolerance.
 
-use agere_tui::app::App;
+use agere_tui::app::{App, Status};
+use agere_tui::event_loop::tick_spin;
 use agere_tui::rail::{self, Item};
 use agere_tui::server::{PublicChildSession, SessionStatus};
 use agere_tui::subagents;
@@ -9,7 +10,7 @@ use agere_tui::ui::{pulse, theme};
 use crossterm::event::{MouseButton, MouseEventKind};
 use serde_json::json;
 
-use crate::support::{mouse, redraw, send_mouse, stub};
+use crate::support::{mouse, redraw, row, send_mouse, stub};
 
 fn seed_tasks(app: &mut App, count: usize) {
     app.session.background_tasks = (0..count)
@@ -174,4 +175,359 @@ fn rail_hit_padding_and_hover_width_freeze() {
 
     app.view.mouse_position = Some((app.rail.area.x, y));
     assert_eq!(agere_tui::ui::rail::width_beside(&app, 80, 0), frozen);
+}
+
+#[test]
+fn interrupting_main_turn_stops_todo_breathing_everywhere() {
+    let mut app = App::default();
+    seed_todos(&mut app, 2);
+    app.set_status(Status::Generating {
+        since: agere_tui::clock::now(),
+    });
+    assert!(pulse::todo_active(&app));
+    assert!(tick_spin(&mut app));
+    assert_eq!(app.view.pulse_frame, 1);
+
+    app.set_status(Status::Ready);
+    assert!(!pulse::todo_active(&app));
+    assert!(!tick_spin(&mut app));
+    assert_eq!(app.view.pulse_frame, 1);
+
+    let chip = row(&crate::support::rail(&mut app, 40), 0);
+    assert!(chip.contains("▪ 0/2"), "{chip:?}");
+    assert!(!chip.contains(pulse::GLYPH), "{chip:?}");
+
+    rail::open(&mut app, &stub(), Item::Plan);
+    app.todo_sidebar.open = true;
+    let buf = redraw(&mut app);
+    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
+    assert!(
+        screen.iter().any(|line| line.contains("▪ todo 0")),
+        "{screen:?}"
+    );
+    assert!(
+        screen.iter().any(|line| line.contains("○ todo 1")),
+        "{screen:?}"
+    );
+    assert!(
+        !screen.iter().any(|line| line.contains("● todo 0")),
+        "{screen:?}"
+    );
+}
+
+#[test]
+fn independent_subagent_breathes_until_stop_requested() {
+    let mut app = App::default();
+    app.set_status(Status::Ready);
+    let child = PublicChildSession {
+        id: "child-1".into(),
+        name: "explore-1".into(),
+        agent_type: "explore".into(),
+        status: SessionStatus::Running,
+        active_turn_id: Some("turn-1".into()),
+        ..Default::default()
+    };
+    app.subagents.replace_child_session(child);
+    subagents::refresh(&mut app);
+
+    assert!(pulse::running_agents(&app) == 1);
+    assert!(tick_spin(&mut app));
+    assert_eq!(app.view.pulse_frame, 1);
+
+    rail::open(&mut app, &stub(), Item::Agents);
+    let buf = redraw(&mut app);
+    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
+    assert!(
+        screen.iter().any(|line| line.contains("● 1 agent")),
+        "{screen:?}"
+    );
+    assert!(
+        screen
+            .iter()
+            .any(|line| line.contains("○ Main conversation")),
+        "{screen:?}"
+    );
+    assert!(
+        screen
+            .iter()
+            .any(|line| line.contains("● Explore (Explore 1)")),
+        "{screen:?}"
+    );
+
+    app.subagents
+        .stop_requested
+        .insert(("child-1".into(), "turn-1".into()));
+    assert_eq!(pulse::running_agents(&app), 0);
+    assert!(!tick_spin(&mut app));
+    assert_eq!(app.view.pulse_frame, 1);
+
+    let buf = redraw(&mut app);
+    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
+    assert!(
+        screen.iter().any(|line| line.contains("○ 1 agent")),
+        "{screen:?}"
+    );
+    assert!(
+        screen
+            .iter()
+            .any(|line| line.contains("▪ Explore (Explore 1) [stopping]")),
+        "{screen:?}"
+    );
+}
+
+#[test]
+fn todo_chip_aggregates_terminal_states() {
+    let mut app = App::default();
+    app.set_status(Status::Ready);
+
+    // Pending only -> ≡
+    app.todo_tracker.record(vec![TodoItem {
+        id: "1".into(),
+        content: "p".into(),
+        status: TodoStatus::Pending,
+    }]);
+    assert_eq!(pulse::todo_chip_badge(&app).0, "≡");
+
+    // Interrupted InProgress -> ▪
+    seed_todos(&mut app, 2);
+    assert_eq!(pulse::todo_chip_badge(&app).0, "▪");
+
+    // All completed (ignoring cancelled) -> ✓
+    app.todo_tracker.record(vec![
+        TodoItem {
+            id: "1".into(),
+            content: "done".into(),
+            status: TodoStatus::Completed,
+        },
+        TodoItem {
+            id: "2".into(),
+            content: "drop".into(),
+            status: TodoStatus::Cancelled,
+        },
+    ]);
+    assert_eq!(pulse::todo_chip_badge(&app).0, "✓");
+
+    // All cancelled -> −
+    app.todo_tracker.record(vec![TodoItem {
+        id: "1".into(),
+        content: "drop".into(),
+        status: TodoStatus::Cancelled,
+    }]);
+    assert_eq!(pulse::todo_chip_badge(&app).0, "−");
+}
+
+#[test]
+fn agent_chip_and_rows_prioritize_terminal_states() {
+    let mut app = App::default();
+    app.set_status(Status::Ready);
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "c-stopped".into(),
+        name: "build-1".into(),
+        agent_type: "build".into(),
+        status: SessionStatus::Running,
+        ..Default::default()
+    });
+    subagents::refresh(&mut app);
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "c-stopped".into(),
+        name: "build-1".into(),
+        agent_type: "build".into(),
+        status: SessionStatus::Archived,
+        ..Default::default()
+    });
+    subagents::refresh(&mut app);
+    assert_eq!(pulse::agent_chip_badge(&app).0, "○");
+
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "c-ready".into(),
+        name: "plan-1".into(),
+        agent_type: "plan".into(),
+        status: SessionStatus::Idle,
+        ..Default::default()
+    });
+    subagents::refresh(&mut app);
+    assert_eq!(pulse::agent_chip_badge(&app).0, "✓");
+
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "c-failed".into(),
+        name: "test-1".into(),
+        agent_type: "test".into(),
+        status: SessionStatus::Failed,
+        ..Default::default()
+    });
+    subagents::refresh(&mut app);
+    assert_eq!(pulse::agent_chip_badge(&app).0, "×");
+
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "c-blocked".into(),
+        name: "review-1".into(),
+        agent_type: "review".into(),
+        status: SessionStatus::Blocked,
+        ..Default::default()
+    });
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "c-stopped".into(),
+        name: "build-1".into(),
+        agent_type: "build".into(),
+        status: SessionStatus::Running,
+        ..Default::default()
+    });
+    subagents::refresh(&mut app);
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "c-stopped".into(),
+        name: "build-1".into(),
+        agent_type: "build".into(),
+        status: SessionStatus::Archived,
+        ..Default::default()
+    });
+    subagents::refresh(&mut app);
+    assert_eq!(pulse::agent_chip_badge(&app).0, "◆");
+
+    rail::open(&mut app, &stub(), Item::Agents);
+    let buf = redraw(&mut app);
+    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
+    assert!(
+        screen
+            .iter()
+            .any(|line| line.contains("◆ Review (Review 1) [blocked]")),
+        "{screen:?}"
+    );
+    assert!(
+        screen
+            .iter()
+            .any(|line| line.contains("× Test (Test 1) [failed]")),
+        "{screen:?}"
+    );
+    assert!(
+        screen
+            .iter()
+            .any(|line| line.contains("✓ Plan (Plan 1) [ready]")),
+        "{screen:?}"
+    );
+    assert!(
+        screen
+            .iter()
+            .any(|line| line.contains("○ Build (Build 1) [stopped]")),
+        "{screen:?}"
+    );
+}
+
+#[test]
+fn task_chip_list_and_title_show_failed_and_completed_states() {
+    let mut app = App::default();
+    app.set_status(Status::Ready);
+    app.session.background_tasks = vec![
+        serde_json::from_value(json!({
+            "processId": "p1", "command": "cargo build", "status": "completed",
+        }))
+        .unwrap(),
+    ];
+    assert_eq!(pulse::task_chip_badge(&app).0, "✓");
+    agere_tui::tasks_panel::show_output(&mut app, &stub());
+    let title: String = agere_tui::ui::tasks_window::title(&app, 40)
+        .into_iter()
+        .map(|span| span.content.into_owned())
+        .collect();
+    assert!(title.starts_with("✓ "), "{title:?}");
+    assert!(title.ends_with(" completed"), "{title:?}");
+
+    app.session.background_tasks.push(
+        serde_json::from_value(json!({
+            "processId": "p2", "command": "pytest", "status": "failed",
+        }))
+        .unwrap(),
+    );
+    assert_eq!(pulse::task_chip_badge(&app).0, "×");
+    app.tasks_panel.close_output();
+    rail::open(&mut app, &stub(), Item::Tasks);
+    let buf = redraw(&mut app);
+    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
+    assert!(
+        screen.iter().any(|line| line.contains("✓ cargo build")),
+        "{screen:?}"
+    );
+    assert!(
+        screen.iter().any(|line| line.contains("× pytest")),
+        "{screen:?}"
+    );
+}
+
+#[test]
+fn non_running_task_stops_breathing_in_chip_list_and_title() {
+    let mut app = App::default();
+    app.set_status(Status::Ready);
+    app.session.background_tasks = vec![
+        serde_json::from_value(json!({
+            "processId": "proc-1", "command": "sleep 60", "status": "stopped",
+        }))
+        .unwrap(),
+    ];
+    assert!(!pulse::any_task_active(&app));
+    assert!(!tick_spin(&mut app));
+
+    let chip = row(&crate::support::rail(&mut app, 40), 0);
+    assert!(chip.contains("○ 1 task"), "{chip:?}");
+    assert!(!chip.contains(pulse::GLYPH), "{chip:?}");
+
+    rail::open(&mut app, &stub(), Item::Tasks);
+    let buf = redraw(&mut app);
+    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
+    assert!(
+        screen.iter().any(|line| line.contains("○ sleep 60")),
+        "{screen:?}"
+    );
+
+    agere_tui::tasks_panel::show_output(&mut app, &stub());
+    assert!(!pulse::shown_task_active(&app));
+    let title: String = agere_tui::ui::tasks_window::title(&app, 40)
+        .into_iter()
+        .map(|span| span.content.into_owned())
+        .collect();
+    assert!(title.starts_with("○ "), "{title:?}");
+    assert!(title.ends_with(" ended"), "{title:?}");
+}
+
+#[test]
+fn server_closed_or_failed_stops_all_breathing_indicators() {
+    for close in [true, false] {
+        let mut app = App::default();
+        app.set_status(Status::Generating {
+            since: agere_tui::clock::now(),
+        });
+        seed_todos(&mut app, 1);
+        seed_tasks(&mut app, 1);
+        app.goal.goal = Some(
+            serde_json::from_value(json!({
+                "goalId": "goal-1", "revision": 1, "objectiveRevision": 1,
+                "objective": "Ship it", "status": "active", "tokenBudget": 50000,
+                "tokensUsed": 12500, "timeUsedSeconds": 240,
+            }))
+            .unwrap(),
+        );
+        app.subagents.replace_child_session(PublicChildSession {
+            id: "child-1".into(),
+            status: SessionStatus::Running,
+            active_turn_id: Some("turn-1".into()),
+            ..Default::default()
+        });
+        subagents::refresh(&mut app);
+
+        assert!(pulse::any_active(&app));
+        if close {
+            app.server_closed = true;
+        } else {
+            app.set_status(Status::Failed);
+        }
+        assert!(!pulse::backend_alive(&app));
+        assert!(!pulse::todo_active(&app));
+        assert_eq!(pulse::running_agents(&app), 0);
+        assert!(!pulse::any_task_active(&app));
+        assert!(!pulse::goal_active(&app));
+        assert!(!pulse::any_active(&app));
+        assert!(!tick_spin(&mut app));
+        assert_eq!(
+            pulse::goal_badge(&app, agere_tui::server::GoalStatus::Active).0,
+            "▪"
+        );
+    }
 }

@@ -66,7 +66,12 @@ pub fn draw_sidebar(app: &mut App, f: &mut Frame, area: Rect) {
         height: inner.bottom() - list_area.bottom(),
         ..inner
     };
-    let rows = sidebar_rows(&todos, list_area.width as usize, app.view.pulse_frame);
+    let rows = sidebar_rows(
+        &todos,
+        list_area.width as usize,
+        app.view.pulse_frame,
+        pulse::main_running(app),
+    );
     let max_scroll = rows.len().saturating_sub(list_area.height as usize);
     app.todo_sidebar.scroll = app.todo_sidebar.scroll.min(max_scroll);
     let visible: Vec<Line> = rows
@@ -82,7 +87,12 @@ pub fn draw_sidebar(app: &mut App, f: &mut Frame, area: Rect) {
 }
 
 /// Sidebar items grouped in order: in-progress, pending, completed, cancelled.
-fn sidebar_rows(todos: &[TodoItem], width: usize, pulse_frame: usize) -> Vec<Line<'static>> {
+fn sidebar_rows(
+    todos: &[TodoItem],
+    width: usize,
+    pulse_frame: usize,
+    animate: bool,
+) -> Vec<Line<'static>> {
     if todos.is_empty() {
         return vec![Line::from(Span::styled("No todos", theme::muted_style()))];
     }
@@ -98,7 +108,7 @@ fn sidebar_rows(todos: &[TodoItem], width: usize, pulse_frame: usize) -> Vec<Lin
     let bg = theme::surface();
     let mut rows = Vec::new();
     for (index, todo) in ordered.iter().enumerate() {
-        rows.extend(item_rows(todo, width, pulse_frame, bg));
+        rows.extend(item_rows(todo, width, pulse_frame, animate, bg));
         if index + 1 < ordered.len() {
             rows.push(Line::default());
         }
@@ -111,10 +121,11 @@ pub(super) fn item_rows(
     todo: &TodoItem,
     width: usize,
     pulse_frame: usize,
+    animate: bool,
     bg: Color,
 ) -> Vec<Line<'static>> {
     let style = status_style(todo.status);
-    let (icon, icon_style) = if todo.status == TodoStatus::InProgress {
+    let (icon, icon_style) = if animate && todo.status == TodoStatus::InProgress {
         (
             pulse::GLYPH,
             pulse::breathing(pulse_frame, theme::warning(), bg, false),
