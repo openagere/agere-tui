@@ -930,6 +930,8 @@ mod usage_gauge_reads;
 mod user_hint_row;
 #[path = "units/user_hints.rs"]
 mod user_hints;
+#[path = "units/ux_polish.rs"]
+mod ux_polish;
 #[path = "units/version_flag.rs"]
 mod version_flag;
 #[path = "units/vim.rs"]

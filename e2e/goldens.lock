@@ -791,6 +791,8 @@ input/blur_paste_over_picker f017ea2887ed
 
 input/blur_paste_text_file f017ea2887ed
 
+input/cjk_composer_wrap 34b164dc0cc9
+
 input/compact_composer_and_loading_row a7ce481553bc
 
 input/ctrl_c_clear_undo 92e0f883751d

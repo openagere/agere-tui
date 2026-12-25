@@ -78,3 +78,39 @@ fn oversized_glyph_after_wrap_space_clears_hung_whitespace() {
     let rows: Vec<&str> = layout.rows().map(|row| row.text).collect();
     assert!(!rows.iter().any(|row| row.contains('日')), "{rows:?}");
 }
+
+#[test]
+fn cjk_wraps_between_ideographs_while_keeping_english_and_punctuation_attached() {
+    // At width 13, `> ` and the right margin leave 10 text columns.
+    let rows_of = |body: &str, width: u16| -> Vec<String> {
+        ComposerLayout::new(body, "> ", body.len(), width)
+            .rows()
+            .map(|row| row.text.to_owned())
+            .collect()
+    };
+    assert_eq!(rows_of("hello 你好世界", 13), vec!["hello 你好", "世界"]);
+    assert_eq!(rows_of("你好世界。", 13), vec!["你好世界。", ""]);
+    assert_eq!(rows_of("你好世界！再见", 13), vec!["你好世界！", "再见"]);
+    assert_eq!(rows_of("你好（世界）", 9), vec!["你好", "（世", "界）"]);
+    assert_eq!(rows_of("你好（世界）", 11), vec!["你好（世", "界）"]);
+    assert_eq!(
+        rows_of("中文English混排", 13),
+        vec!["中文", "English混", "排"]
+    );
+    for body in [
+        "hello 你好世界，测试一下！",
+        "中文English混排（括号测试）",
+        "「引用」内容\n第二行日本語テスト",
+    ] {
+        for width in [4, 8, 13, 24] {
+            let full = ComposerLayout::new(body, "> ", 0, width).height();
+            for cap in [1, 2, 4, u16::MAX] {
+                assert_eq!(
+                    capped_height(body, "> ", width, cap),
+                    full.min(cap),
+                    "{body:?} w={width} cap={cap}"
+                );
+            }
+        }
+    }
+}

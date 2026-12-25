@@ -12,15 +12,64 @@ struct Glyph {
     width: u16,
     column: usize,
     whitespace: bool,
+    cjk_before: bool,
+    cjk_after: bool,
+    cjk_open: bool,
+    cjk_close: bool,
+}
+
+fn cjk_ideograph(c: char) -> bool {
+    matches!(
+        c,
+        '\u{3040}'..='\u{30FF}'
+            | '\u{3400}'..='\u{4DBF}'
+            | '\u{4E00}'..='\u{9FFF}'
+            | '\u{AC00}'..='\u{D7AF}'
+            | '\u{F900}'..='\u{FAFF}'
+            | '\u{20000}'..='\u{2FA1F}'
+    )
+}
+
+fn cjk_open(c: char) -> bool {
+    matches!(c, '「' | '『' | '（' | '【' | '《' | '〈' | '“' | '‘')
+}
+
+fn cjk_close(c: char) -> bool {
+    matches!(
+        c,
+        '。' | '，'
+            | '、'
+            | '；'
+            | '：'
+            | '！'
+            | '？'
+            | '）'
+            | '》'
+            | '】'
+            | '」'
+            | '』'
+            | '”'
+            | '’'
+    )
 }
 
 pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
-    let glyphs = cells(text, 0).map(|cell| Glyph {
-        start: cell.byte,
-        end: cell.byte + cell.symbol.len(),
-        width: cell.width as u16,
-        column: cell.column,
-        whitespace: cell.symbol.chars().all(char::is_whitespace),
+    let glyphs = cells(text, 0).map(|cell| {
+        let first = cell.symbol.chars().next();
+        let ideograph = first.is_some_and(cjk_ideograph);
+        let open = first.is_some_and(cjk_open);
+        let close = first.is_some_and(cjk_close);
+        Glyph {
+            start: cell.byte,
+            end: cell.byte + cell.symbol.len(),
+            width: cell.width as u16,
+            column: cell.column,
+            whitespace: cell.symbol.chars().all(char::is_whitespace),
+            cjk_before: ideograph || open,
+            cjk_after: ideograph || close,
+            cjk_open: open,
+            cjk_close: close,
+        }
     });
     let mut rows = Vec::new();
     let mut line: Vec<Glyph> = Vec::new();
@@ -28,20 +77,29 @@ pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
     let mut whitespace: VecDeque<Glyph> = VecDeque::new();
     let (mut line_width, mut word_width, mut whitespace_width) = (0, 0, 0);
     let mut non_whitespace_previous = false;
+    let mut prev_cjk_after = false;
+    let mut prev_cjk_open = false;
     // Whitespace at a soft wrap hangs, hidden, unless nothing but whitespace follows it.
     let mut hung: Vec<Glyph> = Vec::new();
     for glyph in glyphs {
         if glyph.width > width {
             hung.clear();
+            prev_cjk_after = false;
+            prev_cjk_open = false;
             continue;
         }
         if !glyph.whitespace {
             hung.clear();
         } else if !hung.is_empty() && line.is_empty() && word.is_empty() && whitespace.is_empty() {
             hung.push(glyph);
+            prev_cjk_after = false;
+            prev_cjk_open = false;
             continue;
         }
-        let word_found = non_whitespace_previous && glyph.whitespace;
+        let cjk_break = non_whitespace_previous
+            && !glyph.whitespace
+            && ((glyph.cjk_before && !prev_cjk_open) || (prev_cjk_after && !glyph.cjk_close));
+        let word_found = (non_whitespace_previous && glyph.whitespace) || cjk_break;
         let word_overflow = line.is_empty() && word_width + whitespace_width + glyph.width > width;
         if word_found || word_overflow {
             line.extend(whitespace.drain(..));
@@ -64,6 +122,8 @@ pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
             whitespace_width = 0;
             if glyph.whitespace {
                 hung.push(glyph);
+                prev_cjk_after = false;
+                prev_cjk_open = false;
                 continue;
             }
             whitespace.clear();
@@ -71,9 +131,13 @@ pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
         if glyph.whitespace {
             whitespace_width += glyph.width;
             whitespace.push_back(glyph);
+            prev_cjk_after = false;
+            prev_cjk_open = false;
         } else {
             word_width += glyph.width;
             word.push(glyph);
+            prev_cjk_after = glyph.cjk_after;
+            prev_cjk_open = glyph.cjk_open;
         }
         non_whitespace_previous = !glyph.whitespace;
     }

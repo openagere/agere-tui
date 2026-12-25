@@ -115,6 +115,11 @@ impl TerminalNotifier {
         changed
     }
 
+    /// Whether the host terminal currently has focus.
+    pub fn has_focus(&self) -> bool {
+        self.has_focus
+    }
+
     pub fn record_run(&mut self, context: NotificationContext) {
         self.run_report = Some(context);
     }

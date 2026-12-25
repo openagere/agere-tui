@@ -15,6 +15,7 @@ use ratatui::backend::{Backend, ClearType, CrosstermBackend, WindowSize};
 use ratatui::buffer::Cell;
 use ratatui::layout::{Position, Size};
 use ratatui::{Frame, Terminal};
+use unicode_width::UnicodeWidthChar;
 
 use crate::ui::theme::color_system;
 
@@ -201,9 +202,20 @@ fn needs_resync(cell: &Cell) -> bool {
     let symbol = cell.symbol();
     let mut chars = symbol.chars();
     match (chars.next(), chars.next()) {
-        // Single codepoint: resync inside emoji-prone symbol blocks and above the BMP.
-        (Some(c), None) => matches!(c,
-            '\u{2100}'..='\u{24FF}' | '\u{25A0}'..='\u{27FF}' | '\u{2900}'..='\u{2BFF}' | '\u{10000}'..),
+        // Resync after zero-width chars, CJK-ambiguous punctuation, emoji blocks and non-BMP glyphs.
+        (Some(c), None) => {
+            (!c.is_ascii() && c.width().unwrap_or(0) == 0)
+                || matches!(
+                    c,
+                    '\u{2014}'
+                        | '\u{2018}'..='\u{201F}'
+                        | '\u{2026}'
+                        | '\u{2100}'..='\u{24FF}'
+                        | '\u{25A0}'..='\u{27FF}'
+                        | '\u{2900}'..='\u{2BFF}'
+                        | '\u{10000}'..
+                )
+        }
         // Multi-codepoint cluster, may be drawn wider than `unicode-width`.
         _ => !symbol.is_ascii(),
     }
