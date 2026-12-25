@@ -68,6 +68,15 @@ async fn a_failed_follow_read_keeps_following() {
     assert!(!view(&mut app).output.unavailable);
 }
 
+#[test]
+fn a_disconnect_keeps_output_without_spawning_another_read() {
+    let (mut app, client) = showing(true);
+    app.session.session_id = Some("session".into());
+    app.server_closed = true;
+    apply(&mut app, &client, failed());
+    assert!(!view(&mut app).output.unavailable);
+}
+
 #[tokio::test]
 async fn a_failed_first_read_says_the_output_is_unavailable() {
     let (mut app, client) = showing(false);

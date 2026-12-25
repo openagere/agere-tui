@@ -46,7 +46,7 @@ handshake = {
 request_methods = frozenset({"session/read"})
 
 
-screen_contains = ("◐ 1 agent",)
+screen_contains = ("● 1 agent",)
 screen_excludes = ("Loading subagent transcript…",)
 
 timeline: Timeline = [

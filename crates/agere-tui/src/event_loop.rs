@@ -27,6 +27,8 @@ mod paste;
 #[doc(hidden)]
 pub use paste::route as route_paste;
 mod steady;
+#[doc(hidden)]
+pub use steady::{animations_enabled, tick_spin};
 mod suspend;
 
 const NOTIF_DRAIN_CAP: u32 = 512;

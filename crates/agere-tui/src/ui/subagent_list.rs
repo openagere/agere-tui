@@ -5,13 +5,11 @@ use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
 
-use super::{list_cursor, scrollbar, theme};
+use super::{list_cursor, pulse, scrollbar, theme};
 use crate::app::App;
 use crate::mouse;
-use crate::server::PublicChildSession;
-use crate::subagents::{
-    MAIN_SESSION_ID, MAX_ROWS, StatusTone, display_name, status_label, status_tone,
-};
+use crate::server::{PublicChildSession, SessionStatus};
+use crate::subagents::{MAX_ROWS, display_name, status_label};
 
 /// List height: the Main row and the children, up to one page; the rail window frames it.
 pub fn height(app: &App) -> u16 {
@@ -32,56 +30,14 @@ fn open(app: &App) -> bool {
         && (app.subagents.list.focused || app.subagents.viewed_subagent_id.is_some())
 }
 
-/// Row-render inputs snapshotted before the frame mutates the hitmap.
-struct Rows {
-    highlighted: usize,
-    selected: Option<String>,
-    mouse: Option<String>,
-    focused: bool,
-    children: Vec<PublicChildSession>,
-}
-
-impl Rows {
-    fn snapshot(app: &App) -> Self {
-        let list = &app.subagents.list;
-        Self {
-            highlighted: list.options.selected(),
-            selected: list.selected_session_id.clone(),
-            mouse: list.mouse_session_id.clone(),
-            focused: list.focused,
-            children: list.rows.clone(),
-        }
-    }
-
-    /// The mouse row wins, else the highlight while focused.
-    fn marker_id(&self) -> Option<String> {
-        if let Some(mouse) = &self.mouse {
-            return Some(mouse.clone());
-        }
-        self.focused
-            .then(|| self.row_id(self.highlighted))
-            .flatten()
-    }
-
-    /// The id of a rendered row: Main or the child at `index - 1`.
-    fn row_id(&self, index: usize) -> Option<String> {
-        if index == 0 {
-            return Some(MAIN_SESSION_ID.to_owned());
-        }
-        self.children.get(index - 1).map(|row| row.id.clone())
-    }
-}
-
 pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
-    let rows = Rows::snapshot(app);
     if !open(app) || area.height == 0 {
         app.subagents.list.options.layout(&[], Rect::default());
         return;
     }
     mouse::register_region(app, area, mouse::MouseTarget::SubagentList);
     app.subagents.list.area = area;
-    let marker = rows.marker_id();
-    let total = rows.children.len() + 1;
+    let total = app.subagents.list.rows.len() + 1;
     let viewport = match crate::rail::expanded(app) {
         true => area.height as usize,
         false => (area.height as usize).min(MAX_ROWS),
@@ -99,10 +55,11 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
             height: 1,
             ..area
         };
-        let marked = marker.as_deref() == rows.row_id(index).as_deref();
+        let list = &app.subagents.list;
+        let marked = list.focused && list.options.selected() == index;
         let line = match index {
-            0 => main_row(&rows, marked),
-            _ => child_row(&rows, &rows.children[index - 1], marked),
+            0 => main_row(app, marked),
+            _ => child_row(app, &list.rows[index - 1], marked),
         };
         if marked {
             f.buffer_mut().set_style(row_area, list_cursor::style());
@@ -121,10 +78,23 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
 }
 
 /// The main row: bold `Main conversation`, current while in main chat.
-fn main_row(rows: &Rows, marked: bool) -> Line<'static> {
+fn main_row(app: &App, marked: bool) -> Line<'static> {
     let style = row_style(marked);
+    let status = if app.main_running() {
+        SessionStatus::Running
+    } else {
+        SessionStatus::Idle
+    };
     Line::from(vec![
-        current_marker(rows.selected.is_none(), marked),
+        current_marker(app.subagents.list.selected_session_id.is_none(), marked),
+        status_dot(
+            status,
+            app.main_running(),
+            false,
+            app.view.pulse_frame,
+            style,
+            marked,
+        ),
         Span::styled("Main conversation", style.add_modifier(Modifier::BOLD)),
     ])
 }
@@ -138,15 +108,57 @@ fn current_marker(current: bool, marked: bool) -> Span<'static> {
     Span::styled(list_cursor::marker(current), style)
 }
 
+/// Leading 2-column status dot: native geometric icons for active and terminal states.
+fn status_dot(
+    status: SessionStatus,
+    breathing: bool,
+    is_child: bool,
+    pulse_frame: usize,
+    style: Style,
+    marked: bool,
+) -> Span<'static> {
+    let muted = match marked {
+        true => list_cursor::styles(true).1,
+        false => theme::muted_style(),
+    };
+    match status {
+        SessionStatus::Running if breathing => Span::styled(
+            format!("{} ", pulse::GLYPH),
+            pulse::row_breathing(pulse_frame, theme::success(), marked),
+        ),
+        SessionStatus::Running => Span::styled("▪ ", muted),
+        SessionStatus::Blocked => Span::styled("◆ ", list_cursor::accent(style, theme::warning())),
+        SessionStatus::Failed => Span::styled("× ", list_cursor::accent(style, theme::error())),
+        SessionStatus::Idle if is_child => {
+            Span::styled("✓ ", list_cursor::accent(style, theme::success()))
+        }
+        SessionStatus::Idle | SessionStatus::Archived | SessionStatus::Unknown => {
+            Span::styled("○ ", muted)
+        }
+    }
+}
+
 /// A child row: `AgentType (name) [status] · model · N tokens` when a model is declared.
-fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'static> {
-    let current = rows.selected.as_deref() == Some(session.id.as_str());
+fn child_row(app: &App, session: &PublicChildSession, marked: bool) -> Line<'static> {
+    let stopping =
+        crate::subagents::is_active(session.status) && app.subagents.stop_requested(session);
+    let breathing = app.backend_alive() && session.status == SessionStatus::Running && !stopping;
+    let current = app.subagents.list.selected_session_id.as_deref() == Some(session.id.as_str());
     let style = row_style(marked);
-    let status_color = match status_tone(session.status) {
-        StatusTone::Success => theme::success(),
-        StatusTone::Warning => theme::warning(),
-        StatusTone::Error => theme::error(),
-        StatusTone::Muted => theme::muted(),
+    let (label, status_color) = if stopping {
+        ("stopping", theme::muted())
+    } else if session.status == SessionStatus::Running && !breathing {
+        (status_label(session.status), theme::muted())
+    } else if session.status == SessionStatus::Idle {
+        (status_label(session.status), theme::success())
+    } else {
+        let color = match crate::subagents::status_tone(session.status) {
+            crate::subagents::StatusTone::Success => theme::success(),
+            crate::subagents::StatusTone::Warning => theme::warning(),
+            crate::subagents::StatusTone::Error => theme::error(),
+            crate::subagents::StatusTone::Muted => theme::muted(),
+        };
+        (status_label(session.status), color)
     };
     let muted = match marked {
         true => list_cursor::styles(true).1,
@@ -154,13 +166,21 @@ fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'s
     };
     let mut spans = vec![
         current_marker(current, marked),
+        status_dot(
+            session.status,
+            breathing,
+            true,
+            app.view.pulse_frame,
+            style,
+            marked,
+        ),
         Span::styled(
             display_name(&session.agent_type),
             style.add_modifier(Modifier::BOLD),
         ),
         Span::styled(format!(" ({}) ", display_name(&session.name)), style),
         Span::styled(
-            format!("[{}]", status_label(session.status)),
+            format!("[{label}]"),
             list_cursor::accent(style, status_color),
         ),
     ];
@@ -177,7 +197,7 @@ fn child_row(rows: &Rows, session: &PublicChildSession, marked: bool) -> Line<'s
     Line::from(spans)
 }
 
-/// A row's text: the list-cursor bar under keyboard focus or the mouse, plain otherwise.
+/// A row's text: the list-cursor bar under keyboard focus, plain otherwise.
 fn row_style(marked: bool) -> Style {
     match marked {
         true => list_cursor::style(),

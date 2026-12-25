@@ -3,7 +3,7 @@
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{Block, Borders};
+use ratatui::widgets::{Block, BorderType, Borders};
 
 use super::{scrollbar, theme};
 use crate::app::App;
@@ -193,6 +193,7 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
 
     let block = Block::default()
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(theme::on_bg::border());
     let inner = block.inner(area);
     f.render_widget(block, area);

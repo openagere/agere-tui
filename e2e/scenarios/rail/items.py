@@ -9,5 +9,5 @@ __all__ = ["handshake"]
 
 timeline: Timeline = [*SETUP, take_snapshot()]
 
-screen_contains = ("◐ 1 agent · ▪ 2 tasks · ▶ goal 4m · ≡ 1/3",)
+screen_contains = ("● 1 agent · ● 2 tasks · ● goal 4m · ● 1/3",)
 screen_excludes = ("Main conversation", "Run the parity suite", "Cmd/Alt")

@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crate::app::App;
 use crate::focus::Focus;
-use crate::server::{Client, SessionStatus};
+use crate::server::Client;
 
 mod focus;
 mod keys;
@@ -83,6 +83,20 @@ pub struct Rail {
     /// Unix seconds of the last Ctrl+X or chip click, and the one the cache holds.
     pub used_at: Option<i64>,
     pub saved_at: Option<i64>,
+    /// Width of the loading row that placed the last hit map.
+    pub row_width: u16,
+    /// High-water content rows kept while a non-search rail window stays open.
+    pub locked_rows: u16,
+}
+
+/// Whether the pointer currently rests anywhere on the painted rail row.
+pub fn pointer_on_rail(app: &App) -> bool {
+    app.view.mouse_position.is_some_and(|(col, row)| {
+        !app.rail.area.is_empty()
+            && row == app.rail.area.y
+            && col >= app.rail.area.x
+            && col < app.rail.area.right()
+    })
 }
 
 /// Whether windows take the terminal's height; a child view keeps the transcript it shows.
@@ -106,6 +120,12 @@ pub fn prune(app: &mut App) {
     if app.rail.window.is_some() && window(app).is_none() {
         app.rail.window = None;
     }
+    if window(app).is_none()
+        && !app.subagents.list.focused
+        && app.subagents.viewed_subagent_id.is_none()
+    {
+        app.rail.locked_rows = 0;
+    }
     let elsewhere =
         app.rail.chrome.is_some() || app.session_nav.cursor.is_some() || nav::returning(app);
     if app.rail.focused && items(app).is_empty() && !elsewhere {
@@ -115,14 +135,18 @@ pub fn prune(app: &mut App) {
 
 /// Subagent counts the rail shows: `(running, listed)`, waiting ones included in `listed`.
 pub fn agent_counts(app: &App) -> (usize, usize) {
-    let running = app
-        .subagents
-        .sessions
-        .iter()
-        .filter(|child| child.status == SessionStatus::Running)
-        .count();
-    let listed = app.subagents.list.rows.len();
-    (running, listed)
+    let agents = &app.subagents;
+    let running = if app.backend_alive() {
+        agents
+            .list
+            .rows
+            .iter()
+            .filter(|child| agents.running(child))
+            .count()
+    } else {
+        0
+    };
+    (running, agents.list.rows.len())
 }
 
 /// The items the rail paints now, left to right: loops first, todo list last among status chips. Search has no rail chip; it sits on the composer's top border.
@@ -130,7 +154,7 @@ pub fn items(app: &App) -> Vec<Item> {
     let agents = app.subagents.status_list_enabled
         && app.subagents.list.shown
         && app.subagents.viewed_subagent_id.is_none()
-        && agent_counts(app).1 > 0;
+        && !app.subagents.list.rows.is_empty();
     [
         (!app.session.loops.is_empty(), Item::Loops),
         (agents, Item::Agents),
@@ -190,12 +214,14 @@ pub fn selected(app: &App) -> Option<Item> {
 
 /// Open what an item stands for; the rail keeps focus underneath, so closing it comes back here.
 pub fn open(app: &mut App, client: &Arc<Client>, item: Item) {
+    let kept_rows = app.rail.locked_rows;
     crate::completion_manager::dismiss(app);
     app.rail.selected = Some(item);
     app.rail.chrome = None;
     crate::session_nav::leave(app);
     app.rail.letters = false;
     crate::selection::clear_region(app, crate::selection::RegionId::RailWindow);
+    app.selection.chain = Default::default();
     if app.subagents.viewed_subagent_id.is_some() && item != Item::Agents {
         crate::subagents::show_main_chat(app, true);
     } else if app.subagents.list.focused && app.subagents.viewed_subagent_id.is_none() {
@@ -209,6 +235,7 @@ pub fn open(app: &mut App, client: &Arc<Client>, item: Item) {
     if item != Item::Loops {
         crate::loops::close(app);
     }
+    app.rail.locked_rows = if item == Item::Search { 0 } else { kept_rows };
     match item {
         Item::Loops if app.loops.open => {}
         Item::Loops => crate::loops::open(app),
@@ -226,15 +253,21 @@ pub fn open(app: &mut App, client: &Arc<Client>, item: Item) {
     }
 }
 
-/// The openable item painted at `(column, row)` in the latest frame.
+/// The openable item painted at `(column, row)` in the latest frame, including 1-cell flanking blanks.
 pub fn item_at(app: &App, column: u16, row: u16) -> Option<Item> {
-    if row != app.rail.area.y {
+    if row != app.rail.area.y || column < app.rail.area.x || column >= app.rail.area.right() {
         return None;
     }
     app.rail
         .hits
         .iter()
         .find(|(_, x, width)| (*x..x + width).contains(&column))
+        .or_else(|| {
+            app.rail
+                .hits
+                .iter()
+                .find(|(_, x, width)| (x.saturating_sub(1)..x + width + 1).contains(&column))
+        })
         .map(|(item, _, _)| *item)
 }
 

@@ -200,6 +200,7 @@ fn release_prefix(version: &str) -> Option<(u64, u64)> {
 }
 
 impl StartupConfig {
+    /// Use the last reported server version until the handshake supplies a fresh one.
     pub fn load() -> Option<Self> {
         cache_file().as_deref().and_then(Self::load_from)
     }

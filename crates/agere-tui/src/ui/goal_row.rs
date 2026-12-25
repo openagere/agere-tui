@@ -24,9 +24,9 @@ pub fn height(app: &App) -> u16 {
 pub fn icon(status: GoalStatus) -> (&'static str, Style) {
     match status {
         GoalStatus::Active => ("▶", theme::text(theme::primary())),
-        GoalStatus::Paused => ("‖", theme::muted_style()),
+        GoalStatus::Paused => ("▪", theme::muted_style()),
         GoalStatus::Complete => ("✓", theme::text(theme::success())),
-        _ => ("!", theme::text(theme::warning())),
+        _ => ("◆", theme::text(theme::warning())),
     }
 }
 

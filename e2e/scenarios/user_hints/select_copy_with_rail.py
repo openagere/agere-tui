@@ -11,7 +11,7 @@ _DRAG_BRANCH = "\x1b[<0;12;13M\x1b[<32;18;13M\x1b[<0;18;13m"
 env = {"AGERE_REPLAY_USER_HINT": _TIP, "SSH_TTY": "/dev/pts/0"}
 
 expected_clipboard = "/branch"
-screen_contains = ("Copied", "≡ 0/1", "? Tip: Run /branch")
+screen_contains = ("Copied", "● 0/1", "? Tip: Run /branch")
 
 timeline: Timeline = [
     "hi\r",

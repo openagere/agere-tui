@@ -65,3 +65,14 @@ fn a_hovered_subagent_row_keeps_its_text_visible() {
         }
     }
 }
+
+#[test]
+fn breathing_dot_uses_dim_fallback_on_ansi_dark() {
+    theme::prepare_active("ansi-dark", "ansi-dark");
+    let peak = agere_tui::ui::pulse::breathing(0, theme::success(), theme::background(), false);
+    let trough = agere_tui::ui::pulse::breathing(9, theme::success(), theme::background(), false);
+    assert_ne!(peak.fg, Some(theme::background()));
+    assert_ne!(trough.fg, Some(theme::background()));
+    assert!(!peak.add_modifier.contains(ratatui::style::Modifier::DIM));
+    assert!(trough.add_modifier.contains(ratatui::style::Modifier::DIM));
+}

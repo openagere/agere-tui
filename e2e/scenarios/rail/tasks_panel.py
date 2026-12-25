@@ -13,7 +13,7 @@ request_methods = ("session/backgroundProcess/stop",)
 
 screen_contains = (
     "Background tasks",
-    "▪ uv run python watch_pdfs.py",
-    "▪ 1 task · ▶ goal",
+    "● uv run python watch_pdfs.py",
+    "● 1 task · ● goal",
 )
 screen_excludes = ("kubectl get jobs",)

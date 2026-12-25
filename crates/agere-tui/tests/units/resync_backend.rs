@@ -295,3 +295,11 @@ fn downgraded_cells_still_open_a_link_once() {
         "{out:?}"
     );
 }
+
+#[test]
+fn zero_width_and_ambiguous_punctuation_get_resync_moves() {
+    for sym in ["\u{2060}", "\u{200B}", "…", "—", "“"] {
+        let out = drawn(&["a", sym, "b"]);
+        assert_eq!(out.matches("\x1b[1;").count(), 2, "{sym:?}: {out:?}");
+    }
+}

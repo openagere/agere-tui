@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from e2e.app_server.events import artifact
 from e2e.app_server.scenario import Action, Timeline
-from scenarios.artifacts._rail import RAIL_ROW, click_chip
+from scenarios.artifacts._rail import click_chip
 
 _LISTED_URL = "https://github.com/openagere/agere/pull/123"
 _LIVE_URL = "https://github.com/openagere/agere/pull/124"
@@ -35,8 +35,8 @@ expected_actions = [Action("open_url", _LISTED_URL)]
 screen_contains = ("● 2 PRs",)
 screen_excludes = ("Pull Requests",)
 
-# The 2-PR window takes rows 36..39 (border, latest PR, older PR, border).
-_OLDER_ROW = RAIL_ROW + 2
+# The 2-PR window takes rows 33..39 (border, latest PR, older PR, 3 stable blank rows, border).
+_OLDER_ROW = 35
 _ROW_CLICK = f"\x1b[<0;10;{_OLDER_ROW}M\x1b[<0;10;{_OLDER_ROW}m"
 
 # A row has several actions (Enter, `c`, `f`): the first click highlights, the second opens.

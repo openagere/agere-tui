@@ -14,7 +14,7 @@ fn send(app: &mut App, kind: MouseEventKind, row: Rect) {
 }
 
 #[test]
-fn pressing_the_hovered_row_keeps_the_bar_on_it() {
+fn hovering_a_row_tints_it_without_stealing_the_cursor_bar() {
     let mut app = App::default();
     app.subagents.replace_child_session(PublicChildSession {
         id: "a".into(),
@@ -27,16 +27,23 @@ fn pressing_the_hovered_row_keeps_the_bar_on_it() {
     let row_of = |app: &App, index| app.subagents.list.options.rows_of(index).next().unwrap();
     let (main, child) = (row_of(&app, 0), row_of(&app, 1));
     let base = redraw(&mut app)[(child.x, child.y)].bg;
+    let bar = theme::block_cursor_bg();
 
     send(&mut app, MouseEventKind::Moved, child);
-    let bar = redraw(&mut app)[(child.x, child.y)].bg;
-    assert_ne!(bar, base);
+    let hovered = redraw(&mut app);
+    assert_eq!(
+        hovered[(main.x, main.y)].bg,
+        bar,
+        "cursor bar stays on Main"
+    );
+    assert_ne!(hovered[(child.x, child.y)].bg, base, "hovered row tints");
+    assert_ne!(
+        hovered[(child.x, child.y)].bg,
+        bar,
+        "hover never steals the primary bar"
+    );
 
     send(&mut app, MouseEventKind::Down(MouseButton::Left), child);
-    let pressed = redraw(&mut app);
-    assert_eq!(pressed[(child.x, child.y)].bg, bar);
-    assert_ne!(pressed[(main.x, main.y)].bg, bar);
-
     send(&mut app, MouseEventKind::Up(MouseButton::Left), child);
     redraw(&mut app);
     let child = row_of(&app, 1);
@@ -44,7 +51,7 @@ fn pressing_the_hovered_row_keeps_the_bar_on_it() {
     assert_eq!(
         released[(child.x, child.y)].bg,
         bar,
-        "the viewed child keeps the bar"
+        "the viewed child takes the bar"
     );
     assert_eq!(app.subagents.viewed_subagent_id.as_deref(), Some("a"));
 }

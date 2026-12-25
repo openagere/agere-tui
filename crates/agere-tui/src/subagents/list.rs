@@ -304,6 +304,7 @@ pub fn handle_list_key(app: &mut App, key: KeyEvent) -> bool {
 pub fn leave_list(app: &mut App) {
     app.subagents.list.mouse_session_id = None;
     app.subagents.list.options.select(0);
+    app.rail.locked_rows = 0;
     focus_input(app);
 }
 

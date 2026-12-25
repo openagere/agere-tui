@@ -177,8 +177,8 @@ fn narrow_terminal_clips_status_message_inside_right_border() {
     press(&mut app, KeyCode::Char('a'));
     let buf = render(30, 16, |f| agere_tui::ui::draw(&mut app, f));
     let lines = rows(&buf);
-    let top = lines.iter().position(|r| r.contains("┌─ Search")).unwrap();
-    let bottom = lines.iter().position(|r| r.starts_with('└')).unwrap();
+    let top = lines.iter().position(|r| r.contains("╭─ Search")).unwrap();
+    let bottom = lines.iter().position(|r| r.starts_with('╰')).unwrap();
     for line in &lines[top + 1..bottom] {
         assert!(line.ends_with('│'), "right border overwritten in: {line:?}");
     }

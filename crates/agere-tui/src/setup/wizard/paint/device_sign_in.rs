@@ -3,7 +3,7 @@
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{Block, Borders};
+use ratatui::widgets::{Block, BorderType, Borders};
 
 use super::browser_sign_in;
 use super::panel::{Hint, PANEL_WIDTH, Row, Subtitle, render};
@@ -84,6 +84,7 @@ pub(super) fn draw_code(f: &mut Frame, area: Rect, code: &str) {
     f.render_widget(
         Block::default()
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .border_style(Style::default().fg(theme::fixed::ONBOARDING_CARD_BORDER)),
         area,
     );

@@ -8,7 +8,7 @@ use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Clear, List, ListItem, Paragraph};
+use ratatui::widgets::{Block, BorderType, Borders, Clear, List, ListItem, Paragraph};
 
 use crate::geom::from_ratatui_rect;
 use crate::theme::Theme;
@@ -94,6 +94,7 @@ pub fn draw_catalog(
     let block = Block::default()
         .title(catalog.descriptor.title.as_str())
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.border));
     let items: Vec<ListItem<'_>> = catalog
         .visible_items()
@@ -131,6 +132,7 @@ pub fn draw_form(
     let block = Block::default()
         .title(title)
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(theme.border));
     let mut lines: Vec<Line<'_>> = form
         .schema

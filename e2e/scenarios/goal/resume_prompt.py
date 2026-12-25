@@ -12,5 +12,5 @@ from scenarios.goal._resumed import (
 timeline: Timeline = [take_snapshot()]
 
 screen_contains = (
-    "‖ Goal Make the parity suite pass · paused when the session closed · 1. Resume  2. Leave paused",
+    "▪ Goal Make the parity suite pass · paused when the session closed · 1. Resume  2. Leave paused",
 )

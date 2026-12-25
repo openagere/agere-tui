@@ -16,5 +16,5 @@ handshake["session/start"]["state"]["session"]["loops"] = [
 
 timeline: Timeline = [*SETUP, resize(40, 69)]
 
-screen_contains = ("Esc/Ctrl+C to interrupt)", "◐ 1 · ▪ 2 · ▶ 4m · ≡ 1/3")
+screen_contains = ("Esc/Ctrl+C to interrupt)", "● 1 · ● 2 · ● 4m · ● 1/3")
 screen_excludes = ("◷",)

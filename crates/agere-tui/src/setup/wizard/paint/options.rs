@@ -7,7 +7,7 @@ use std::borrow::Cow;
 use ratatui::Frame;
 use ratatui::layout::{Alignment, Rect};
 use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{Block, Borders};
+use ratatui::widgets::{Block, BorderType, Borders};
 
 use super::panel::{Hint, Row, Subtitle, render};
 use crate::app::App;
@@ -243,6 +243,7 @@ pub(super) fn draw_option_cards(
         let card_area = Rect::new(area.x, card_y, area.width, 4);
         let mut block = Block::default()
             .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
             .border_style(Style::default().fg(theme::fixed::ONBOARDING_CARD_BORDER));
         if !option.badge.is_empty() {
             block = block

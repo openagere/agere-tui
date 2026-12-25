@@ -231,3 +231,15 @@ fn file_autocomplete_flags_round_trip_through_the_cache() {
         assert!(!loaded.file_watcher_for_autocomplete);
     });
 }
+
+#[test]
+fn a_warm_launch_preserves_the_reported_server_version() {
+    with_isolated_home("server-version", |_home| {
+        let server = format!("{CLIENT_VERSION}-server");
+        let config = StartupConfig::from_runtime(&server, &runtime()).unwrap();
+        assert!(config.update_cache().unwrap());
+        let loaded = StartupConfig::load().unwrap();
+        assert_eq!(loaded.server_version, server);
+        assert!(!loaded.update_cache().unwrap());
+    });
+}

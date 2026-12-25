@@ -25,7 +25,7 @@ pub use view::{
     remember_parent_instruction_from_entry, reset_views, schedule_refresh, start_refresh,
 };
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::time::Instant;
 
 use crate::server::{PublicChildSession, SessionStatus};
@@ -51,19 +51,20 @@ pub struct Subagents {
     /// One history read at a time; a second read waits for it to land.
     pub refresh_in_flight: bool,
     /// `(child id, turn id)` the user asked to stop, at most one per child: each stop drops turns no child still runs.
-    pub stop_requested: HashSet<(String, String)>,
+    pub stop_requested: HashMap<String, String>,
 }
 
 impl Subagents {
-    /// Whether `child` runs or waits on a turn the user has not asked to stop yet.
-    pub fn stoppable(&self, child: &PublicChildSession) -> bool {
-        let Some(turn) = &child.active_turn_id else {
-            return false;
-        };
-        is_active(child.status)
-            && !self
-                .stop_requested
-                .contains(&(child.id.clone(), turn.clone()))
+    /// Whether the user already asked to stop `child`'s current turn.
+    pub fn stop_requested(&self, child: &PublicChildSession) -> bool {
+        child
+            .active_turn_id
+            .as_ref()
+            .is_some_and(|turn| self.stop_requested.get(&child.id) == Some(turn))
+    }
+
+    pub fn running(&self, child: &PublicChildSession) -> bool {
+        child.status == SessionStatus::Running && !self.stop_requested(child)
     }
 
     /// Upsert, keeping `(createdAt, id)` order.
@@ -159,7 +160,7 @@ impl Default for Subagents {
             refresh_requested: false,
             refresh_at: None,
             refresh_in_flight: false,
-            stop_requested: HashSet::new(),
+            stop_requested: HashMap::new(),
         }
     }
 }

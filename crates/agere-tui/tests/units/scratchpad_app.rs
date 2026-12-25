@@ -376,7 +376,7 @@ fn a_short_terminal_keeps_the_note_inside_its_box() {
     for height in [12, 14, 16, 24] {
         let (rows, area) = short_screen(&mut app, height);
         let bottom = &rows[usize::from(area.bottom() - 1)];
-        assert!(bottom.trim_start().starts_with('└'), "{height}: {rows:#?}");
+        assert!(bottom.trim_start().starts_with('╰'), "{height}: {rows:#?}");
         let hints = &rows[usize::from(area.bottom() - 2)];
         assert!(hints.contains("Esc back"), "{height}: {rows:#?}");
         let shown = rows.iter().filter(|row| row.contains("line ")).count();
@@ -396,7 +396,7 @@ fn a_short_terminal_keeps_the_list_and_its_omitted_line_inside_the_box() {
     for height in [13, 14, 16, 24] {
         let (rows, area) = short_screen(&mut app, height);
         let bottom = &rows[usize::from(area.bottom() - 1)];
-        assert!(bottom.trim_start().starts_with('└'), "{height}: {rows:#?}");
+        assert!(bottom.trim_start().starts_with('╰'), "{height}: {rows:#?}");
         let hints = &rows[usize::from(area.bottom() - 2)];
         assert!(hints.contains("Esc close"), "{height}: {rows:#?}");
         let inside = &rows[usize::from(area.y)..usize::from(area.bottom())];
@@ -452,7 +452,7 @@ fn the_panel_never_takes_the_transcript_loading_goal_or_footer_rows() {
         let inside = &rows[usize::from(area.y)..usize::from(area.bottom())];
         if inside.iter().any(|row| row.contains("Scratchpad")) {
             let bottom = &rows[usize::from(area.bottom() - 1)];
-            assert!(bottom.trim_start().starts_with('└'), "{height}: {rows:#?}");
+            assert!(bottom.trim_start().starts_with('╰'), "{height}: {rows:#?}");
             let hints = &rows[usize::from(area.bottom() - 2)];
             assert!(hints.contains("Esc close"), "{height}: {rows:#?}");
             for line in ["2 more notes not shown", "Could not copy the note"] {

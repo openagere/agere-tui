@@ -9,5 +9,5 @@ __all__ = ["handshake"]
 
 timeline: Timeline = [*SETUP, CTRL_X, "b", DOWN, "\r", ESCAPE]
 
-screen_contains = ("Background tasks 2", "▪ uv run python watch_pdfs.py", "Enter view")
+screen_contains = ("Background tasks 2", "● uv run python watch_pdfs.py", "Enter view")
 screen_excludes = ("indexed 36 PDFs",)

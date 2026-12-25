@@ -17,5 +17,5 @@ timeline: Timeline = [
     "\x1b[C",
 ]
 
-screen_contains = ("▶ Goal active", "Make the parity suite pass")
+screen_contains = ("● Goal active", "Make the parity suite pass")
 screen_excludes = ("Main conversation", "Background tasks")

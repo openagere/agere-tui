@@ -2,14 +2,25 @@
 
 use anyhow::Result;
 
+use super::deadlines::{approval_pause_deadline, next_loop_deadline, typing_pause_deadline};
+use super::external_editor::open_external_editor;
+use super::handoff::TerminalHandoff;
+use super::helpers::{apply_command, frame_settled, redraw_frame};
+use super::keys::{LoopState, handle_input_batch, next_input};
+use super::notifications::{absorb_notification, surface_server_close};
+use super::suspend::suspend_once;
+use super::{EventLoop, LoopExit, QuitReason, REDRAW_INTERVAL};
 use crate::app::{App, Status};
+use crate::{clock, completion_manager, event_handler, turn_summary, ui};
 
 /// Whether a turn, compaction, command or subagent is in flight, so its indicators animate.
 fn turn_animating(app: &App) -> bool {
-    let subagent_loading = app
-        .subagents
-        .viewed_child()
-        .is_some_and(|child| crate::subagents::is_active(child.status));
+    if !app.backend_alive() {
+        return false;
+    }
+    let subagent_loading = app.subagents.viewed_child().is_some_and(|child| {
+        crate::subagents::is_active(child.status) && !app.subagents.stop_requested(child)
+    });
     app.view.command_loading
         || crate::sessions_page::loading_shown(app)
         || crate::operation::compacting(app)
@@ -20,17 +31,47 @@ fn turn_animating(app: &App) -> bool {
             Status::Starting | Status::Generating { .. }
         )
 }
-use crate::{completion_manager, event_handler, turn_summary, ui};
 
-use super::deadlines::{approval_pause_deadline, next_loop_deadline, typing_pause_deadline};
-use super::external_editor::open_external_editor;
-use super::handoff::TerminalHandoff;
-use super::helpers::{apply_command, frame_settled, redraw_frame};
-use super::keys::{LoopState, handle_input_batch, next_input};
-use super::notifications::{absorb_notification, surface_server_close};
-use super::suspend::suspend_once;
-use super::{EventLoop, LoopExit, QuitReason, REDRAW_INTERVAL};
-use crate::clock;
+/// Whether any rail chip or popup displays an active breathing dot.
+fn pulse_animating(app: &App) -> bool {
+    let agents = &app.subagents;
+    app.backend_alive()
+        && (!app.session.background_tasks.is_empty()
+            || app
+                .goal
+                .goal
+                .as_ref()
+                .is_some_and(|goal| goal.status == crate::server::GoalStatus::Active)
+            || (agents.status_list_enabled
+                && agents.list.shown
+                && agents.list.rows.iter().any(|child| agents.running(child))))
+}
+
+/// Whether terminal-focus-gated visual animations should advance.
+pub fn animations_enabled(app: &App) -> bool {
+    app.terminal_notifier.has_focus()
+}
+
+/// Advance spinner, breathing pulse, agent-switch frame and file-index sync; returns whether a redraw is needed.
+pub fn tick_spin(app: &mut App) -> bool {
+    if !animations_enabled(app) {
+        return false;
+    }
+    let active = turn_animating(app);
+    let pulsing = active || pulse_animating(app);
+    if active {
+        app.view.loading.tick();
+    }
+    if pulsing {
+        app.view.pulse_frame = app.view.pulse_frame.wrapping_add(1);
+    }
+    let switching = app.agents.switching_indicator;
+    if switching {
+        app.agents.frame = app.agents.frame.wrapping_add(1);
+    }
+    let synced = completion_manager::sync_files(app);
+    pulsing || switching || synced
+}
 
 impl EventLoop {
     pub(super) async fn steady(&mut self) -> Result<LoopExit> {
@@ -93,6 +134,10 @@ impl EventLoop {
                 }
                 state.redraw_pending = true;
             }
+            if self.app.terminal_notifier.presentation_changed() {
+                crate::terminal_notifier::flush(&mut self.app);
+            }
+            let focused = animations_enabled(&self.app);
             tokio::select! {
                 biased;
                 // First: a signal must land even while other sources are
@@ -140,48 +185,28 @@ impl EventLoop {
                 _ = crate::work::finished(), if replaying => {
                     state.redraw_pending = true;
                 }
-                _ = frame.tick() => {
-                    if self.app.terminal_notifier.presentation_changed() {
-                        crate::terminal_notifier::flush(&mut self.app);
-                    }
+                _ = frame.tick(), if focused => {
                     let changed = !self.app.session.startup_config.disable_welcome_banner_animation
                         && self.app.view.banner.tick();
                     state.redraw_pending |= changed;
                 }
-                _ = spin.tick() => {
-                    let active = turn_animating(&self.app);
-                    if active {
-                        self.app.view.loading.tick();
-                        self.app.view.pulse_frame = self.app.view.pulse_frame.wrapping_add(1);
-                    }
-                    let switching = self.app.agents.switching_indicator;
-                    if switching {
-                        self.app.agents.frame = self.app.agents.frame.wrapping_add(1);
-                    }
-                    // The index thread has no dedicated source: its version
-                    // feed is polled here, so a fresh index repaints an open
-                    // `@` popup within one tick.
-                    if completion_manager::sync_files(&mut self.app) {
-                        state.redraw_pending = true;
-                    }
-                    state.redraw_pending |= active || switching;
+                _ = spin.tick(), if focused => {
+                    state.redraw_pending |= tick_spin(&mut self.app);
                 }
-                _ = blink.tick(), if self.app.view.app_focus => {
+                _ = blink.tick(), if focused && self.app.view.app_focus => {
                     self.app.view.cursor_on = !self.app.view.cursor_on;
                     state.redraw_pending = true;
                 }
-                _ = voice_tick.tick() => {
-                    if self.app.recording_active() {
-                        self.app.voice.frame = self.app.voice.frame.wrapping_add(1);
-                        state.redraw_pending = true;
-                    }
+                _ = voice_tick.tick(), if focused && self.app.recording_active() => {
+                    self.app.voice.frame = self.app.voice.frame.wrapping_add(1);
+                    state.redraw_pending = true;
                 }
-                _ = copy_light.tick(), if self.app.view.copy_light.active() => {
+                _ = copy_light.tick(), if focused && self.app.view.copy_light.active() => {
                     self.app.view.copy_light.step();
                     state.redraw_pending = true;
                     redraw_tick.reset_immediately();
                 }
-                _ = narrator_anim.tick(), if self.app.narrator.state != turn_summary::NarratorState::Idle => {
+                _ = narrator_anim.tick(), if focused && self.app.narrator.state != turn_summary::NarratorState::Idle => {
                     self.app.narrator.frame = self.app.narrator.frame.wrapping_add(1);
                     state.redraw_pending = true;
                 }

@@ -14,6 +14,15 @@ pub fn adopt_session(app: &mut App, state: &PublicSessionState) {
 /// Follow the running background processes a session state reports, and what
 /// a running wait waits for.
 pub fn adopt_state(app: &mut App, state: &PublicSessionState) {
+    // Keep a reported result even when later snapshots omit the finished process.
+    if let Some(view) = app.tasks_panel.shown_mut()
+        && let Some(task) = state
+            .background_processes
+            .iter()
+            .find(|task| task.process_id == view.output.process_id)
+    {
+        view.output.outcome = crate::tasks_panel::TaskState::outcome(&task.status);
+    }
     app.session.background_tasks = state
         .background_processes
         .iter()

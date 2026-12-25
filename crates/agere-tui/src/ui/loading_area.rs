@@ -27,6 +27,7 @@ pub(crate) fn draw_loading_area(app: &mut App, f: &mut Frame, area: Rect) {
     let narrator_width = narrator::width(app);
     let others = narrator_width + notice_width + feedback_width + u16::from(feedback_width > 0);
     let rail_width = rail::width_beside(app, content_area.width, others);
+    app.rail.row_width = content_area.width;
     // The narrator row is laid out before the loading spinner; zero width
     // while idle keeps the split identical to before.
     let loading_chunks = Layout::horizontal([

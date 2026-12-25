@@ -13,7 +13,7 @@ from e2e.app_server.scenario import Timeline
 
 _PROMPT = "delegate the investigation"
 
-screen_contains = ("◐ 1 agent",)
+screen_contains = ("● 1 agent",)
 screen_excludes = ("Main conversation", "s 1 agent")
 screen_cursor = (37, 2)
 

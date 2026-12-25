@@ -3,7 +3,7 @@
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use ratatui::widgets::{Block, Borders, Clear};
+use ratatui::widgets::{Block, BorderType, Borders, Clear};
 
 use super::theme::on_bg;
 
@@ -11,7 +11,10 @@ use super::theme::on_bg;
 pub(crate) fn frame(f: &mut Frame, area: Rect, border: Style) {
     f.render_widget(Clear, area);
     f.buffer_mut().set_style(area, on_bg::plain());
-    let block = Block::default().borders(Borders::ALL).border_style(border);
+    let block = Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
+        .border_style(border);
     f.render_widget(block, area);
 }
 

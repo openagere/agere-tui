@@ -23,10 +23,10 @@ pub enum TodoStatus {
 /// The status row and plan panel glyphs.
 pub fn status_icon(status: TodoStatus) -> &'static str {
     match status {
-        TodoStatus::Pending => "☐",
-        TodoStatus::InProgress => "▶",
-        TodoStatus::Completed => "☑",
-        TodoStatus::Cancelled => "☒",
+        TodoStatus::Pending => "○",
+        TodoStatus::InProgress => "▪",
+        TodoStatus::Completed => "✓",
+        TodoStatus::Cancelled => "−",
     }
 }
 

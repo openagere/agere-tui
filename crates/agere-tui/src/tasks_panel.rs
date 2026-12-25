@@ -19,6 +19,35 @@ pub use follow::Page;
 pub use output::{Appended, Output, Row};
 pub use output_keys::{paste, typing};
 
+/// Status of the process whose output is open.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TaskState {
+    Running,
+    Failed,
+    Completed,
+    Ended,
+}
+
+impl TaskState {
+    pub(crate) fn outcome(status: &str) -> Self {
+        match status {
+            "failed" | "error" => Self::Failed,
+            "completed" | "done" => Self::Completed,
+            _ => Self::Ended,
+        }
+    }
+}
+
+pub fn shown_state(app: &App) -> TaskState {
+    if shown_index(app).is_some() {
+        TaskState::Running
+    } else {
+        app.tasks_panel
+            .shown()
+            .map_or(TaskState::Ended, |view| view.output.outcome)
+    }
+}
+
 /// The highlighted row of the tasks window, and what it shows.
 #[derive(Default)]
 pub struct TasksPanel {
@@ -82,11 +111,14 @@ impl TasksPanel {
 
 /// The row of the task the output shows, while it still runs.
 pub fn shown_index(app: &App) -> Option<usize> {
+    if !app.backend_alive() {
+        return None;
+    }
     let shown = app.tasks_panel.shown()?;
     let tasks = &app.session.background_tasks;
     tasks
         .iter()
-        .position(|task| task.process_id == shown.output.process_id)
+        .position(|task| task.process_id == shown.output.process_id && task.status == "running")
 }
 
 /// Keep the highlight on a row that still exists.
@@ -123,6 +155,9 @@ pub fn handle_key(app: &mut App, client: &Arc<Client>, key: KeyEvent) -> bool {
 
 /// Show the highlighted task's output in the list's place.
 pub fn show_output(app: &mut App, client: &Arc<Client>) -> bool {
+    if !app.backend_alive() {
+        return true;
+    }
     let Some(task) = app
         .session
         .background_tasks
@@ -151,7 +186,7 @@ pub fn back(app: &mut App) -> bool {
 
 /// Ask the server to stop the task at `index`; it leaves the list at once, and a failure says so as the next snapshot brings it back.
 pub fn stop(app: &mut App, client: &Arc<Client>, index: usize) {
-    if index >= app.session.background_tasks.len() {
+    if !app.backend_alive() || index >= app.session.background_tasks.len() {
         return;
     }
     let task = app.session.background_tasks.remove(index);

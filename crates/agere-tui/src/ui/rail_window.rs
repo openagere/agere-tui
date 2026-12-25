@@ -4,10 +4,10 @@ use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders};
+use ratatui::widgets::{Block, BorderType, Borders};
 
 use super::{
-    artifacts_modal, goal_panel, goal_row, hint_line, subagent_list, tasks_window, theme, todo,
+    artifacts_modal, goal_panel, hint_line, rail::badges, subagent_list, tasks_window, theme, todo,
 };
 use crate::app::App;
 use crate::goal::format;
@@ -17,6 +17,8 @@ use crate::todo_tracker::TodoStatus;
 
 /// Content rows a window shows at least before it clips, unless the screen is short.
 const MAX_ROWS: u16 = 10;
+/// Minimum stable content rows while a non-search rail window stays open, so the rail stops jumping.
+const STABLE_MIN_ROWS: u16 = 5;
 
 /// The open window, unless it is a subagent list with no rows to show; the loop manager draws as its own box.
 fn shown(app: &App) -> Option<Item> {
@@ -61,10 +63,15 @@ fn height(app: &App, screen: Rect, room: u16) -> u16 {
         Item::Tasks if app.tasks_panel.shown().is_some() => cap.max(most),
         _ => cap,
     };
-    match content_rows(app, item, screen.width.saturating_sub(4), cap).min(max) {
-        0 => 0,
-        rows => rows + 2,
+    let natural = content_rows(app, item, screen.width.saturating_sub(4), cap).min(max);
+    if natural == 0 {
+        return 0;
     }
+    if item == Item::Search || rail::expanded(app) {
+        return natural + 2;
+    }
+    let floor = STABLE_MIN_ROWS.min(cap).max(app.rail.locked_rows.min(max));
+    natural.max(floor) + 2
 }
 
 /// Rows the window's content needs at `width` columns, up to `cap`, the goal's objective and todos wrapped.
@@ -94,10 +101,14 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
         subagent_list::draw(app, f, Rect::default());
     }
     let Some(item) = item else {
+        app.rail.locked_rows = 0;
         // A window that closed, or whose item left the rail, takes its selection with it.
         crate::selection::clear_region(app, crate::selection::RegionId::RailWindow);
         return;
     };
+    if item != Item::Search && !rail::expanded(app) {
+        app.rail.locked_rows = app.rail.locked_rows.max(content.height);
+    }
     crate::mouse::register_region(app, area, crate::mouse::MouseTarget::RailWindow);
     app.view.rail_window_selection_region = super::selection::frame_region(content);
     if item == Item::Tasks {
@@ -112,16 +123,14 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
     app.rail.scroll_max = text.len().saturating_sub(content.height.into());
     let scrolls = app.rail.scroll_max > 0;
     frame(f, area, title(app, item), &hints(app, item, scrolls));
+    let inner = Rect {
+        x: area.x + 1,
+        width: area.width.saturating_sub(2),
+        ..content
+    };
     match item {
-        Item::Agents => {
-            let list = Rect {
-                x: area.x + 1,
-                width: area.width.saturating_sub(2),
-                ..content
-            };
-            subagent_list::draw(app, f, list);
-        }
-        Item::Prs => artifacts_modal::draw_rows(app, f, content),
+        Item::Agents => subagent_list::draw(app, f, inner),
+        Item::Prs => artifacts_modal::draw_rows(app, f, inner, content),
         Item::Search => super::transcript_search::draw(app, f, content),
         Item::Loops | Item::Tasks => {}
         Item::Goal | Item::Plan => {
@@ -137,10 +146,11 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
     super::selection::overlay_region(app, f, crate::selection::RegionId::RailWindow);
 }
 
-/// The border, `─ title ─` on the left of the top edge, the hints that fit on the right of the bottom edge.
+/// The rounded border, `─ title ─` on the left of the top edge, the hints that fit on the right of the bottom edge.
 pub(super) fn frame(f: &mut Frame, area: Rect, title: Vec<Span<'static>>, hints: &[Hint]) {
     let block = Block::default()
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(theme::border_style());
     f.render_widget(block, area);
     let mut spans = vec![Span::raw(" ")];
@@ -193,7 +203,7 @@ fn title(app: &App, item: Item) -> Vec<Span<'static>> {
             let Some(goal) = &app.goal.goal else {
                 return Vec::new();
             };
-            let (glyph, style) = goal_row::icon(goal.status);
+            let (glyph, style) = badges::goal_badge(app, goal.status);
             return vec![
                 Span::styled(format!("{glyph} "), style),
                 Span::styled("Goal", bold),
@@ -259,10 +269,13 @@ fn goal_lines(app: &App, width: u16) -> Vec<Line<'static>> {
 
 /// The todos in the order the agent wrote them, each wrapped to `width`.
 fn plan_lines(app: &App, width: u16) -> Vec<Line<'static>> {
+    let bg = theme::background();
+    let frame = app.view.pulse_frame;
+    let animate = app.main_running();
     app.todo_tracker
         .todos()
         .iter()
-        .flat_map(|todo| todo::item_rows(todo, usize::from(width)))
+        .flat_map(|todo| todo::item_rows(todo, usize::from(width), frame, animate, bg))
         .collect()
 }
 
@@ -275,9 +288,10 @@ fn current_row(app: &App, width: u16) -> usize {
     else {
         return 0;
     };
+    let bg = theme::background();
     todos[..current]
         .iter()
-        .map(|todo| todo::item_rows(todo, usize::from(width)).len())
+        .map(|todo| todo::item_rows(todo, usize::from(width), 0, false, bg).len())
         .sum()
 }
 

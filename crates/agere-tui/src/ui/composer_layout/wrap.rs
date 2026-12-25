@@ -12,6 +12,52 @@ struct Glyph {
     width: u16,
     column: usize,
     whitespace: bool,
+    kind: Kind,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Word,
+    Ideograph,
+    Open,
+    Close,
+}
+
+impl Kind {
+    fn of(text: &str, byte: usize, c: char) -> Self {
+        match c {
+            '「' | '『' | '（' | '【' | '《' | '〈' | '“' | '‘' => Self::Open,
+            '’' if text[..byte].ends_with(is_word_letter)
+                && text[byte + c.len_utf8()..].starts_with(is_word_letter) =>
+            {
+                Self::Word
+            }
+            '。' | '，' | '、' | '；' | '：' | '！' | '？' | '）' | '》' | '〉' | '】' | '」'
+            | '』' | '”' | '’' => Self::Close,
+            _ if cjk_ideograph(c) => Self::Ideograph,
+            _ => Self::Word,
+        }
+    }
+
+    fn breaks_before(self, next: Self) -> bool {
+        self != Self::Open && next != Self::Close && (self != Self::Word || next != Self::Word)
+    }
+}
+
+fn is_word_letter(c: char) -> bool {
+    c.is_alphanumeric() && !cjk_ideograph(c)
+}
+
+fn cjk_ideograph(c: char) -> bool {
+    matches!(
+        c,
+        '\u{3040}'..='\u{30FF}'
+            | '\u{3400}'..='\u{4DBF}'
+            | '\u{4E00}'..='\u{9FFF}'
+            | '\u{AC00}'..='\u{D7AF}'
+            | '\u{F900}'..='\u{FAFF}'
+            | '\u{20000}'..='\u{2FA1F}'
+    )
 }
 
 pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
@@ -21,13 +67,17 @@ pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
         width: cell.width as u16,
         column: cell.column,
         whitespace: cell.symbol.chars().all(char::is_whitespace),
+        kind: Kind::of(
+            text,
+            cell.byte,
+            cell.symbol.chars().next().unwrap_or_default(),
+        ),
     });
     let mut rows = Vec::new();
     let mut line: Vec<Glyph> = Vec::new();
     let mut word: Vec<Glyph> = Vec::new();
     let mut whitespace: VecDeque<Glyph> = VecDeque::new();
     let (mut line_width, mut word_width, mut whitespace_width) = (0, 0, 0);
-    let mut non_whitespace_previous = false;
     // Whitespace at a soft wrap hangs, hidden, unless nothing but whitespace follows it.
     let mut hung: Vec<Glyph> = Vec::new();
     for glyph in glyphs {
@@ -41,7 +91,9 @@ pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
             hung.push(glyph);
             continue;
         }
-        let word_found = non_whitespace_previous && glyph.whitespace;
+        let word_found = word
+            .last()
+            .is_some_and(|prev| glyph.whitespace || prev.kind.breaks_before(glyph.kind));
         let word_overflow = line.is_empty() && word_width + whitespace_width + glyph.width > width;
         if word_found || word_overflow {
             line.extend(whitespace.drain(..));
@@ -75,7 +127,6 @@ pub(super) fn wrapped_ranges(text: &str, width: u16) -> Vec<Range> {
             word_width += glyph.width;
             word.push(glyph);
         }
-        non_whitespace_previous = !glyph.whitespace;
     }
     line.extend(whitespace);
     line.append(&mut word);

@@ -262,7 +262,7 @@ fn window_hints_drop_from_the_front_to_keep_the_border() {
         .into_iter()
         .find(|row| row.contains("Esc close"))
         .expect("hints");
-    assert!(bottom.trim_end().ends_with('┘'), "{bottom}");
+    assert!(bottom.trim_end().ends_with('╯'), "{bottom}");
 }
 
 #[test]

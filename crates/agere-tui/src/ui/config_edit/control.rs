@@ -4,7 +4,7 @@ use ratatui::Frame;
 use ratatui::layout::{Margin, Rect};
 use ratatui::style::Style;
 use ratatui::text::{Line, Span};
-use ratatui::widgets::{Block, Borders, Paragraph, Wrap};
+use ratatui::widgets::{Block, BorderType, Borders, Paragraph, Wrap};
 
 use super::super::{
     composer_layout::ComposerLayout, list_cursor, scrollbar, tab_cells::cells, text_cell, theme,
@@ -194,6 +194,7 @@ fn input(
     };
     let block = Block::default()
         .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
         .border_style(Style::default().fg(border));
     let inner = area.inner(Margin::new(1, 1));
     // A box too small for its border has no inner: keep the last valid geometry for clicks.

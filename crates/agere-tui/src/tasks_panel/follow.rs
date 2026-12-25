@@ -108,6 +108,9 @@ fn trimmed(app: &mut App, appended: &Appended) {
 
 /// Ask for `read`; a follow read is held open until new output comes.
 pub(super) fn request(app: &mut App, client: &Arc<Client>, read: Read) {
+    if !app.backend_alive() {
+        return;
+    }
     let (Some(session_id), Some(view)) = (app.session.session_id.clone(), app.tasks_panel.shown())
     else {
         return;

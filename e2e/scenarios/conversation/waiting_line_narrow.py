@@ -27,4 +27,4 @@ timeline: Timeline = [
     take_snapshot(),
 ]
 
-screen_contains = ("Waiting ", "◐ 1 agent")
+screen_contains = ("Waiting ", "● 1 agent")

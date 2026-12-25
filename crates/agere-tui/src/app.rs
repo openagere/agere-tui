@@ -1183,6 +1183,14 @@ impl App {
         self.session.active_turn_id = turn;
     }
 
+    pub fn backend_alive(&self) -> bool {
+        !self.server_closed && self.session.status != Status::Failed
+    }
+
+    pub fn main_running(&self) -> bool {
+        self.backend_alive() && matches!(self.session.status, Status::Generating { .. })
+    }
+
     /// Transition status; entering `Generating` resets the spinner, re-entering keeps the original start.
     pub fn set_status(&mut self, status: Status) {
         if !matches!(status, Status::Ready) {

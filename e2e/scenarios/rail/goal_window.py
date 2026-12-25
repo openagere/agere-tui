@@ -10,7 +10,7 @@ __all__ = ["handshake"]
 timeline: Timeline = [*SETUP, CTRL_X, "g", take_snapshot()]
 
 screen_contains = (
-    "▶ Goal active",
+    "● Goal active",
     "Make the parity suite pass",
     "12.5K / 50K tokens · 4m",
     "p pause  e edit  c clear  Ctrl+F expand  Esc close",

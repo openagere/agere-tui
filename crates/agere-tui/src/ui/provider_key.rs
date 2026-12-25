@@ -3,7 +3,7 @@
 use ratatui::Frame;
 use ratatui::layout::Rect;
 use ratatui::style::{Modifier, Style};
-use ratatui::widgets::{Block, Borders, Clear};
+use ratatui::widgets::{Block, BorderType, Borders, Clear};
 
 use super::{hint_line, theme};
 use crate::app::App;
@@ -65,7 +65,10 @@ fn draw_box(app: &mut App, f: &mut Frame, area: Rect, notes: &[(String, Style)],
         .set_style(area, Style::default().bg(theme::background()));
     let border = theme::border_style().bg(theme::background());
     f.render_widget(
-        Block::default().borders(Borders::ALL).border_style(border),
+        Block::default()
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded)
+            .border_style(border),
         area,
     );
     let (x, width) = (area.x + 2, area.width - 4);

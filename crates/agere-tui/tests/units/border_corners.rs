@@ -1,45 +1,23 @@
-//! Borders keep ratatui's default square corners: no rounded border type or glyph under `src/`.
+//! Check the four painted corners of framed popups.
 
-use std::fs;
-use std::path::Path;
-
-fn rounds_a_corner(line: &str) -> bool {
-    line.contains("BorderType::Rounded")
-        || line.contains("border::ROUNDED")
-        || line.contains("line::ROUNDED")
-        || ["\\u{256d}", "\\u{256e}", "\\u{256f}", "\\u{2570}"]
-            .iter()
-            .any(|escape| line.to_ascii_lowercase().contains(escape))
-        || line.contains(['╭', '╮', '╰', '╯'])
-}
-
-fn visit(dir: &Path, offenders: &mut Vec<String>) {
-    for entry in fs::read_dir(dir).unwrap() {
-        let path = entry.unwrap().path();
-        let name = path.to_string_lossy().replace('\\', "/");
-        if path.is_dir() {
-            visit(&path, offenders);
-        } else if name.ends_with(".rs") {
-            let text = fs::read_to_string(&path).unwrap();
-            for (index, line) in text.lines().enumerate() {
-                if rounds_a_corner(line) {
-                    offenders.push(format!("{name}:{}: {}", index + 1, line.trim()));
-                }
-            }
-        }
-    }
-}
+use crate::support::{render, stub};
+use agere_tui::app::App;
+use agere_tui::rail::{self, Item};
+use agere_tui::todo_tracker::{TodoItem, TodoStatus};
+use agere_tui::ui::{rail_window, todo};
 
 #[test]
-fn borders_use_square_corners() {
-    let mut offenders = Vec::new();
-    visit(
-        &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
-        &mut offenders,
-    );
-    assert!(
-        offenders.is_empty(),
-        "draw borders with the default square corners:\n{}",
-        offenders.join("\n")
-    );
+fn rail_window_and_todo_sidebar_have_rounded_corners() {
+    let mut app = App::default();
+    app.todo_tracker.record(vec![TodoItem {
+        id: "1".into(),
+        content: "Write a test".into(),
+        status: TodoStatus::Pending,
+    }]);
+    rail::open(&mut app, &stub(), Item::Plan);
+    for draw in [rail_window::draw, todo::draw_sidebar] {
+        let buffer = render(48, 9, |frame| draw(&mut app, frame, frame.area()));
+        let corners = [(0, 0), (47, 0), (0, 8), (47, 8)].map(|at| buffer[at].symbol());
+        assert_eq!(corners, ["╭", "╮", "╰", "╯"]);
+    }
 }

@@ -12,4 +12,4 @@ _DOWN = "\x1b[B"
 timeline: Timeline = [*SETUP, CTRL_X, "s", _DOWN, "\r", RIGHT, ESCAPE, "g"]
 
 screen_contains = ("❯ g",)
-screen_excludes = ("▶ Goal active", "Background tasks")
+screen_excludes = ("● Goal active", "Background tasks")
