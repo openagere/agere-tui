@@ -233,15 +233,13 @@ fn file_autocomplete_flags_round_trip_through_the_cache() {
 }
 
 #[test]
-fn a_cache_written_by_an_older_patch_names_the_running_client() {
-    with_isolated_home("older-patch", |_home| {
-        let older = format!("{}.0", CLIENT_VERSION.rsplit_once('.').unwrap().0);
-        let config = StartupConfig::from_runtime(&older, &runtime()).unwrap();
+fn a_warm_launch_preserves_the_reported_server_version() {
+    with_isolated_home("server-version", |_home| {
+        let server = format!("{CLIENT_VERSION}-server");
+        let config = StartupConfig::from_runtime(&server, &runtime()).unwrap();
         assert!(config.update_cache().unwrap());
-
-        assert_eq!(
-            StartupConfig::load().unwrap().server_version,
-            CLIENT_VERSION
-        );
+        let loaded = StartupConfig::load().unwrap();
+        assert_eq!(loaded.server_version, server);
+        assert!(!loaded.update_cache().unwrap());
     });
 }

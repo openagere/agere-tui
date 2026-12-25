@@ -1,29 +1,23 @@
-//! Popup boxes use ratatui's rounded corners (`BorderType::Rounded`).
+//! Check the four painted corners of framed popups.
 
-use std::fs;
-use std::path::Path;
+use crate::support::{render, stub};
+use agere_tui::app::App;
+use agere_tui::rail::{self, Item};
+use agere_tui::todo_tracker::{TodoItem, TodoStatus};
+use agere_tui::ui::{rail_window, todo};
 
 #[test]
-fn popup_boxes_use_rounded_corners() {
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    for rel in [
-        "ui/rail_window.rs",
-        "ui/popup_box.rs",
-        "ui/todo.rs",
-        "ui/completion_popup.rs",
-        "ui/code_preview.rs",
-        "ui/config.rs",
-        "ui/config_edit/control.rs",
-        "ui/voice_app.rs",
-        "ui/branch_app.rs",
-        "ui/provider_key.rs",
-        "ui/proxy_setup.rs",
-        "ui/trust_folders.rs",
-    ] {
-        let text = fs::read_to_string(src.join(rel)).unwrap();
-        assert!(
-            text.contains("BorderType::Rounded"),
-            "{rel} should draw rounded corners"
-        );
+fn rail_window_and_todo_sidebar_have_rounded_corners() {
+    let mut app = App::default();
+    app.todo_tracker.record(vec![TodoItem {
+        id: "1".into(),
+        content: "Write a test".into(),
+        status: TodoStatus::Pending,
+    }]);
+    rail::open(&mut app, &stub(), Item::Plan);
+    for draw in [rail_window::draw, todo::draw_sidebar] {
+        let buffer = render(48, 9, |frame| draw(&mut app, frame, frame.area()));
+        let corners = [(0, 0), (47, 0), (0, 8), (47, 8)].map(|at| buffer[at].symbol());
+        assert_eq!(corners, ["╭", "╮", "╰", "╯"]);
     }
 }

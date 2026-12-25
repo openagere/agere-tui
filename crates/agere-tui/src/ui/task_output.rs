@@ -11,7 +11,7 @@ use crate::app::App;
 use crate::hints::{self, Hint, action, key};
 use crate::selection::{Fold, Folds, RegionId};
 use crate::tasks_panel::find::Hit;
-use crate::tasks_panel::{OutputView, Row};
+use crate::tasks_panel::{OutputView, Row, TaskState};
 use crate::utils::text;
 use unicode_width::UnicodeWidthStr;
 
@@ -38,10 +38,10 @@ fn text_area(view: &OutputView, content: Rect) -> Rect {
 }
 
 /// `$ command` wrapped to a `width` wide content area when the title cuts it, so the whole command shows above the output; at most `max` rows, the last ending in `…` when cut.
-pub fn command_rows(command: &str, running: bool, width: u16, max: usize) -> Vec<String> {
+pub fn command_rows(command: &str, state: TaskState, width: u16, max: usize) -> Vec<String> {
     let command = text::multi_line(command.trim_end());
     // The window's frame takes four columns around its content.
-    let room = super::tasks_window::command_room(running, width.saturating_add(4));
+    let room = super::tasks_window::command_room(state, width.saturating_add(4));
     if !command.contains('\n') && command.width() <= room {
         return Vec::new();
     }
@@ -68,8 +68,8 @@ pub fn command_rows(command: &str, running: bool, width: u16, max: usize) -> Vec
 const OUTPUT_ROWS: usize = 3;
 
 /// Rows the whole command, the last lines, and the search row while searching, need at `width` content columns: up to `cap`, or past it to keep the command whole.
-pub fn content_rows(view: &OutputView, running: bool, width: u16, cap: u16) -> usize {
-    let header = command_rows(&view.output.command, running, width, usize::MAX).len();
+pub fn content_rows(view: &OutputView, state: TaskState, width: u16, cap: u16) -> usize {
+    let header = command_rows(&view.output.command, state, width, usize::MAX).len();
     let search = u16::from(searching(view));
     let limit = usize::from(cap.saturating_sub(search)).saturating_sub(header);
     let rows = view
@@ -106,14 +106,14 @@ pub fn hints(app: &App, view: &OutputView, scrolls: bool) -> Vec<Hint> {
 
 /// The framed window: the command when the title cuts it, the rows from the scroll top, a scrollbar when they overflow, and the search row under them while searching.
 pub fn draw(app: &mut App, f: &mut Frame, area: Rect, content: Rect) {
-    let running = crate::tasks_panel::shown_index(app).is_some();
+    let state = crate::tasks_panel::shown_state(app);
     let Some(view) = app.tasks_panel.shown_mut() else {
         return;
     };
     // The command takes every row but one of output, so only one taller than the room is cut.
     let search = u16::from(searching(view));
     let max = usize::from(content.height.saturating_sub(search + 1));
-    let header = command_rows(&view.output.command, running, content.width, max);
+    let header = command_rows(&view.output.command, state, content.width, max);
     let below = header.len() as u16;
     let body = Rect {
         y: content.y + below,

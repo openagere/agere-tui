@@ -18,6 +18,7 @@ const LOADING_MIN: u16 = 24;
 const LEAD: u16 = 2;
 const SEP: &str = " · ";
 
+pub mod badges;
 mod chips;
 
 use chips::content;
@@ -37,18 +38,11 @@ pub fn width_beside(app: &App, row: u16, others: u16) -> u16 {
     if items.is_empty() {
         return 0;
     }
-    if rail::pointer_on_rail(app)
-        && let Some((frozen_row, ref frozen_items, frozen_w)) = app.rail.frozen_width
-        && frozen_row == row
-        && *frozen_items == items
-    {
-        return frozen_w.min(free);
+    if app.rail.row_width == row && app.rail.area.width <= free && keep_layout(app, &items) {
+        return app.rail.area.width;
     }
     let full = super::loading::width(app).max(LOADING_MIN);
     let room_beside_full = free.saturating_sub(full);
-    if !rail::has_status_items(app) {
-        return width(app, room_beside_full);
-    }
     // A waiting line shrinks before any status chip; another line keeps its full width, and wraps only for pinned chips.
     let (keep, floor) = match super::loading::narrow_width(app) {
         Some(narrow) => (narrow, narrow),
@@ -56,15 +50,8 @@ pub fn width_beside(app: &App, row: u16, others: u16) -> u16 {
     };
     // A compact wave can spare two columns for status chips.
     let keep = keep.saturating_sub(2);
-    let whole = total(&self::groups(app, &items, 0, false));
-    if whole <= room_beside_full {
-        return width(app, room_beside_full);
-    }
-    let status: Vec<Item> = items
-        .into_iter()
-        .filter(|&item| item != Item::Search)
-        .collect();
-    let whole_status = total(&self::groups(app, &status, 0, false));
+    let status = items;
+    let whole_status = total(&groups(app, &status, 0, false));
     if whole_status <= room_beside_full {
         return width(app, room_beside_full);
     }
@@ -109,19 +96,56 @@ pub fn draw_in(app: &mut App, f: &mut Frame, column: Rect) {
     draw(app, f, row);
 }
 
+/// Only reuse hit boxes for the same items and navigation hint.
+fn keep_layout(app: &App, items: &[Item]) -> bool {
+    let rail = &app.rail;
+    rail::pointer_on_rail(app)
+        && !rail.hits.is_empty()
+        && !(rail.hint_painted && (rail.focused || rail::hint_hidden(app)))
+        && items.len() == rail.hits.len() + rail.hidden.len()
+        && items
+            .iter()
+            .all(|item| rail.hidden.contains(item) || rail.hits.iter().any(|hit| hit.0 == *item))
+}
+
+/// Repaint live labels in their previous slots until the pointer leaves.
+fn held_groups(app: &App, letters: bool) -> Option<Vec<Group>> {
+    app.rail
+        .hits
+        .iter()
+        .map(|&(item, _, width)| {
+            let mut spans = chip(app, item, false, letters);
+            if spans_width(&spans) > width {
+                spans = chip(app, item, true, letters);
+            }
+            let padding = width.checked_sub(spans_width(&spans))?;
+            if padding > 0 {
+                spans.push(Span::raw(" ".repeat(padding.into())));
+            }
+            Some((item, spans))
+        })
+        .collect()
+}
+
 /// Paint the rail into `area` and record where each item landed.
 pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
     let focused = app.focus() == Focus::Rail;
     let keyboard = rail::nav::chip(app);
     let active = keyboard.or_else(|| rail::open_item(app));
+    let items = rail::items(app);
+    let (hint, groups, _) = if area.is_empty() {
+        (false, Vec::new(), 0)
+    } else if area == app.rail.area
+        && keep_layout(app, &items)
+        && let Some(groups) = held_groups(app, focused)
+    {
+        (app.rail.hint_painted, groups, area.width)
+    } else {
+        layout_items(app, items.clone(), area.width, focused)
+    };
     app.rail.hits.clear();
     app.rail.area = area;
-    app.rail.hidden = rail::items(app);
-    app.rail.hint_painted = false;
-    if area.is_empty() {
-        return;
-    }
-    let (hint, groups, _) = layout(app, area.width, focused);
+    app.rail.hidden = items;
     app.rail.hint_painted = hint && !groups.is_empty();
     app.rail
         .hidden

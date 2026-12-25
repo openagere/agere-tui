@@ -7,7 +7,7 @@ use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, BorderType, Borders};
 
 use super::{
-    artifacts_modal, goal_panel, hint_line, pulse, subagent_list, tasks_window, theme, todo,
+    artifacts_modal, goal_panel, hint_line, rail::badges, subagent_list, tasks_window, theme, todo,
 };
 use crate::app::App;
 use crate::goal::format;
@@ -203,7 +203,7 @@ fn title(app: &App, item: Item) -> Vec<Span<'static>> {
             let Some(goal) = &app.goal.goal else {
                 return Vec::new();
             };
-            let (glyph, style) = pulse::goal_badge(app, goal.status);
+            let (glyph, style) = badges::goal_badge(app, goal.status);
             return vec![
                 Span::styled(format!("{glyph} "), style),
                 Span::styled("Goal", bold),
@@ -271,7 +271,7 @@ fn goal_lines(app: &App, width: u16) -> Vec<Line<'static>> {
 fn plan_lines(app: &App, width: u16) -> Vec<Line<'static>> {
     let bg = theme::background();
     let frame = app.view.pulse_frame;
-    let animate = pulse::main_running(app);
+    let animate = app.main_running();
     app.todo_tracker
         .todos()
         .iter()

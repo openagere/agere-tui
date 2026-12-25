@@ -70,7 +70,7 @@ pub fn draw_sidebar(app: &mut App, f: &mut Frame, area: Rect) {
         &todos,
         list_area.width as usize,
         app.view.pulse_frame,
-        pulse::main_running(app),
+        app.main_running(),
     );
     let max_scroll = rows.len().saturating_sub(list_area.height as usize);
     app.todo_sidebar.scroll = app.todo_sidebar.scroll.min(max_scroll);

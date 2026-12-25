@@ -3,8 +3,8 @@
 use ratatui::style::{Modifier, Style};
 
 use super::{Found, Styles, lit};
-use crate::tasks_panel::Row;
 use crate::tasks_panel::find::Hit;
+use crate::tasks_panel::{Row, TaskState};
 
 const HIT: Style = Style::new().add_modifier(Modifier::BOLD);
 const CURRENT: Style = Style::new().add_modifier(Modifier::REVERSED);
@@ -80,13 +80,23 @@ fn marks_a_split_current_match_on_both_rows() {
 
 #[test]
 fn a_command_the_title_fits_adds_no_rows() {
-    assert!(super::command_rows("cargo test", true, 60, 5).is_empty());
+    assert!(super::command_rows("cargo test", TaskState::Running, 60, 5).is_empty());
+}
+
+#[test]
+fn the_longer_completed_label_can_push_the_command_out_of_the_title() {
+    let command = "a".repeat(24);
+    assert!(super::command_rows(&command, TaskState::Running, 36, 5).is_empty());
+    assert_eq!(
+        super::command_rows(&command, TaskState::Completed, 36, 5),
+        [format!("$ {command}")]
+    );
 }
 
 #[test]
 fn a_command_the_title_cuts_shows_whole_and_wrapped() {
     let command = "uv run python watch_pdfs.py --source invoices/ --report reports/full-index.json";
-    let rows = super::command_rows(command, true, 40, 5);
+    let rows = super::command_rows(command, TaskState::Running, 40, 5);
     assert!(rows.len() > 1);
     assert!(rows.iter().all(|row| row.chars().count() <= 38));
     assert_eq!(rows.join(" "), format!("$ {command}"));
@@ -94,14 +104,14 @@ fn a_command_the_title_cuts_shows_whole_and_wrapped() {
 
 #[test]
 fn a_multi_line_command_shows_each_line() {
-    let rows = super::command_rows("cat <<EOF\nhello\nEOF", false, 60, 5);
+    let rows = super::command_rows("cat <<EOF\nhello\nEOF", TaskState::Ended, 60, 5);
     assert_eq!(rows, ["$ cat <<EOF", "hello", "EOF"]);
 }
 
 #[test]
 fn rows_past_the_cap_end_in_an_ellipsis() {
     let command = "a ".repeat(100);
-    let rows = super::command_rows(&command, true, 20, 2);
+    let rows = super::command_rows(&command, TaskState::Running, 20, 2);
     assert_eq!(rows.len(), 2);
     assert!(rows[1].ends_with('…'));
 }

@@ -144,7 +144,7 @@ fn tab<T: PartialEq + Copy>(tabs: &[(T, Rect)], open: T, at: (u16, u16)) -> Opti
     }))
 }
 
-/// The option row under `at`; the highlighted one keeps its bar, and the subagent list moves its bar to the hovered row.
+/// Hover tints unselected rows and leaves the keyboard highlight in place.
 fn option(app: &mut App, target: MouseTarget, at: (u16, u16)) -> Option<Hover> {
     let list: &dyn OptionView = match target {
         MouseTarget::Approval => &app.approval.list,

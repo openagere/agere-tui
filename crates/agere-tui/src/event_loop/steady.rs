@@ -2,11 +2,20 @@
 
 use anyhow::Result;
 
+use super::deadlines::{approval_pause_deadline, next_loop_deadline, typing_pause_deadline};
+use super::external_editor::open_external_editor;
+use super::handoff::TerminalHandoff;
+use super::helpers::{apply_command, frame_settled, redraw_frame};
+use super::keys::{LoopState, handle_input_batch, next_input};
+use super::notifications::{absorb_notification, surface_server_close};
+use super::suspend::suspend_once;
+use super::{EventLoop, LoopExit, QuitReason, REDRAW_INTERVAL};
 use crate::app::{App, Status};
+use crate::{clock, completion_manager, event_handler, turn_summary, ui};
 
 /// Whether a turn, compaction, command or subagent is in flight, so its indicators animate.
 fn turn_animating(app: &App) -> bool {
-    if !crate::ui::pulse::backend_alive(app) {
+    if !app.backend_alive() {
         return false;
     }
     let subagent_loading = app.subagents.viewed_child().is_some_and(|child| {
@@ -25,7 +34,17 @@ fn turn_animating(app: &App) -> bool {
 
 /// Whether any rail chip or popup displays an active breathing dot.
 fn pulse_animating(app: &App) -> bool {
-    crate::ui::pulse::any_active(app)
+    let agents = &app.subagents;
+    app.backend_alive()
+        && (!app.session.background_tasks.is_empty()
+            || app
+                .goal
+                .goal
+                .as_ref()
+                .is_some_and(|goal| goal.status == crate::server::GoalStatus::Active)
+            || (agents.status_list_enabled
+                && agents.list.shown
+                && agents.list.rows.iter().any(|child| agents.running(child))))
 }
 
 /// Whether terminal-focus-gated visual animations should advance.
@@ -53,17 +72,6 @@ pub fn tick_spin(app: &mut App) -> bool {
     let synced = completion_manager::sync_files(app);
     pulsing || switching || synced
 }
-use crate::{completion_manager, event_handler, turn_summary, ui};
-
-use super::deadlines::{approval_pause_deadline, next_loop_deadline, typing_pause_deadline};
-use super::external_editor::open_external_editor;
-use super::handoff::TerminalHandoff;
-use super::helpers::{apply_command, frame_settled, redraw_frame};
-use super::keys::{LoopState, handle_input_batch, next_input};
-use super::notifications::{absorb_notification, surface_server_close};
-use super::suspend::suspend_once;
-use super::{EventLoop, LoopExit, QuitReason, REDRAW_INTERVAL};
-use crate::clock;
 
 impl EventLoop {
     pub(super) async fn steady(&mut self) -> Result<LoopExit> {

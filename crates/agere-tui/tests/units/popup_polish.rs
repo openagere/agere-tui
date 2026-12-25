@@ -6,7 +6,8 @@ use agere_tui::rail::{self, Item};
 use agere_tui::server::{PublicChildSession, SessionStatus};
 use agere_tui::subagents;
 use agere_tui::todo_tracker::{TodoItem, TodoStatus};
-use agere_tui::ui::{pulse, theme};
+use agere_tui::ui::{pulse, rail::badges, theme};
+use agere_tui::{background_work, tasks_panel};
 use crossterm::event::{MouseButton, MouseEventKind};
 use serde_json::json;
 
@@ -167,14 +168,60 @@ fn rail_hit_padding_and_hover_width_freeze() {
     assert_eq!(rail::item_at(&app, x + w, y), Some(item));
     assert_eq!(rail::item_at(&app, x + w + 1, y), None);
 
-    let items = rail::items(&app);
-    let natural = agere_tui::ui::rail::width_beside(&app, 80, 0);
-    let frozen = natural + 3;
-    app.rail.frozen_width = Some((80, items, frozen));
-    assert_eq!(agere_tui::ui::rail::width_beside(&app, 80, 0), natural);
+    assert!(app.rail.hint_painted);
+    send_mouse(&mut app, mouse(MouseEventKind::Moved, x, y));
+    crate::support::click(&mut app, x, y);
+    for _ in 0..2 {
+        redraw(&mut app);
+        assert!(!app.rail.hint_painted);
+        assert_eq!(app.rail.hits[0], (item, x, w));
+    }
+}
 
-    app.view.mouse_position = Some((app.rail.area.x, y));
-    assert_eq!(agere_tui::ui::rail::width_beside(&app, 80, 0), frozen);
+#[test]
+fn task_count_changes_keep_the_hovered_plan_clickable() {
+    let mut app = App::default();
+    app.set_status(Status::Ready);
+    seed_tasks(&mut app, 1);
+    seed_todos(&mut app, 1);
+    rail::enter(&mut app);
+    rail::leave(&mut app);
+    redraw(&mut app);
+    let hits = app.rail.hits.clone();
+    let (Item::Plan, x, w) = hits[1] else {
+        panic!("missing plan")
+    };
+    let y = app.rail.area.y;
+    send_mouse(&mut app, mouse(MouseEventKind::Moved, x + w - 1, y));
+    for n in [2, 10, 1, 2] {
+        seed_tasks(&mut app, n);
+        let frame = redraw(&mut app);
+        assert_eq!(app.rail.hits, hits);
+        assert_eq!(rail::hovered(&app), Some(Item::Plan));
+        assert!(row(&frame, y).contains(&format!("● {n}")));
+    }
+    crate::support::click(&mut app, x + w - 1, y);
+    assert_eq!(rail::open_item(&app), Some(Item::Plan));
+    redraw(&mut app);
+    redraw(&mut app);
+    assert_eq!(app.rail.hits[0].2, hits[0].2 + 1);
+}
+
+#[test]
+fn hidden_subagents_do_not_schedule_frames() {
+    let mut app = App::default();
+    app.set_status(Status::Ready);
+    app.subagents.replace_child_session(PublicChildSession {
+        id: "background".into(),
+        status: SessionStatus::Running,
+        ..Default::default()
+    });
+    for visible in [false, true, false] {
+        app.subagents.status_list_enabled = visible;
+        subagents::refresh(&mut app);
+        assert_eq!(tick_spin(&mut app), visible);
+    }
+    assert_eq!(app.view.pulse_frame, 1);
 }
 
 #[test]
@@ -184,12 +231,12 @@ fn interrupting_main_turn_stops_todo_breathing_everywhere() {
     app.set_status(Status::Generating {
         since: agere_tui::clock::now(),
     });
-    assert!(pulse::todo_active(&app));
+    assert!(app.main_running());
     assert!(tick_spin(&mut app));
     assert_eq!(app.view.pulse_frame, 1);
 
     app.set_status(Status::Ready);
-    assert!(!pulse::todo_active(&app));
+    assert!(!app.main_running());
     assert!(!tick_spin(&mut app));
     assert_eq!(app.view.pulse_frame, 1);
 
@@ -230,7 +277,7 @@ fn independent_subagent_breathes_until_stop_requested() {
     app.subagents.replace_child_session(child);
     subagents::refresh(&mut app);
 
-    assert!(pulse::running_agents(&app) == 1);
+    assert!(rail::agent_counts(&app).0 == 1);
     assert!(tick_spin(&mut app));
     assert_eq!(app.view.pulse_frame, 1);
 
@@ -256,8 +303,8 @@ fn independent_subagent_breathes_until_stop_requested() {
 
     app.subagents
         .stop_requested
-        .insert(("child-1".into(), "turn-1".into()));
-    assert_eq!(pulse::running_agents(&app), 0);
+        .insert("child-1".into(), "turn-1".into());
+    assert_eq!(rail::agent_counts(&app).0, 0);
     assert!(!tick_spin(&mut app));
     assert_eq!(app.view.pulse_frame, 1);
 
@@ -286,11 +333,11 @@ fn todo_chip_aggregates_terminal_states() {
         content: "p".into(),
         status: TodoStatus::Pending,
     }]);
-    assert_eq!(pulse::todo_chip_badge(&app).0, "≡");
+    assert_eq!(badges::todo_chip_badge(&app).0, "≡");
 
     // Interrupted InProgress -> ▪
     seed_todos(&mut app, 2);
-    assert_eq!(pulse::todo_chip_badge(&app).0, "▪");
+    assert_eq!(badges::todo_chip_badge(&app).0, "▪");
 
     // All completed (ignoring cancelled) -> ✓
     app.todo_tracker.record(vec![
@@ -305,7 +352,7 @@ fn todo_chip_aggregates_terminal_states() {
             status: TodoStatus::Cancelled,
         },
     ]);
-    assert_eq!(pulse::todo_chip_badge(&app).0, "✓");
+    assert_eq!(badges::todo_chip_badge(&app).0, "✓");
 
     // All cancelled -> −
     app.todo_tracker.record(vec![TodoItem {
@@ -313,7 +360,7 @@ fn todo_chip_aggregates_terminal_states() {
         content: "drop".into(),
         status: TodoStatus::Cancelled,
     }]);
-    assert_eq!(pulse::todo_chip_badge(&app).0, "−");
+    assert_eq!(badges::todo_chip_badge(&app).0, "−");
 }
 
 #[test]
@@ -336,7 +383,7 @@ fn agent_chip_and_rows_prioritize_terminal_states() {
         ..Default::default()
     });
     subagents::refresh(&mut app);
-    assert_eq!(pulse::agent_chip_badge(&app).0, "○");
+    assert_eq!(badges::agent_chip_badge(&app).0, "○");
 
     app.subagents.replace_child_session(PublicChildSession {
         id: "c-ready".into(),
@@ -346,7 +393,7 @@ fn agent_chip_and_rows_prioritize_terminal_states() {
         ..Default::default()
     });
     subagents::refresh(&mut app);
-    assert_eq!(pulse::agent_chip_badge(&app).0, "✓");
+    assert_eq!(badges::agent_chip_badge(&app).0, "✓");
 
     app.subagents.replace_child_session(PublicChildSession {
         id: "c-failed".into(),
@@ -356,7 +403,7 @@ fn agent_chip_and_rows_prioritize_terminal_states() {
         ..Default::default()
     });
     subagents::refresh(&mut app);
-    assert_eq!(pulse::agent_chip_badge(&app).0, "×");
+    assert_eq!(badges::agent_chip_badge(&app).0, "×");
 
     app.subagents.replace_child_session(PublicChildSession {
         id: "c-blocked".into(),
@@ -381,7 +428,7 @@ fn agent_chip_and_rows_prioritize_terminal_states() {
         ..Default::default()
     });
     subagents::refresh(&mut app);
-    assert_eq!(pulse::agent_chip_badge(&app).0, "◆");
+    assert_eq!(badges::agent_chip_badge(&app).0, "◆");
 
     rail::open(&mut app, &stub(), Item::Agents);
     let buf = redraw(&mut app);
@@ -413,78 +460,48 @@ fn agent_chip_and_rows_prioritize_terminal_states() {
 }
 
 #[test]
-fn task_chip_list_and_title_show_failed_and_completed_states() {
-    let mut app = App::default();
-    app.set_status(Status::Ready);
-    app.session.background_tasks = vec![
-        serde_json::from_value(json!({
-            "processId": "p1", "command": "cargo build", "status": "completed",
-        }))
-        .unwrap(),
-    ];
-    assert_eq!(pulse::task_chip_badge(&app).0, "✓");
-    agere_tui::tasks_panel::show_output(&mut app, &stub());
-    let title: String = agere_tui::ui::tasks_window::title(&app, 40)
-        .into_iter()
-        .map(|span| span.content.into_owned())
-        .collect();
-    assert!(title.starts_with("✓ "), "{title:?}");
-    assert!(title.ends_with(" completed"), "{title:?}");
-
-    app.session.background_tasks.push(
-        serde_json::from_value(json!({
-            "processId": "p2", "command": "pytest", "status": "failed",
-        }))
-        .unwrap(),
-    );
-    assert_eq!(pulse::task_chip_badge(&app).0, "×");
-    app.tasks_panel.close_output();
-    rail::open(&mut app, &stub(), Item::Tasks);
-    let buf = redraw(&mut app);
-    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
-    assert!(
-        screen.iter().any(|line| line.contains("✓ cargo build")),
-        "{screen:?}"
-    );
-    assert!(
-        screen.iter().any(|line| line.contains("× pytest")),
-        "{screen:?}"
-    );
-}
-
-#[test]
-fn non_running_task_stops_breathing_in_chip_list_and_title() {
-    let mut app = App::default();
-    app.set_status(Status::Ready);
-    app.session.background_tasks = vec![
-        serde_json::from_value(json!({
-            "processId": "proc-1", "command": "sleep 60", "status": "stopped",
-        }))
-        .unwrap(),
-    ];
-    assert!(!pulse::any_task_active(&app));
-    assert!(!tick_spin(&mut app));
-
-    let chip = row(&crate::support::rail(&mut app, 40), 0);
-    assert!(chip.contains("○ 1 task"), "{chip:?}");
-    assert!(!chip.contains(pulse::GLYPH), "{chip:?}");
-
-    rail::open(&mut app, &stub(), Item::Tasks);
-    let buf = redraw(&mut app);
-    let screen: Vec<String> = (0..buf.area.height).map(|y| row(&buf, y)).collect();
-    assert!(
-        screen.iter().any(|line| line.contains("○ sleep 60")),
-        "{screen:?}"
-    );
-
-    agere_tui::tasks_panel::show_output(&mut app, &stub());
-    assert!(!pulse::shown_task_active(&app));
-    let title: String = agere_tui::ui::tasks_window::title(&app, 40)
-        .into_iter()
-        .map(|span| span.content.into_owned())
-        .collect();
-    assert!(title.starts_with("○ "), "{title:?}");
-    assert!(title.ends_with(" ended"), "{title:?}");
+fn output_follows_snapshots_without_counting_finished_tasks() {
+    for (status, title) in [
+        ("failed", "× cargo build failed"),
+        ("completed", "✓ cargo build completed"),
+        ("stopped", "○ cargo build ended"),
+        ("exited", "○ cargo build ended"),
+    ] {
+        let mut app = App::default();
+        app.set_status(Status::Ready);
+        let snapshot = |app: &mut App, processes| {
+            let state = serde_json::from_value(json!({
+                "eventId": 1, "session": {"id":"s"}, "backgroundProcesses":processes,
+            }))
+            .unwrap();
+            background_work::adopt_state(app, &state);
+        };
+        let task =
+            |status: &str| json!({"processId":"p", "command":"cargo build", "status":status});
+        snapshot(&mut app, json!([task("running")]));
+        rail::open(&mut app, &stub(), Item::Tasks);
+        tasks_panel::show_output(&mut app, &stub());
+        assert_eq!(tasks_panel::shown_index(&app), Some(0));
+        let other = json!({"processId":"other","command":"other","status":"running"});
+        snapshot(&mut app, json!([other, task(status)]));
+        assert_eq!(app.session.background_tasks.len(), 1);
+        assert_eq!(
+            app.session.wait_target.as_deref(),
+            Some("1 background task")
+        );
+        assert_eq!(tasks_panel::shown_index(&app), None);
+        assert!(
+            crate::support::rows(&redraw(&mut app))
+                .join("\n")
+                .contains(title)
+        );
+        snapshot(&mut app, json!([]));
+        assert!(!rail::items(&app).contains(&Item::Tasks));
+        assert!(!tick_spin(&mut app));
+        let screen = crate::support::rows(&redraw(&mut app)).join("\n");
+        assert!(screen.contains(title), "{screen}");
+        assert!(!screen.contains("s stop"));
+    }
 }
 
 #[test]
@@ -512,21 +529,29 @@ fn server_closed_or_failed_stops_all_breathing_indicators() {
         });
         subagents::refresh(&mut app);
 
-        assert!(pulse::any_active(&app));
+        assert!(tick_spin(&mut app));
         if close {
             app.server_closed = true;
         } else {
             app.set_status(Status::Failed);
         }
-        assert!(!pulse::backend_alive(&app));
-        assert!(!pulse::todo_active(&app));
-        assert_eq!(pulse::running_agents(&app), 0);
-        assert!(!pulse::any_task_active(&app));
-        assert!(!pulse::goal_active(&app));
-        assert!(!pulse::any_active(&app));
+        assert!(!app.backend_alive());
+        assert!(!app.main_running());
+        assert_eq!(rail::agent_counts(&app).0, 0);
+        assert!(subagents::stop::hints(&app).is_empty());
+        subagents::stop::key(&mut app, &stub(), 'a');
+        assert!(app.subagents.stop_requested.is_empty());
+        rail::open(&mut app, &stub(), Item::Tasks);
+        tasks_panel::show_output(&mut app, &stub());
+        assert!(app.tasks_panel.shown().is_none());
+        let screen = crate::support::rows(&redraw(&mut app)).join("\n");
+        assert!(!screen.contains("s stop"));
+        assert!(!screen.contains("Enter view"));
+        let chip = row(&crate::support::rail(&mut app, 80), 0);
+        assert!(!chip.contains(pulse::GLYPH), "{chip:?}");
         assert!(!tick_spin(&mut app));
         assert_eq!(
-            pulse::goal_badge(&app, agere_tui::server::GoalStatus::Active).0,
+            badges::goal_badge(&app, agere_tui::server::GoalStatus::Active).0,
             "▪"
         );
     }

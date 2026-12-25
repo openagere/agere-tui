@@ -19,27 +19,24 @@ use crate::utils::text::bounded_row;
 /// The turn's reason the subagent's result shows, as Agere Desktop sends it.
 const REASON: &str = "Stopped by user";
 
-/// The subagents a stop would reach: running or waiting, and not already asked to stop.
-fn stoppable_count(app: &App) -> usize {
-    let subagents = &app.subagents;
-    let sessions = &subagents.sessions;
-    sessions
-        .iter()
-        .filter(|child| subagents.stoppable(child))
-        .count()
+/// Each child and turn still eligible for a stop request.
+fn stoppable(app: &App) -> impl Iterator<Item = (&PublicChildSession, &str)> {
+    let agents = &app.subagents;
+    agents.sessions.iter().filter_map(move |child| {
+        let turn = child.active_turn_id.as_deref()?;
+        (app.backend_alive() && super::is_active(child.status) && !agents.stop_requested(child))
+            .then_some((child, turn))
+    })
 }
 
-/// Whether subagent `id` runs or waits on a turn not yet asked to stop.
 fn stoppable_id(app: &App, id: &str) -> bool {
-    let subagents = &app.subagents;
-    let mut sessions = subagents.sessions.iter();
-    sessions.any(|child| child.id == id && subagents.stoppable(child))
+    stoppable(app).any(|(child, _)| child.id == id)
 }
 
 /// `s stop` while the marked row can be stopped, `a stop all` while any subagent can: `a` spares moving to it.
 pub fn hints(app: &App) -> Vec<Hint> {
     let marked = target(app).is_some_and(|id| stoppable_id(app, &id));
-    let any = stoppable_count(app) > 0;
+    let any = marked || stoppable(app).next().is_some();
     [
         (marked, ("s", action::STOP)),
         (any, ("a", action::STOP_ALL)),
@@ -82,8 +79,10 @@ pub fn key(app: &mut App, client: &Arc<Client>, letter: char) {
 
 /// A stop the server refused: its turns can be stopped again, and `message` shows in the open child view, else on Main as row `id`.
 pub fn failed(app: &mut App, turns: &[(String, String)], id: &str, message: &str) {
-    for turn in turns {
-        app.subagents.stop_requested.remove(turn);
+    for (child, turn) in turns {
+        if app.subagents.stop_requested.get(child) == Some(turn) {
+            app.subagents.stop_requested.remove(child);
+        }
     }
     let Some(viewed) = app.subagents.viewed_subagent_id.clone() else {
         local::add_command_error(&mut app.view.transcript, id, message);
@@ -104,22 +103,20 @@ fn target(app: &App) -> Option<String> {
 fn request(app: &mut App, turns: &[(String, String)]) {
     let subagents = &mut app.subagents;
     let sessions = &subagents.sessions;
-    subagents.stop_requested.retain(|(id, turn)| {
-        let running = |child: &&PublicChildSession| child.active_turn_id.as_ref() == Some(turn);
-        sessions.iter().filter(running).any(|child| &child.id == id)
+    subagents.stop_requested.retain(|id, turn| {
+        sessions
+            .iter()
+            .any(|child| &child.id == id && child.active_turn_id.as_ref() == Some(turn))
     });
     subagents.stop_requested.extend(turns.iter().cloned());
 }
 
 /// Interrupt subagent `id`'s turn once; Main, settled subagents and a turn already asked to stop do nothing.
 fn stop(app: &mut App, client: &Arc<Client>, id: &str) {
-    let subagents = &app.subagents;
-    let Some(child) = subagents.sessions.iter().find(|child| child.id == id) else {
+    let Some((child, turn_id)) = stoppable(app).find(|(child, _)| child.id == id) else {
         return;
     };
-    let (true, Some(turn_id)) = (subagents.stoppable(child), child.active_turn_id.clone()) else {
-        return;
-    };
+    let turn_id = turn_id.to_owned();
     let name = child.name.clone();
     let turns = vec![(id.to_owned(), turn_id.clone())];
     request(app, &turns);
@@ -144,12 +141,8 @@ fn stop_all(app: &mut App, client: &Arc<Client>) {
     let Some(session_id) = app.session.session_id.clone() else {
         return;
     };
-    let subagents = &app.subagents;
-    let turns: Vec<(String, String)> = subagents
-        .sessions
-        .iter()
-        .filter(|child| subagents.stoppable(child))
-        .filter_map(|child| Some((child.id.clone(), child.active_turn_id.clone()?)))
+    let turns: Vec<_> = stoppable(app)
+        .map(|(child, turn)| (child.id.clone(), turn.to_owned()))
         .collect();
     if turns.is_empty() {
         return;

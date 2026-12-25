@@ -83,8 +83,8 @@ pub struct Rail {
     /// Unix seconds of the last Ctrl+X or chip click, and the one the cache holds.
     pub used_at: Option<i64>,
     pub saved_at: Option<i64>,
-    /// Last `(row_width, items, rail_width)` kept frozen while pointer hovers the rail.
-    pub frozen_width: Option<(u16, Vec<Item>, u16)>,
+    /// Width of the loading row that placed the last hit map.
+    pub row_width: u16,
     /// High-water content rows kept while a non-search rail window stays open.
     pub locked_rows: u16,
 }
@@ -135,9 +135,18 @@ pub fn prune(app: &mut App) {
 
 /// Subagent counts the rail shows: `(running, listed)`, waiting ones included in `listed`.
 pub fn agent_counts(app: &App) -> (usize, usize) {
-    let running = crate::ui::pulse::running_agents(app);
-    let listed = app.subagents.list.rows.len();
-    (running, listed)
+    let agents = &app.subagents;
+    let running = if app.backend_alive() {
+        agents
+            .list
+            .rows
+            .iter()
+            .filter(|child| agents.running(child))
+            .count()
+    } else {
+        0
+    };
+    (running, agents.list.rows.len())
 }
 
 /// The items the rail paints now, left to right: loops first, todo list last among status chips. Search has no rail chip; it sits on the composer's top border.
@@ -145,7 +154,7 @@ pub fn items(app: &App) -> Vec<Item> {
     let agents = app.subagents.status_list_enabled
         && app.subagents.list.shown
         && app.subagents.viewed_subagent_id.is_none()
-        && agent_counts(app).1 > 0;
+        && !app.subagents.list.rows.is_empty();
     [
         (!app.session.loops.is_empty(), Item::Loops),
         (agents, Item::Agents),

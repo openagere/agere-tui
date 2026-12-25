@@ -8,15 +8,15 @@ use ratatui::text::{Line, Span};
 use super::{list_cursor, pulse, task_output, theme};
 use crate::app::App;
 use crate::hints::{self, action, key};
-use crate::ui::pulse::TaskState;
+use crate::tasks_panel::{self, TaskState};
 use crate::utils::text::ellipsize;
 
 /// Rows the content needs at `width`, up to `cap`: one per task, or the output's search and last lines.
 pub fn content_rows(app: &App, width: u16, cap: u16) -> u16 {
     let rows = match app.tasks_panel.shown() {
         Some(view) => {
-            let running = pulse::shown_task_active(app);
-            task_output::content_rows(view, running, width, cap)
+            let state = tasks_panel::shown_state(app);
+            task_output::content_rows(view, state, width, cap)
         }
         None => app.session.background_tasks.len(),
     };
@@ -29,8 +29,8 @@ pub fn title(app: &App, width: u16) -> Vec<Span<'static>> {
     let mut spans = Vec::new();
     let (head, detail) = match app.tasks_panel.shown() {
         Some(view) => {
-            let state = pulse::shown_task_state(app);
-            let (dot, dot_style, label) = match state {
+            let state = tasks_panel::shown_state(app);
+            let (dot, dot_style) = match state {
                 TaskState::Running => (
                     pulse::GLYPH,
                     pulse::breathing(
@@ -39,15 +39,17 @@ pub fn title(app: &App, width: u16) -> Vec<Span<'static>> {
                         theme::background(),
                         false,
                     ),
-                    "running",
                 ),
-                TaskState::Failed => ("×", theme::text(theme::error()), "failed"),
-                TaskState::Completed => ("✓", theme::text(theme::success()), "completed"),
-                TaskState::Stopped => ("○", theme::muted_style(), "ended"),
+                TaskState::Failed => ("×", theme::text(theme::error())),
+                TaskState::Completed => ("✓", theme::text(theme::success())),
+                TaskState::Ended => ("○", theme::muted_style()),
             };
             spans.push(Span::styled(format!("{dot} "), dot_style));
-            let room = usize::from(width).saturating_sub(label.len() + 9);
-            (ellipsize(&view.output.command, room), label.to_owned())
+            let room = command_room(state, width);
+            (
+                ellipsize(&view.output.command, room),
+                detail(state).to_owned(),
+            )
         }
         None => (
             "Background tasks".to_owned(),
@@ -59,14 +61,17 @@ pub fn title(app: &App, width: u16) -> Vec<Span<'static>> {
     spans
 }
 
-/// Whether the shown task still runs, as its title says it.
-fn detail(running: bool) -> &'static str {
-    if running { "running" } else { "ended" }
+fn detail(state: TaskState) -> &'static str {
+    match state {
+        TaskState::Running => "running",
+        TaskState::Failed => "failed",
+        TaskState::Completed => "completed",
+        TaskState::Ended => "ended",
+    }
 }
 
-/// Columns a `width` wide window's title leaves the shown task's command.
-pub fn command_room(running: bool, width: u16) -> usize {
-    usize::from(width).saturating_sub(detail(running).len() + 9)
+pub(super) fn command_room(state: TaskState, width: u16) -> usize {
+    usize::from(width).saturating_sub(detail(state).len() + 9)
 }
 
 /// The framed window with the task list in `content`, or the output in its place.
@@ -75,13 +80,12 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect, content: Rect) {
         return task_output::draw(app, f, area, content);
     }
     app.rail.scroll_max = 0;
-    let list_hints = [
-        hints::NAVIGATE,
-        (key::ENTER, action::VIEW),
-        ("s", action::STOP),
-        hints::CLOSE,
-    ];
-    let list_hints = hints::with_expand(list_hints.to_vec(), app.rail.expanded);
+    let mut list_hints = vec![hints::NAVIGATE];
+    if app.backend_alive() {
+        list_hints.extend([(key::ENTER, action::VIEW), ("s", action::STOP)]);
+    }
+    list_hints.push(hints::CLOSE);
+    let list_hints = hints::with_expand(list_hints, app.rail.expanded);
     super::rail_window::frame(f, area, title(app, area.width), &list_hints);
     list(app, f, area, content);
 }
@@ -115,11 +119,17 @@ fn list(app: &mut App, f: &mut Frame, area: Rect, content: Rect) {
         }
         let (text, _) = list_cursor::styles(highlighted);
         let task = &app.session.background_tasks[index];
-        let (glyph, glyph_style) = pulse::task_row_badge(app, task, highlighted);
-        let command = task.command.clone();
+        let (glyph, glyph_style) = if app.backend_alive() {
+            (
+                pulse::GLYPH,
+                pulse::row_breathing(app.view.pulse_frame, theme::text_accent(), highlighted),
+            )
+        } else {
+            ("○", list_cursor::styles(highlighted).1)
+        };
         let line = Line::from(vec![
             Span::styled(format!("{glyph} "), glyph_style),
-            Span::styled(command, text),
+            Span::styled(task.command.as_str(), text),
         ]);
         let text_w = content.width.saturating_sub(u16::from(scrolls));
         f.buffer_mut()

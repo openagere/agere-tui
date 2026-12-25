@@ -36,6 +36,7 @@ pub struct Appended {
 pub struct Output {
     pub process_id: String,
     pub command: String,
+    pub(crate) outcome: super::TaskState,
     pub(super) generation: u64,
     pub(super) cursor: u64,
     pub unavailable: bool,
@@ -55,6 +56,7 @@ impl Output {
         Self {
             process_id,
             command,
+            outcome: super::TaskState::Ended,
             generation,
             cursor: 0,
             unavailable: false,

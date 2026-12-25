@@ -89,12 +89,13 @@ fn a_turn_asked_to_stop_offers_no_stop() {
         child("b", SessionStatus::Running),
     ]);
     highlight(&mut app, "a");
-    let asked = ("a".to_owned(), "a-turn".to_owned());
-    app.subagents.stop_requested.insert(asked);
+    app.subagents
+        .stop_requested
+        .insert("a".into(), "a-turn".into());
     assert_eq!(keys(&app), ["a"], "a is asked to stop, b can still be");
     app.subagents
         .stop_requested
-        .insert(("b".to_owned(), "b-turn".to_owned()));
+        .insert("b".into(), "b-turn".into());
     assert!(keys(&app).is_empty());
 }
 
@@ -110,9 +111,22 @@ fn a_stop_asked_for_one_child_leaves_another_child_with_the_same_turn_id_stoppab
     let mut app = listed(shared);
     app.subagents
         .stop_requested
-        .insert(("a".to_owned(), "turn".to_owned()));
+        .insert("a".into(), "turn".into());
     highlight(&mut app, "b");
     assert_eq!(keys(&app), ["s", "a"], "b can still be stopped");
     highlight(&mut app, "a");
     assert_eq!(keys(&app), ["a"]);
+}
+
+#[test]
+fn a_late_stop_failure_cannot_clear_the_next_turns_stop() {
+    let mut app = listed([child("a", SessionStatus::Running)]);
+    highlight(&mut app, "a");
+    app.subagents
+        .stop_requested
+        .insert("a".into(), "a-turn".into());
+    stop::failed(&mut app, &[("a".into(), "old".into())], "old", "too late");
+    assert!(keys(&app).is_empty());
+    stop::failed(&mut app, &[("a".into(), "a-turn".into())], "new", "retry");
+    assert_eq!(keys(&app), ["s", "a"]);
 }

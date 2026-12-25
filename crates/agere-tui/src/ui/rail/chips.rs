@@ -3,11 +3,12 @@
 use ratatui::style::{Modifier, Style};
 use ratatui::text::Span;
 
+use super::badges;
 use crate::app::App;
 use crate::goal::format;
 use crate::rail::Item;
 use crate::server::GoalStatus;
-use crate::ui::{pr_row, pulse, theme};
+use crate::ui::{pr_row, theme};
 
 /// An item's glyph, the glyph's style, and the text after it: `count noun` with the noun muted, or the count alone when compact.
 pub(super) fn content(
@@ -18,11 +19,11 @@ pub(super) fn content(
     match item {
         Item::Loops => next_loop(app, compact),
         Item::Agents => {
-            let (glyph, style, count) = pulse::agent_chip_badge(app);
+            let (glyph, style, count) = badges::agent_chip_badge(app);
             (glyph, style, counted(count, "agent", compact, fg()))
         }
         Item::Tasks => {
-            let (glyph, style) = pulse::task_chip_badge(app);
+            let (glyph, style) = badges::task_chip_badge(app);
             (
                 glyph,
                 style,
@@ -32,7 +33,7 @@ pub(super) fn content(
         Item::Prs => prs(app, compact),
         Item::Goal => goal(app, compact),
         Item::Plan => {
-            let (glyph, style) = pulse::todo_chip_badge(app);
+            let (glyph, style) = badges::todo_chip_badge(app);
             (
                 glyph,
                 style,
@@ -111,13 +112,13 @@ fn prs(app: &App, compact: bool) -> (&'static str, Style, Vec<Span<'static>>) {
     ("●", dot, rest)
 }
 
-/// `● goal 4m` while it runs, `‖ goal paused` once it stops, `✓ goal` when done; compact keeps the glyph and a running goal's time.
+/// `● goal 4m` while it runs, `▪ goal paused` once it stops, `✓ goal` when done; compact keeps the glyph and a running goal's time.
 fn goal(app: &App, compact: bool) -> (&'static str, Style, Vec<Span<'static>>) {
     let Some(goal) = &app.goal.goal else {
         return ("▶", Style::default(), Vec::new());
     };
     let active = goal.status == GoalStatus::Active;
-    let (glyph, glyph_style) = pulse::goal_badge(app, goal.status);
+    let (glyph, glyph_style) = badges::goal_badge(app, goal.status);
     let detail = match goal.status {
         GoalStatus::Active => format::duration(goal.time_used_seconds),
         GoalStatus::Complete => String::new(),

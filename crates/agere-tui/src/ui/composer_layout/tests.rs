@@ -88,6 +88,9 @@ fn cjk_wraps_between_ideographs_while_keeping_english_and_punctuation_attached()
             .map(|row| row.text.to_owned())
             .collect()
     };
+    assert_eq!(rows_of("We can’t", 10), vec!["We", "can’t"]);
+    assert_eq!(rows_of("foo don’t", 11), vec!["foo", "don’t"]);
+    assert_eq!(rows_of("你好〈世界〉", 9), vec!["你好", "〈世", "界〉"]);
     assert_eq!(rows_of("hello 你好世界", 13), vec!["hello 你好", "世界"]);
     assert_eq!(rows_of("你好世界。", 13), vec!["你好世界。", ""]);
     assert_eq!(rows_of("你好世界！再见", 13), vec!["你好世界！", "再见"]);

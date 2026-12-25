@@ -9,7 +9,7 @@ use super::{list_cursor, pulse, scrollbar, theme};
 use crate::app::App;
 use crate::mouse;
 use crate::server::{PublicChildSession, SessionStatus};
-use crate::subagents::{MAIN_SESSION_ID, MAX_ROWS, display_name, status_label};
+use crate::subagents::{MAX_ROWS, display_name, status_label};
 
 /// List height: the Main row and the children, up to one page; the rail window frames it.
 pub fn height(app: &App) -> u16 {
@@ -30,66 +30,14 @@ fn open(app: &App) -> bool {
         && (app.subagents.list.focused || app.subagents.viewed_subagent_id.is_some())
 }
 
-/// Row-render inputs snapshotted before the frame mutates the hitmap.
-struct Rows {
-    highlighted: usize,
-    selected: Option<String>,
-    focused: bool,
-    pulse_frame: usize,
-    main_running: bool,
-    children: Vec<(PublicChildSession, bool, bool)>,
-}
-
-impl Rows {
-    fn snapshot(app: &App) -> Self {
-        let list = &app.subagents.list;
-        Self {
-            highlighted: list.options.selected(),
-            selected: list.selected_session_id.clone(),
-            focused: list.focused,
-            pulse_frame: app.view.pulse_frame,
-            main_running: pulse::main_running(app),
-            children: list
-                .rows
-                .iter()
-                .map(|row| {
-                    let breathing = pulse::agent_active(app, row);
-                    let stopping =
-                        row.status == SessionStatus::Running && app.subagents.stop_requested(row);
-                    (row.clone(), breathing, stopping)
-                })
-                .collect(),
-        }
-    }
-
-    /// Primary cursor bar stays locked on the keyboard-selected row; hover only tints.
-    fn marker_id(&self) -> Option<String> {
-        self.focused
-            .then(|| self.row_id(self.highlighted))
-            .flatten()
-    }
-
-    /// The id of a rendered row: Main or the child at `index - 1`.
-    fn row_id(&self, index: usize) -> Option<String> {
-        if index == 0 {
-            return Some(MAIN_SESSION_ID.to_owned());
-        }
-        self.children
-            .get(index - 1)
-            .map(|(row, _, _)| row.id.clone())
-    }
-}
-
 pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
-    let rows = Rows::snapshot(app);
     if !open(app) || area.height == 0 {
         app.subagents.list.options.layout(&[], Rect::default());
         return;
     }
     mouse::register_region(app, area, mouse::MouseTarget::SubagentList);
     app.subagents.list.area = area;
-    let marker = rows.marker_id();
-    let total = rows.children.len() + 1;
+    let total = app.subagents.list.rows.len() + 1;
     let viewport = match crate::rail::expanded(app) {
         true => area.height as usize,
         false => (area.height as usize).min(MAX_ROWS),
@@ -107,13 +55,11 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
             height: 1,
             ..area
         };
-        let marked = marker.as_deref() == rows.row_id(index).as_deref();
+        let list = &app.subagents.list;
+        let marked = list.focused && list.options.selected() == index;
         let line = match index {
-            0 => main_row(&rows, marked),
-            _ => {
-                let (session, breathing, stopping) = &rows.children[index - 1];
-                child_row(&rows, session, *breathing, *stopping, marked)
-            }
+            0 => main_row(app, marked),
+            _ => child_row(app, &list.rows[index - 1], marked),
         };
         if marked {
             f.buffer_mut().set_style(row_area, list_cursor::style());
@@ -132,20 +78,20 @@ pub fn draw(app: &mut App, f: &mut Frame, area: Rect) {
 }
 
 /// The main row: bold `Main conversation`, current while in main chat.
-fn main_row(rows: &Rows, marked: bool) -> Line<'static> {
+fn main_row(app: &App, marked: bool) -> Line<'static> {
     let style = row_style(marked);
-    let status = if rows.main_running {
+    let status = if app.main_running() {
         SessionStatus::Running
     } else {
         SessionStatus::Idle
     };
     Line::from(vec![
-        current_marker(rows.selected.is_none(), marked),
+        current_marker(app.subagents.list.selected_session_id.is_none(), marked),
         status_dot(
             status,
-            rows.main_running,
+            app.main_running(),
             false,
-            rows.pulse_frame,
+            app.view.pulse_frame,
             style,
             marked,
         ),
@@ -193,14 +139,11 @@ fn status_dot(
 }
 
 /// A child row: `AgentType (name) [status] · model · N tokens` when a model is declared.
-fn child_row(
-    rows: &Rows,
-    session: &PublicChildSession,
-    breathing: bool,
-    stopping: bool,
-    marked: bool,
-) -> Line<'static> {
-    let current = rows.selected.as_deref() == Some(session.id.as_str());
+fn child_row(app: &App, session: &PublicChildSession, marked: bool) -> Line<'static> {
+    let stopping =
+        crate::subagents::is_active(session.status) && app.subagents.stop_requested(session);
+    let breathing = app.backend_alive() && session.status == SessionStatus::Running && !stopping;
+    let current = app.subagents.list.selected_session_id.as_deref() == Some(session.id.as_str());
     let style = row_style(marked);
     let (label, status_color) = if stopping {
         ("stopping", theme::muted())
@@ -227,7 +170,7 @@ fn child_row(
             session.status,
             breathing,
             true,
-            rows.pulse_frame,
+            app.view.pulse_frame,
             style,
             marked,
         ),

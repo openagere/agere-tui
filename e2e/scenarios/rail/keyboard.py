@@ -17,4 +17,4 @@ timeline: Timeline = [
 ]
 
 screen_contains = ("s 1 agent · b 2 tasks · g goal 4m · t 1/3",)
-screen_excludes = ("◐ 1 agent",)
+screen_excludes = ("● 1 agent",)

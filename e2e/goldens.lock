@@ -35,7 +35,7 @@ artifacts/pr_states 87ff01891c18
 
 artifacts/rail_active_pr 5797eb0aec97
 
-artifacts/rail_pr_chip 82853fbe5905
+artifacts/rail_pr_chip 59b9f2c2a7de
 
 artifacts/rail_pr_chip_failing 97d26cc1cd37
 
@@ -411,7 +411,7 @@ conversation/subagent_loop_prompt 7a7f2c2eabcb
 
 conversation/subagent_stopped_result 5100d7e960fd
 
-conversation/subagent_usage fac540898af2
+conversation/subagent_usage 0c086540ec7c
 
 conversation/subagent_view_complete_history e1bd74262693
 
@@ -449,9 +449,9 @@ conversation/thinking_hidden_live c774d4977819
 
 conversation/thinking_progress_expand f5d469fd1bd3
 
-conversation/todo_effect 44f87be42cf6
+conversation/todo_effect 3d895c522555
 
-conversation/todo_panel 2e69a89b1e35
+conversation/todo_panel acbc4a9c773b
 
 conversation/todo_panel_escape c774d4977819
 
@@ -713,23 +713,23 @@ goal/replace_complete 423584810a9c
 
 goal/replace_confirm e4e95b248d25
 
-goal/resume_prompt 2aaae79d03eb
+goal/resume_prompt 1fe3464a0460
 
 goal/resume_prompt_accept 7bf523ab3083
 
-goal/resume_prompt_feedback e6d040a75a68
+goal/resume_prompt_feedback 79ffbf671920
 
 goal/resume_prompt_vim 8aa37666aa21
 
-goal/row_selection 490e1acb60ab
+goal/row_selection 55559dca7a23
 
-goal/row_statuses 560a6dc11029
+goal/row_statuses 8e2f4a7d65c1
 
 goal/short_terminal 4977af9205d1
 
 goal/unsupported 4a8ffffd12e5
 
-goal/usage_limit f90ad1e7e190
+goal/usage_limit 5eb59ecfc287
 
 hints/narrow_config 3e4fb8491c17
 
@@ -792,6 +792,8 @@ input/blur_paste_over_picker f017ea2887ed
 input/blur_paste_text_file f017ea2887ed
 
 input/cjk_composer_wrap 34b164dc0cc9
+
+input/cjk_word_boundaries f017ea2887ed
 
 input/compact_composer_and_loading_row a7ce481553bc
 
@@ -1665,9 +1667,9 @@ rail/agents_list_expand fe1444b5f1a9
 
 rail/agents_list_open e2cf3b9311a3
 
-rail/agents_stop 079aaf012bd2
+rail/agents_stop d12464ea5055
 
-rail/agents_stop_all 176faae9443a
+rail/agents_stop_all 4e7a6a298dd3
 
 rail/arrow_windows 3f39f60af515
 
@@ -1675,7 +1677,7 @@ rail/child_view_esc c774d4977819
 
 rail/click_chip_closes c774d4977819
 
-rail/click_window a1b8468d08f4
+rail/click_window b3f9b2cc1253
 
 rail/copy_notice_above 59586de28c0a
 
@@ -1691,7 +1693,7 @@ rail/focus_agere_dark cec7d1ffd004
 
 rail/goal_panel c774d4977819
 
-rail/goal_paused 37a459bd9c31
+rail/goal_paused 6db8ab07839f
 
 rail/goal_window 0fc2afb51662
 
@@ -1708,6 +1710,8 @@ rail/hint_hides_after_click c774d4977819
 rail/hint_hides_after_ctrl_x c774d4977819
 
 rail/hover 4732eb8cc230
+
+rail/hover_count_change 3529078eea9c
 
 rail/items 5004dd52d718
 
@@ -1729,7 +1733,7 @@ rail/question_letters 8b784a27f5e0
 
 rail/question_window c774d4977819
 
-rail/switch_window 88160e996a66
+rail/switch_window e4bf1a842a70
 
 rail/tab_windows 9e9f5e68ea97
 
@@ -1741,11 +1745,15 @@ rail/tasks_output_back c774d4977819
 
 rail/tasks_output_click db6c631a3501
 
+rail/tasks_output_completed c4aaa930a84c
+
 rail/tasks_output_expand 50bc3e42b7fe
 
 rail/tasks_output_expand_all 04b252b8875c
 
 rail/tasks_output_expand_first c774d4977819
+
+rail/tasks_output_failed c4aaa930a84c
 
 rail/tasks_output_long_command d0f3295436ec
 
@@ -1787,7 +1795,7 @@ rail/tasks_panel cb368eae4031
 
 rail/tasks_scroll bb5590fbae90
 
-rail/todo_window 48a1a8c7c16a
+rail/todo_window ea3a2cdc4bb0
 
 rail/todo_window_scroll c774d4977819
 
@@ -1835,7 +1843,7 @@ rewind/rewind_fork 0fb060546b70
 
 rewind/rewind_fork_wire 4053f9773477
 
-rewind/rewind_goal_start a6f8e591fc54
+rewind/rewind_goal_start 81ccecdcb489
 
 rewind/rewind_inplace 57d7976f2a3c
 
@@ -2368,6 +2376,8 @@ slash_command/whoami_identity 540392a4a7cd
 slash_command/whoami_plan_offer eee86dfdff2a
 
 startup/banner_puppy_rounds c319756b2875
+
+startup/cached_server_version f017ea2887ed
 
 startup/continue a4b2ac1e46b7
 
