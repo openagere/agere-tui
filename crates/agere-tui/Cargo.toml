@@ -1,0 +1,108 @@
+[package]
+name = "agere-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+default-run = "agere-tui"
+
+[lib]
+name = "agere_tui"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agere-tui"
+path = "src/main.rs"
+
+[[bin]]
+name = "agere-tui-replay"
+path = "src/bin/agere_tui_replay/main.rs"
+
+[dependencies]
+agere-protocol = { workspace = true }
+agere-client = { workspace = true, features = ["client"] }
+agere-tui-core = { workspace = true }
+agere-tui-ui = { workspace = true }
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive", "env"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+shlex = "1"
+tokio = { workspace = true }
+futures = "0.3"
+ignore = "0.4"
+ratatui = { version = "0.30", features = ["unstable-rendered-line-info"] }
+# Native poll avoids the mio EOF spin; libc is required by Crossterm's wake path.
+# Exact version: [patch.crates-io] replaces only 0.29.0 with vendor/crossterm.
+crossterm = { version = "=0.29.0", features = ["use-dev-tty", "libc"] }
+pulldown-cmark = { version = "0.10", default-features = false }
+tracing = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio-tungstenite = { version = "0.24", features = ["rustls-tls-native-roots"] }
+base64 = "0.22"
+notify = "8"
+nucleo-matcher = "0.3"
+unicode-normalization = "0.1"
+unicode-segmentation = { workspace = true }
+unicode-width = { workspace = true }
+caseless = { workspace = true }
+syntect = "5"
+two-face = { version = "0.5", default-features = false, features = [
+    "syntect-default-onig",
+] }
+toml_edit = "0.25"
+tempfile = { workspace = true }
+url = { workspace = true }
+sha2 = "0.11"
+time = { version = "0.3", features = ["formatting", "parsing"] }
+getrandom = "0.4"
+# reqwest 0.13 renamed 0.12's `rustls-tls` feature to `rustls`; `system-proxy`
+# keeps Python's getproxies() parity for OS-configured proxies.
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "system-proxy"] }
+# ADR 0015: the bundled Mozilla root set the Agere-owned clients verify against
+# while `enable_system_trust_store` is disabled (Python's certifi bundle).
+webpki-root-certs = "1"
+uuid = { version = "1", features = ["v4"] }
+percent-encoding = "2"
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+ctor = "0.2"
+tokio = { version = "1", features = ["test-util"] }
+
+[features]
+# Voice compiles the vendored miniaudio; on Linux it loads ALSA or PulseAudio at runtime, so builds need no audio packages.
+default = ["voice", "remote"]
+voice = ["agere-tui-ui/voice"]
+remote = ["agere-client/remote"]
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+# OS keyring on Linux (Secret Service via zbus, pure Rust) and Windows
+# (Credential Manager). macOS keeps the `security` shell-out in
+# `src/credentials/keyring.rs`, like Python.
+keyring = "4.2"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# Windows pins credentials to Python `keyring`'s WinVault naming via the
+# target modifier, which the keyring facade does not expose.
+keyring-core = "1.0"
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_JobObjects",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }

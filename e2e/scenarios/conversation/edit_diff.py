@@ -1,0 +1,27 @@
+from __future__ import annotations
+
+from e2e.app_server.events import (
+    assistant_msg,
+    edit_file,
+    turn_completed,
+    turn_started,
+    user_msg,
+)
+from e2e.app_server.scenario import Timeline, advance, take_snapshot
+
+_PROMPT = "edit the file"
+
+# Whole-line context around the change, as the edit tool reports it.
+_OLD = "alpha\nbeta\ngamma\ndelta\n"
+_NEW = "alpha\nBETA\ngamma\ndelta\n"
+
+timeline: Timeline = [
+    f"{_PROMPT}\r",
+    turn_started(),
+    user_msg(_PROMPT),
+    edit_file("notes.txt", [(3, _OLD, _NEW)]),
+    assistant_msg("Done."),
+    turn_completed(),
+    advance(2500),
+    take_snapshot("step0"),
+]

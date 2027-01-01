@@ -1,0 +1,32 @@
+[
+ {
+  "method": "setup/status",
+  "params": {}
+ },
+ {
+  "method": "setup/oidc-start",
+  "params": {}
+ },
+ {
+  "method": "setup/oidc-poll",
+  "params": {
+   "attemptId": "oidc-replay"
+  }
+ },
+ {
+  "method": "setup/submit-choices",
+  "params": {
+   "agereBaseUrl": "https://chat.agere.ai",
+   "consoleBaseUrl": "https://console.agere.ai",
+   "provider": {
+    "apiBase": "https://api.agere.ai/v1",
+    "apiKeyEnvVar": "AGERE_API_KEY",
+    "browserAuthAllowOriginRewrite": false,
+    "browserAuthApiBaseUrl": "https://console.agere.ai/api",
+    "browserAuthBaseUrl": "https://console.agere.ai",
+    "name": "agere"
+   },
+   "theme": "atom-one-dark"
+  }
+ }
+]

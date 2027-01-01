@@ -1,0 +1,27 @@
+[
+ {
+  "method": "initialize",
+  "params": {
+   "capabilities": {
+    "callbackKinds": [
+     "approval",
+     "user_input"
+    ],
+    "childSessionEvents": true,
+    "clientTools": [],
+    "disabledNotifications": []
+   },
+   "clientInfo": {
+    "entrypoint": "cli",
+    "name": "agere_tui",
+    "terminalEmulator": "ghostty",
+    "title": "Agere TUI",
+    "version": "<client-version>"
+   }
+  }
+ },
+ {
+  "method": "setup/status",
+  "params": {}
+ }
+]

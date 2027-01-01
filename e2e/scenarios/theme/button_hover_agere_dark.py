@@ -1,0 +1,33 @@
+"""On a truecolor theme a hovered button gets a faint tint and bold text; the context gauge keeps its track."""
+
+from __future__ import annotations
+
+from e2e.app_server.context import stats_updated
+from e2e.app_server.events import assistant_msg, turn_completed, turn_started, user_msg
+from e2e.app_server.scenario import Timeline, take_snapshot
+
+env = {"AGERE_THEME": "agere-dark"}
+handshake = {
+    "config/read": {"config": {"theme": "agere-dark"}},
+    "runtime/read": {"runtime": {"config": {"theme": "agere-dark"}}},
+}
+
+# The footer is row 40 and ends with the context gauge at column 120; the model sits on row 37's border.
+_GAUGE = "ctx █▎     42.3k/200k"
+_HOVER_GAUGE = f"\x1b[<35;{120 - len(_GAUGE) + 2};40M"
+_HOVER_MODEL = "\x1b[<35;85;37M"
+
+timeline: Timeline = [
+    "hello\r",
+    turn_started(),
+    user_msg("hello"),
+    assistant_msg("Hi there."),
+    stats_updated(),
+    turn_completed(),
+    take_snapshot(),
+    _HOVER_GAUGE,
+    take_snapshot(),
+    _HOVER_MODEL,
+    take_snapshot(),
+]
+screen_contains = ("42.3k/200k",)

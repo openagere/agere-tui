@@ -1,0 +1,34 @@
+[
+ {
+  "method": "telemetry/record",
+  "params": {
+   "correlateLastRequest": false,
+   "name": "agere.slash_command_used",
+   "properties": {
+    "command": "loop",
+    "command_type": "builtin"
+   },
+   "sessionId": "00000000-0000-4000-8000-000000000001"
+  }
+ },
+ {
+  "method": "loops/run",
+  "params": {
+   "loopId": "nightly",
+   "sessionId": "00000000-0000-4000-8000-000000000001"
+  }
+ },
+ {
+  "method": "telemetry/record",
+  "params": {
+   "correlateLastRequest": false,
+   "name": "agere.schedule.done",
+   "properties": {
+    "action": "run",
+    "source": "interface",
+    "status": "success"
+   },
+   "sessionId": "00000000-0000-4000-8000-000000000001"
+  }
+ }
+]

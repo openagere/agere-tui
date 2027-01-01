@@ -1,0 +1,189 @@
+//! Subagent stops, from the subagents window or a child view: `s` the highlighted subagent, `a` every running or waiting one, Ctrl+C in a child view the viewed one.
+
+use std::sync::Arc;
+
+use serde_json::json;
+
+use super::Severity;
+use super::list::session_id_at;
+use crate::app::App;
+use crate::commands::CommandEvent;
+use crate::hints::{self, Hint, action};
+use crate::server::request_error::describe;
+use crate::server::{
+    Client, PublicChildSession, SubagentsInterruptResponse, TurnInterruptParams, method,
+};
+use crate::transcript::local;
+use crate::utils::text::bounded_row;
+
+/// The turn's reason the subagent's result shows, as Agere Desktop sends it.
+const REASON: &str = "Stopped by user";
+
+/// Each child and turn still eligible for a stop request.
+fn stoppable(app: &App) -> impl Iterator<Item = (&PublicChildSession, &str)> {
+    let agents = &app.subagents;
+    agents.sessions.iter().filter_map(move |child| {
+        let turn = child.active_turn_id.as_deref()?;
+        (app.backend_alive() && super::is_active(child.status) && !agents.stop_requested(child))
+            .then_some((child, turn))
+    })
+}
+
+fn stoppable_id(app: &App, id: &str) -> bool {
+    stoppable(app).any(|(child, _)| child.id == id)
+}
+
+/// `s stop` while the marked row can be stopped, `a stop all` while any subagent can: `a` spares moving to it.
+pub fn hints(app: &App) -> Vec<Hint> {
+    let marked = target(app).is_some_and(|id| stoppable_id(app, &id));
+    let any = app.subagents.acp_count() == 0 && (marked || stoppable(app).next().is_some());
+    [
+        (marked, ("s", action::STOP)),
+        (any, ("a", action::STOP_ALL)),
+    ]
+    .into_iter()
+    .filter_map(|(shown, hint)| shown.then_some(hint))
+    .collect()
+}
+
+/// The child view's footer: the window's stop keys, then `Esc back`.
+pub fn view_hints(app: &App) -> Vec<Hint> {
+    [hints(app), vec![hints::BACK]].concat()
+}
+
+/// Whether Ctrl+C in a child view interrupts the viewed subagent: it runs or waits on a turn not yet asked to stop.
+pub fn viewed_stoppable(app: &App) -> bool {
+    let viewed = app.subagents.viewed_subagent_id.as_deref();
+    viewed.is_some_and(|id| stoppable_id(app, id))
+}
+
+/// Ctrl+C in a child view: interrupt the viewed subagent's turn, as `s` on its row does.
+pub fn interrupt_viewed(app: &mut App, client: &Arc<Client>) {
+    if let Some(id) = app.subagents.viewed_subagent_id.clone() {
+        stop(app, client, &id);
+    }
+}
+
+/// `s` stops the marked subagent and `a` all of them; other letters do nothing.
+pub fn key(app: &mut App, client: &Arc<Client>, letter: char) {
+    match letter {
+        's' => {
+            if let Some(id) = target(app) {
+                stop(app, client, &id);
+            }
+        }
+        'a' if app.subagents.acp_count() == 0 => stop_all(app, client),
+        _ => {}
+    }
+}
+
+/// A stop the server refused: its turns can be stopped again, and `message` shows in the open child view, else on Main as row `id`.
+pub fn failed(app: &mut App, turns: &[(String, String)], id: &str, message: &str) {
+    for (child, turn) in turns {
+        if app.subagents.stop_requested.get(child) == Some(turn) {
+            app.subagents.stop_requested.remove(child);
+        }
+    }
+    let Some(viewed) = app.subagents.viewed_subagent_id.clone() else {
+        local::add_command_error(&mut app.view.transcript, id, message);
+        return;
+    };
+    let message = bounded_row(message);
+    let transcripts = &mut app.subagents.transcripts;
+    transcripts.append_local_user_message(&viewed, &message, Severity::Error);
+    super::anchor(app);
+}
+
+/// The row the bar marks: the highlighted one (hover never steals it).
+fn target(app: &App) -> Option<String> {
+    session_id_at(app, app.subagents.list.options.selected())
+}
+
+/// Remember `turns` as asked to stop, dropping turns no child still runs.
+fn request(app: &mut App, turns: &[(String, String)]) {
+    let subagents = &mut app.subagents;
+    let sessions = &subagents.sessions;
+    subagents.stop_requested.retain(|id, turn| {
+        sessions
+            .iter()
+            .any(|child| &child.id == id && child.active_turn_id.as_ref() == Some(turn))
+    });
+    subagents.stop_requested.extend(turns.iter().cloned());
+}
+
+/// Interrupt subagent `id`'s turn once; Main, settled subagents and a turn already asked to stop do nothing.
+fn stop(app: &mut App, client: &Arc<Client>, id: &str) {
+    let Some((child, turn_id)) = stoppable(app).find(|(child, _)| child.id == id) else {
+        return;
+    };
+    let turn_id = turn_id.to_owned();
+    let name = child.name.clone();
+    let turns = vec![(id.to_owned(), turn_id.clone())];
+    request(app, &turns);
+    let params = TurnInterruptParams {
+        session_id: id.to_owned(),
+        expected_turn_id: turn_id,
+    };
+    let (client, tx) = (client.clone(), app.command_tx.clone());
+    crate::work::spawn(async move {
+        let value = serde_json::to_value(params).unwrap_or_default();
+        let Err(error) = client.request(method::TURN_INTERRUPT, value).await else {
+            return;
+        };
+        let message = format!("Failed to stop {name}: {}", describe(&error));
+        let event = CommandEvent::SubagentStopFailed { turns, message };
+        crate::input::deliver(tx, event).await;
+    });
+}
+
+/// Stop every running or waiting subagent; each one that fails to stop says why and can be stopped again.
+fn stop_all(app: &mut App, client: &Arc<Client>) {
+    let Some(session_id) = app.session.session_id.clone() else {
+        return;
+    };
+    let turns: Vec<_> = stoppable(app)
+        .map(|(child, turn)| (child.id.clone(), turn.to_owned()))
+        .collect();
+    if turns.is_empty() {
+        return;
+    }
+    request(app, &turns);
+    let (client, tx) = (client.clone(), app.command_tx.clone());
+    crate::work::spawn(async move {
+        let params = json!({ "sessionId": session_id, "reason": REASON });
+        let turn_of = |id: &str| {
+            turns
+                .iter()
+                .filter(|(child, _)| child == id)
+                .cloned()
+                .collect()
+        };
+        let failures: Vec<(Vec<(String, String)>, String)> = match client
+            .request(method::SESSION_SUBAGENTS_INTERRUPT, params)
+            .await
+        {
+            Ok(value) => serde_json::from_value::<SubagentsInterruptResponse>(value)
+                .unwrap_or_default()
+                .results
+                .into_iter()
+                .filter(|result| result.outcome == "failed")
+                .map(|result| {
+                    let message = format!(
+                        "Failed to stop {}: {}",
+                        result.name,
+                        result.error.unwrap_or_default()
+                    );
+                    (turn_of(&result.session_id), message)
+                })
+                .collect(),
+            Err(error) => {
+                let message = format!("Failed to stop subagents: {}", describe(&error));
+                vec![(turns.clone(), message)]
+            }
+        };
+        for (turns, message) in failures {
+            let event = CommandEvent::SubagentStopFailed { turns, message };
+            crate::input::deliver(tx.clone(), event).await;
+        }
+    });
+}
