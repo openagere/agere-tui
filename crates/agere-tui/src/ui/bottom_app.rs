@@ -22,6 +22,7 @@ pub enum Kind {
     ProviderKey,
     Theme,
     Model,
+    AcpModel,
     LogLevel,
     Thinking,
     Mode,

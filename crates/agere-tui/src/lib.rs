@@ -1,5 +1,6 @@
 //! The TUI's application core as a library, so integration tests can drive pure logic.
 
+pub mod acp_model_picker;
 pub mod agent_registry;
 pub mod agent_socket;
 pub mod agents;

@@ -176,6 +176,25 @@ pub fn submit(
             );
         }
         ClassifiedInput::Prompt { text } => {
+            if let Some(cmd) = crate::acp_model_picker::parse_command(app, &text) {
+                if let Some(refusal) = model_command_refusal(app) {
+                    reject_input(app, &value, refusal);
+                    return false;
+                }
+                clear_and_remember(app, &value);
+                match cmd {
+                    crate::acp_model_picker::ModelCommand::Open { command, refresh } => {
+                        crate::acp_model_picker::open(app, client, command, refresh);
+                    }
+                    crate::acp_model_picker::ModelCommand::Reset { command } => {
+                        crate::acp_model_picker::reset(app, client, command);
+                    }
+                    crate::acp_model_picker::ModelCommand::Select { command, query } => {
+                        crate::acp_model_picker::select_direct(app, client, command, query);
+                    }
+                }
+                return false;
+            }
             if defers_prompts(app) {
                 if defer_prompt(app, Prompt::marked(text, chips)) {
                     clear_and_remember(app, &value);

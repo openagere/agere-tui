@@ -461,7 +461,8 @@ fn handle_key_inner(
         KeyCode::Tab => completion_manager::tab(app),
         // A file (`@`) or skill (`/`) mention completion accepts on Enter without submitting.
         KeyCode::Enter
-            if completion_manager::active_is_mention(app) && completion_manager::accept(app) => {}
+            if completion_manager::active_accepts_without_submit(app)
+                && completion_manager::accept(app) => {}
         // A slash completion accepts the highlighted entry (completing e.g.
         // `/them` to `/theme`) and runs it in the same Enter. With no popup open,
         // accept is a no-op and the typed text is dispatched as-is.

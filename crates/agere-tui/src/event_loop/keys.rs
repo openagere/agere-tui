@@ -289,6 +289,7 @@ pub(crate) fn dispatch_key(
         Focus::ProviderKey => crate::provider_key::handle_key(app, client, key),
         Focus::ThemePicker => input::handle_theme_key(app, client, key),
         Focus::ModelPicker => input::handle_model_key(app, client, key),
+        Focus::AcpModelPicker => crate::acp_model_picker::handle_key(app, client, key),
         Focus::LogLevelPicker => input::handle_log_level_key(app, client, key),
         Focus::ThinkingPicker => input::handle_thinking_key(app, client, key),
         Focus::ModePicker => crate::mode_picker::handle_key(app, client, key),

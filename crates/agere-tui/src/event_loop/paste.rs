@@ -39,6 +39,7 @@ pub fn route(app: &mut App, client: &Arc<Client>, text: String) {
         Focus::Mcp => crate::mcp::search::paste(app, &text),
         Focus::SessionsPage => crate::sessions_page::keys::paste(app, &text),
         Focus::ModelPicker => crate::model_picker::paste_search(app, &text),
+        Focus::AcpModelPicker => crate::acp_model_picker::paste_search(app, &text),
         Focus::Plugins => crate::plugins::paste(app, &text),
         Focus::TrustedFolders => crate::trusted_folders::paste(app, client, &text),
         Focus::Hooks => crate::hooks::paste(app, &text),

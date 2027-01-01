@@ -8,9 +8,10 @@ use tokio::sync::mpsc;
 use crate::app::App;
 use crate::server::Client;
 use crate::{
-    agents, approval, connector_auth, debug_console, feedback, log_level_picker, mcp, mcp_oauth,
-    message_queue, model_picker, older_history, paste_image, question_app, rewind, sessions_page,
-    storage_panel, subagents, theme_picker, thinking_picker, turn_summary, usage_gauge,
+    acp_model_picker, agents, approval, connector_auth, debug_console, feedback, log_level_picker,
+    mcp, mcp_oauth, message_queue, model_picker, older_history, paste_image, question_app, rewind,
+    sessions_page, storage_panel, subagents, theme_picker, thinking_picker, turn_summary,
+    usage_gauge,
 };
 
 /// Room for every answer in flight at once; senders await rather than drop.
@@ -34,6 +35,7 @@ macro_rules! ui_events {
 ui_events! {
     Theme(theme_picker::Event),
     Model(model_picker::Event),
+    AcpModel(acp_model_picker::Event),
     LogLevel(log_level_picker::Event),
     Thinking(thinking_picker::Event),
     Mode(crate::mode_picker::Event),
@@ -81,6 +83,7 @@ pub fn apply(app: &mut App, client: &Arc<Client>, event: UiEvent) {
     match event {
         UiEvent::Theme(event) => theme_picker::apply_event(app, event),
         UiEvent::Model(event) => model_picker::apply_event(app, event),
+        UiEvent::AcpModel(event) => acp_model_picker::apply_event(app, client, event),
         UiEvent::LogLevel(event) => log_level_picker::apply_event(app, event),
         UiEvent::Thinking(event) => thinking_picker::apply_event(app, event),
         UiEvent::Mode(event) => crate::mode_picker::apply_event(app, event),

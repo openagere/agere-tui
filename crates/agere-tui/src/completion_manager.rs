@@ -37,9 +37,23 @@ impl Origin {
 
 enum ActiveCompletion {
     Slash,
-    File { start: usize, end: usize },
-    Skill { start: usize, end: usize },
-    Dir { start: usize, end: usize },
+    PluginSubcommand {
+        command_idx: usize,
+        start: usize,
+        end: usize,
+    },
+    File {
+        start: usize,
+        end: usize,
+    },
+    Skill {
+        start: usize,
+        end: usize,
+    },
+    Dir {
+        start: usize,
+        end: usize,
+    },
 }
 
 pub fn input_changed(app: &mut App) {
@@ -81,6 +95,11 @@ pub fn refresh(app: &mut App) {
     }
     let entries = match active {
         Some(ActiveCompletion::Slash) => slash_entries(app),
+        Some(ActiveCompletion::PluginSubcommand {
+            command_idx,
+            start,
+            end,
+        }) => plugin_subcommand_entries(app, command_idx, start, end),
         Some(ActiveCompletion::File { start, end }) => {
             app.completion.plugins.wanted = true;
             let mut entries = plugin_entries::entries(app, start, end);
@@ -171,6 +190,26 @@ fn accept_with(app: &mut App, descend: bool) -> bool {
                 .to_owned();
             app.chat_input.cursor = app.chat_input.input.len();
         }
+        Some(ActiveCompletion::PluginSubcommand {
+            command_idx,
+            start,
+            end,
+        }) => {
+            let sub = app
+                .completion
+                .plugin_commands
+                .get(command_idx)
+                .and_then(|cmd| cmd.subcommands.iter().find(|sub| sub.name == replacement));
+            let hint = sub.and_then(|s| s.input_hint.as_deref()).unwrap_or("");
+            let has_hint = !hint.is_empty();
+            let requires_arg = hint.starts_with('<');
+            let append_space = (descend && has_hint) || requires_arg;
+            app.chat_input.input.replace_range(start..end, &replacement);
+            if append_space {
+                app.chat_input.input.insert(start + replacement.len(), ' ');
+            }
+            app.chat_input.cursor = start + replacement.len() + usize::from(append_space);
+        }
         Some(ActiveCompletion::File { start, end }) if plugin => {
             plugin_entries::insert(app, &replacement, start, end)
         }
@@ -215,6 +254,22 @@ pub fn accept_on_enter(app: &mut App) -> bool {
         Some(ActiveCompletion::Slash) => {
             commands::parse(&format!("/{}", app.chat_input.input)).is_some()
         }
+        Some(ActiveCompletion::PluginSubcommand {
+            command_idx,
+            start,
+            end,
+        }) => {
+            let exact = app
+                .completion
+                .plugin_commands
+                .get(command_idx)
+                .is_some_and(|cmd| {
+                    cmd.subcommands
+                        .iter()
+                        .any(|sub| sub.name == app.chat_input.input[start..end])
+                });
+            !app.completion.picked && (start == end || exact)
+        }
         Some(ActiveCompletion::Dir { start, end }) => {
             !app.completion.picked && dir_completion::names_a_folder(app, start, end)
         }
@@ -235,6 +290,12 @@ pub fn tab(app: &mut App) {
     if accept_with(app, true) && slash {
         app.chat_input.input.push(' ');
         app.chat_input.cursor = app.chat_input.input.len();
+        if app.completion.plugin_commands.iter().any(|cmd| {
+            !cmd.subcommands.is_empty()
+                && app.chat_input.input.strip_suffix(' ') == Some(cmd.name.as_str())
+        }) {
+            input_changed(app);
+        }
     }
 }
 
@@ -243,15 +304,46 @@ pub fn active_is_at_mention(app: &App) -> bool {
     matches!(active(app), Some(ActiveCompletion::File { .. }))
 }
 
-/// True when the active completion is an inline `@file` or `/skill` mention,
-/// which accepts on Enter without submitting, unlike a slash completion which
-/// runs the command. A shell command has no `@file` mentions.
-pub fn active_is_mention(app: &App) -> bool {
+/// True when Enter should accept the highlighted completion without submitting.
+pub fn active_accepts_without_submit(app: &App) -> bool {
+    if active_is_mention_kind(app) {
+        return true;
+    }
+    let Some(ActiveCompletion::PluginSubcommand {
+        command_idx,
+        start,
+        end,
+    }) = active(app)
+    else {
+        return false;
+    };
+    if start == end && !app.completion.picked {
+        return false;
+    }
+    let Some(entry) = app.completion.entries.get(app.completion.selected) else {
+        return false;
+    };
+    app.completion
+        .plugin_commands
+        .get(command_idx)
+        .and_then(|cmd| cmd.subcommands.iter().find(|sub| sub.name == entry.label))
+        .and_then(|sub| sub.input_hint.as_deref())
+        .is_some_and(|hint| hint.starts_with('<'))
+}
+
+fn active_is_mention_kind(app: &App) -> bool {
     match active(app) {
         Some(ActiveCompletion::File { .. }) => app.chat_input.mode != InputMode::Bash,
         Some(ActiveCompletion::Skill { .. }) => true,
         _ => false,
     }
+}
+
+/// True when the active completion is an inline `@file` or `/skill` mention,
+/// which accepts on Enter without submitting, unlike a slash completion which
+/// runs the command. A shell command has no `@file` mentions.
+pub fn active_is_mention(app: &App) -> bool {
+    active_is_mention_kind(app)
 }
 
 fn active(app: &App) -> Option<ActiveCompletion> {
@@ -274,8 +366,29 @@ fn active(app: &App) -> Option<ActiveCompletion> {
         return Some(ActiveCompletion::Skill { start, end: caret });
     }
     if app.chat_input.mode == InputMode::Slash {
-        // Anything typed past the command word, even a space, closes the menu.
-        return (!input.contains(char::is_whitespace)).then_some(ActiveCompletion::Slash);
+        let Some(first_ws) = input.find(char::is_whitespace) else {
+            return Some(ActiveCompletion::Slash);
+        };
+        let cmd_name = &input[..first_ws];
+        let rest = &input[first_ws..];
+        let ws_len = rest
+            .char_indices()
+            .find(|(_, ch)| !ch.is_whitespace())
+            .map_or(rest.len(), |(idx, _)| idx);
+        let token_start = first_ws + ws_len;
+        if caret < token_start || input[token_start..].contains(char::is_whitespace) {
+            return None;
+        }
+        let command_idx = app
+            .completion
+            .plugin_commands
+            .iter()
+            .position(|cmd| cmd.name == cmd_name && !cmd.subcommands.is_empty())?;
+        return Some(ActiveCompletion::PluginSubcommand {
+            command_idx,
+            start: token_start,
+            end: input.len(),
+        });
     }
     let start = file_entries::mention_start(&input[..caret])?;
     file_entries::is_open(&input[start + 1..caret])
@@ -310,7 +423,83 @@ pub(crate) fn refresh_commands(app: &mut App, response: &serde_json::Value) {
                 && labels.insert(format!("/{}", cmd.name))
         })
         .take(256)
+        .map(|mut cmd| {
+            let mut seen = std::collections::HashSet::new();
+            cmd.subcommands = cmd
+                .subcommands
+                .into_iter()
+                .filter(|sub| {
+                    !sub.name.is_empty()
+                        && !sub.name.contains(char::is_whitespace)
+                        && seen.insert(sub.name.clone())
+                })
+                .take(64)
+                .collect();
+            cmd
+        })
         .collect();
+}
+
+/// Inline argument hint for plugin commands and their subcommands after a trailing space.
+pub fn plugin_argument_hint<'a>(app: &'a App, prefix: Option<char>, body: &str) -> Option<&'a str> {
+    let trimmed = body.strip_suffix(' ').filter(|_| prefix == Some('/'))?;
+    if trimmed.ends_with(char::is_whitespace) {
+        return None;
+    }
+    let mut parts = trimmed.split_whitespace();
+    let cmd_name = parts.next()?;
+    let cmd = app
+        .completion
+        .plugin_commands
+        .iter()
+        .find(|cmd| cmd.name == cmd_name)?;
+    match (parts.next(), parts.next()) {
+        (None, None) if cmd.subcommands.is_empty() => {
+            cmd.input_hint.as_deref().filter(|hint| !hint.is_empty())
+        }
+        (Some(sub_name), None) => cmd
+            .subcommands
+            .iter()
+            .find(|sub| sub.name == sub_name)
+            .and_then(|sub| sub.input_hint.as_deref())
+            .filter(|hint| !hint.is_empty()),
+        _ => None,
+    }
+}
+
+fn plugin_subcommand_entries(
+    app: &App,
+    command_idx: usize,
+    start: usize,
+    end: usize,
+) -> Vec<CompletionEntry> {
+    let Some(cmd) = app.completion.plugin_commands.get(command_idx) else {
+        return Vec::new();
+    };
+    let input = &app.chat_input.input;
+    let caret = crate::chat_input::clamp_offset(input, app.chat_input.cursor).min(end);
+    let query = input[start..caret].to_lowercase();
+    let to_entry = |sub: &crate::server::CommandSubcommandView| CompletionEntry {
+        label: sub.name.clone(),
+        description: match &sub.input_hint {
+            Some(hint) if !hint.is_empty() => format!("{} · {hint}", sub.description),
+            _ => sub.description.clone(),
+        },
+        origin: Some(Origin::Plugin),
+    };
+    if query.is_empty() {
+        return cmd.subcommands.iter().map(to_entry).collect();
+    }
+    let mut scored: Vec<(i64, CompletionEntry)> = cmd
+        .subcommands
+        .iter()
+        .filter_map(|sub| {
+            let score = fuzzy::score(&query, &sub.name.to_lowercase())?;
+            Some((score, to_entry(sub)))
+        })
+        .collect();
+    scored.sort_by(|(a, left), (b, right)| b.cmp(a).then_with(|| left.label.cmp(&right.label)));
+    scored.into_iter().map(|(_, entry)| entry).collect()
 }
 
 pub(crate) fn command_ref(app: &App, text: &str) -> Option<crate::server::CommandRef> {
@@ -344,9 +533,13 @@ fn slash_entries(app: &App) -> Vec<CompletionEntry> {
             .iter()
             .map(|cmd| CompletionEntry {
                 label: format!("/{}", cmd.name),
-                description: match &cmd.input_hint {
-                    Some(hint) => format!("{} · {hint}", cmd.description),
-                    None => cmd.description.clone(),
+                description: if !cmd.subcommands.is_empty() {
+                    cmd.description.clone()
+                } else {
+                    match &cmd.input_hint {
+                        Some(hint) => format!("{} · {hint}", cmd.description),
+                        None => cmd.description.clone(),
+                    }
                 },
                 origin: Some(Origin::Plugin),
             }),

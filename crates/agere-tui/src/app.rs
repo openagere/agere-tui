@@ -1026,6 +1026,7 @@ pub struct App {
     pub config_screen: ConfigScreen,
     pub theme_picker: ThemePicker,
     pub model_picker: ModelPicker,
+    pub acp_model_picker: crate::acp_model_picker::AcpModelPicker,
     pub log_level_picker: LogLevelPicker,
     pub thinking_picker: ThinkingPicker,
     pub mode_picker: crate::mode_picker::ModePicker,

@@ -226,3 +226,76 @@ fn tab_and_enter_accept_the_highlighted_row() {
         }
     );
 }
+
+#[test]
+fn plugin_subcommands_complete_hint_and_keep_old_shape_compatible() {
+    use agere_tui::event_handler::apply_runtime_value;
+    use serde_json::json;
+
+    let mut app = App::default();
+    let legacy = json!({"runtime":{"pluginCommands":[
+        {"name":"agy","description":"Plan","inputHint":"plan <task> | <task>","commandId":"agy:agy","revision":"r1"},
+    ]}});
+    apply_runtime_value(&mut app, &legacy);
+    assert_eq!(
+        completion::plugin_argument_hint(&app, Some('/'), "agy "),
+        Some("plan <task> | <task>")
+    );
+    assert!(type_slash(&mut app, "agy ").is_empty());
+
+    let mut subs = vec![
+        json!({"name":"plan","description":"Plan only","inputHint":"<task>"}),
+        json!({"name":"model","description":"Choose model","inputHint":"[refresh | reset | <model>]"}),
+        json!({"name":"doctor","description":"Check adapter"}),
+        json!({"name":"model","description":"Duplicate"}),
+        json!({"name":"bad name","description":"Whitespace"}),
+    ];
+    for i in 0..70 {
+        subs.push(json!({"name": format!("extra-{i}"), "description": "Extra"}));
+    }
+    let modern = json!({"runtime":{"pluginCommands":[
+        {"name":"agy","description":"Plan with AGY","inputHint":"fallback","commandId":"agy:agy","revision":"r2","subcommands": subs},
+    ]}});
+    apply_runtime_value(&mut app, &modern);
+    assert_eq!(app.completion.plugin_commands[0].subcommands.len(), 64);
+    assert_eq!(
+        completion::plugin_argument_hint(&app, Some('/'), "agy "),
+        None
+    );
+
+    assert_eq!(type_slash(&mut app, "agy"), ["/agy"]);
+    completion::tab(&mut app);
+    assert_eq!(app.chat_input.input, "agy ");
+    assert_eq!(
+        app.completion
+            .entries
+            .iter()
+            .take(3)
+            .map(|e| e.label.as_str())
+            .collect::<Vec<_>>(),
+        ["plan", "model", "doctor"]
+    );
+    assert!(!completion::accept_on_enter(&mut app));
+
+    assert_eq!(type_slash(&mut app, "agy mo"), ["model"]);
+    completion::tab(&mut app);
+    assert_eq!(app.chat_input.input, "agy model ");
+    assert_eq!(
+        completion::plugin_argument_hint(&app, Some('/'), "agy model "),
+        Some("[refresh | reset | <model>]")
+    );
+
+    assert_eq!(type_slash(&mut app, "agy pl"), ["plan"]);
+    assert!(completion::active_accepts_without_submit(&app));
+    assert!(completion::accept(&mut app));
+    assert_eq!(app.chat_input.input, "agy plan ");
+    assert_eq!(
+        completion::plugin_argument_hint(&app, Some('/'), "agy plan "),
+        Some("<task>")
+    );
+
+    assert_eq!(type_slash(&mut app, "agy mo"), ["model"]);
+    assert!(!completion::active_accepts_without_submit(&app));
+    assert!(completion::accept_on_enter(&mut app));
+    assert_eq!(app.chat_input.input, "agy model");
+}

@@ -175,6 +175,8 @@ context/rail_chip_over_context 4ea62389e809
 
 context/session_usage 861f0536eff8
 
+conversation/acp_allow_all c774d4977819
+
 conversation/acp_approval c774d4977819
 
 conversation/acp_brief c774d4977819
@@ -183,9 +185,13 @@ conversation/acp_bulk_before_fetch 22f5b82d7693
 
 conversation/acp_cancel f7548ff23f8e
 
+conversation/acp_handoff c774d4977819
+
 conversation/acp_history 6b7c3236df9a
 
 conversation/acp_mixed c774d4977819
+
+conversation/acp_model_picker 67c27a1b0046
 
 conversation/acp_narrow c774d4977819
 
@@ -204,6 +210,10 @@ conversation/acp_return 8d7363f41db1
 conversation/acp_running_tools 22f5b82d7693
 
 conversation/acp_shell_preview 22f5b82d7693
+
+conversation/acp_task_approval c774d4977819
+
+conversation/acp_thinking_only 165042b4aa92
 
 conversation/acp_tools f0f8f64d7a03
 
@@ -2301,6 +2311,8 @@ skills/versions_error af3e4e709cd2
 
 skills/while_busy f1828e2f4316
 
+slash_command/acp_model_picker_native 90e5cf26174a
+
 slash_command/acp_plugin 050e18af1f0b
 
 slash_command/branch 6f32fc2903c4
@@ -2444,6 +2456,8 @@ slash_command/loop_management b14d687a1065
 slash_command/loop_while_busy 3eea006c8fb0
 
 slash_command/mcp_argument_hint f017ea2887ed
+
+slash_command/plugin_subcommands f5ce75903fe8
 
 slash_command/release_notes f017ea2887ed
 

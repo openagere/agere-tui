@@ -99,7 +99,9 @@ fn draw_box(app: &App, f: &mut Frame, area: Rect, title: Line<'static>) -> Optio
     // Only an empty composer taking keys, without a command prefix, sends a steer.
     let steer =
         owns_keys && prefix.is_none() && body.is_empty() && crate::background_work::steerable(app);
-    let hint = crate::commands::argument_hint(prefix, body)
+    let hint_text: Option<&str> = crate::commands::argument_hint(prefix, body)
+        .or_else(|| crate::completion_manager::plugin_argument_hint(app, prefix, body));
+    let hint = hint_text
         .map(|h| (h, theme::muted_style()))
         .or(steer.then(|| (STEER_PLACEHOLDER, theme::placeholder_style())))
         .or((app.side_question.typing && body.is_empty())
@@ -313,7 +315,7 @@ fn render_body_line(
     sel: Option<(usize, usize)>,
     caret: Option<usize>,
     styles: &BodyStyles,
-    hint: Option<(&'static str, Style)>,
+    hint: Option<(&str, Style)>,
 ) -> Line<'static> {
     let input_style = styles.input;
     // The caret block: a solid $input-cursor-background
@@ -361,12 +363,16 @@ fn render_body_line(
     let (mut hint, hint_style) = hint.unwrap_or(("", theme::muted_style()));
     if caret.is_some_and(|c| c >= text.len()) {
         let split = hint.chars().next().map_or(0, char::len_utf8);
-        let cell = if split == 0 { " " } else { &hint[..split] };
+        let cell = if split == 0 {
+            " ".to_owned()
+        } else {
+            hint[..split].to_owned()
+        };
         spans.push(Span::styled(cell, block));
         hint = &hint[split..];
     }
     if !hint.is_empty() {
-        spans.push(Span::styled(hint, hint_style));
+        spans.push(Span::styled(hint.to_owned(), hint_style));
     }
     Line::from(spans)
 }

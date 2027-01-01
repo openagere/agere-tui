@@ -31,6 +31,8 @@ mod env;
 
 #[path = "units/acp_children.rs"]
 mod acp_children;
+#[path = "units/acp_model_picker.rs"]
+mod acp_model_picker;
 #[path = "units/agent_registry.rs"]
 mod agent_registry;
 #[path = "units/agent_socket.rs"]

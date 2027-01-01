@@ -1,0 +1,20 @@
+[
+ {
+  "method": "acp/models/read",
+  "params": {
+   "cacheOnly": true,
+   "command": "agy",
+   "refresh": false,
+   "sessionId": "00000000-0000-4000-8000-000000000001"
+  }
+ },
+ {
+  "method": "acp/models/update",
+  "params": {
+   "command": "agy",
+   "model": "gemini-pro-orchestrator-neon",
+   "sessionId": "00000000-0000-4000-8000-000000000001",
+   "thoughtLevel": null
+  }
+ }
+]

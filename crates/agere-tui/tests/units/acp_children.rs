@@ -344,3 +344,121 @@ fn acp_permission_rows_show_target_collapse_and_group_into_approvals() {
     );
     assert_eq!(details[0].tools, 2);
 }
+
+#[test]
+fn acp_task_approval_simple_prompt_collapses_and_expands_policy_context() {
+    use std::collections::HashSet;
+
+    use agere_tui::server::HistoryEntry;
+    use agere_tui::transcript::{Transcript, groups_with_tools};
+
+    let task_entry = serde_json::json!({
+        "id": "task-1",
+        "sessionId": "root",
+        "turnId": "t1",
+        "toolCallId": "perm-task-1",
+        "createdAt": 1_787_593_260_000u64,
+        "updatedAt": 1_787_593_261_000u64,
+        "generationStatus": "completed",
+        "type": "effect",
+        "title": "ask_user_question",
+        "detail": {
+            "kind": "user_question",
+            "toolName": "ui.ask_user_question",
+            "input": {
+                "questions": [{
+                    "header": "AGY · Allow",
+                    "question": "Allow AGY to run `jq . data.json`?",
+                    "context": "Approval policy: ask\nTool: execute\nTarget: jq . data.json",
+                    "hideOther": true,
+                    "options": [
+                        {"label": "Allow once"},
+                        {"label": "Allow for this task"},
+                        {"label": "Deny"}
+                    ]
+                }]
+            },
+            "display": {
+                "summary": "Asked",
+                "verb": "Asked",
+                "message": "Allow AGY to run `jq . data.json`?"
+            }
+        },
+        "state": {
+            "status": "completed",
+            "output": {
+                "answers": [{
+                    "question": "Allow AGY to run `jq . data.json`?",
+                    "answer": "Allow for this task"
+                }],
+                "cancelled": false
+            },
+            "display": {
+                "success": true,
+                "verb": "Answered",
+                "message": "Allow for this task"
+            }
+        }
+    });
+
+    let typed = HistoryEntry::from_value(&task_entry);
+    assert!(groups_with_tools(&typed));
+    let HistoryEntry::Effect(effect) = &typed else {
+        panic!("expected effect");
+    };
+    assert!(effect.is_permission_question());
+    let (verb, message, _) = effect.summary();
+    assert_eq!(verb, "Answered");
+    assert_eq!(message, "AGY · `jq . data.json` → Allow for this task");
+    let body = effect.body();
+    assert!(
+        body.iter().any(|line| line.text == "Approval policy: ask"),
+        "{body:?}"
+    );
+    assert!(
+        body.iter().any(|line| line.text == "→ Allow for this task"),
+        "{body:?}"
+    );
+
+    let second = permission_entry(
+        "task-2",
+        "Allow AGY to fetch `https://example.org/docs`?",
+        "Allow for this task",
+        "Approval policy: ask\nTool: fetch\nTarget: https://example.org/docs",
+    );
+    let mut transcript = Transcript::default();
+    transcript.add(&serde_json::json!({
+        "entry": {
+            "id": "u1",
+            "sessionId": "root",
+            "turnId": "t1",
+            "createdAt": 1_787_593_259_000u64,
+            "updatedAt": 1_787_593_259_000u64,
+            "generationStatus": "completed",
+            "type": "message",
+            "role": "user",
+            "content": [{"type": "text", "text": "/agy inspect"}]
+        }
+    }));
+    transcript.add(&serde_json::json!({"entry": task_entry}));
+    transcript.add(&serde_json::json!({"entry": second}));
+    transcript.add(&serde_json::json!({
+        "entry": {
+            "id": "a1",
+            "sessionId": "root",
+            "turnId": "t1",
+            "createdAt": 1_787_593_263_000u64,
+            "updatedAt": 1_787_593_263_000u64,
+            "generationStatus": "completed",
+            "type": "message",
+            "role": "assistant",
+            "content": [{"type": "text", "text": "Done."}]
+        }
+    }));
+
+    let empty = HashSet::new();
+    let first = transcript.lines_from(0).find(|e| e.id == "task-1").unwrap();
+    assert!(!first.is_open(&empty), "task approval defaults collapsed");
+    let group = first.group.as_ref().expect("task approvals should group");
+    assert_eq!(group.completed_summary(), "Answered 2 approvals");
+}

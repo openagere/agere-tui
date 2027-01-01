@@ -63,6 +63,7 @@ pub(super) fn dispatch(
             }
         }
         MouseTarget::ModelPicker => model_picker::mouse(app, event, client),
+        MouseTarget::AcpModelPicker => crate::acp_model_picker::mouse(app, event, client),
         MouseTarget::ThemePicker => {
             if picked(app, event, |app| &mut app.theme_picker.list) {
                 crate::input::select_theme(app, client);
@@ -219,6 +220,9 @@ pub(crate) fn option_list(app: &mut App, target: MouseTarget) -> Option<&mut dyn
     Some(match target {
         MouseTarget::ThemePicker => &mut app.theme_picker.list,
         MouseTarget::ModelPicker => &mut app.model_picker.list,
+        MouseTarget::AcpModelPicker => {
+            crate::acp_model_picker::active_list_mut(&mut app.acp_model_picker)
+        }
         MouseTarget::ThinkingPicker => &mut app.thinking_picker.list,
         MouseTarget::ModePicker => &mut app.mode_picker.list,
         MouseTarget::TasksPanel => &mut app.tasks_panel.list,

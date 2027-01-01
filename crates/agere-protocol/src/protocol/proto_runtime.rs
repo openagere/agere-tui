@@ -11,14 +11,26 @@ struct Envelope {
     runtime: Option<RuntimeSnapshot>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CommandSubcommandView {
+    pub name: String,
+    pub description: String,
+    #[serde(default)]
+    pub input_hint: Option<String>,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PluginCommandView {
     pub name: String,
     pub description: String,
+    #[serde(default)]
     pub input_hint: Option<String>,
     pub command_id: String,
     pub revision: String,
+    #[serde(default, deserialize_with = "crate::utils::json::lenient")]
+    pub subcommands: Vec<CommandSubcommandView>,
 }
 
 /// The fields the client reads; every one defaults (ADR 0014).

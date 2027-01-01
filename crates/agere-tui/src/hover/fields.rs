@@ -57,6 +57,15 @@ fn search_look(search: &Search) -> Option<Hover> {
 fn search_of(app: &mut App, target: MouseTarget) -> Option<&Search> {
     Some(match target {
         MouseTarget::ModelPicker => &app.model_picker.search,
+        MouseTarget::AcpModelPicker => {
+            if !matches!(
+                app.acp_model_picker.step,
+                crate::acp_model_picker::AcpModelStep::Models
+            ) {
+                return None;
+            }
+            &app.acp_model_picker.search
+        }
         MouseTarget::Mcp => crate::mcp::search::field(app),
         MouseTarget::Plugins => &app.plugins.filter,
         MouseTarget::Hooks => &app.hooks.filter,

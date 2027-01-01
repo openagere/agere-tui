@@ -26,6 +26,7 @@ pub(crate) fn cancel_capture(app: &mut App, keep_selection: bool) {
                 | MouseTarget::ProxySetup
                 | MouseTarget::ThemePicker
                 | MouseTarget::ModelPicker
+                | MouseTarget::AcpModelPicker
                 | MouseTarget::ThinkingPicker
                 | MouseTarget::ModePicker
                 | MouseTarget::LogLevelPicker
